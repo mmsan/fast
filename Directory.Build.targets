@@ -1,0 +1,13 @@
+<Project>
+  <PropertyGroup>
+    <Deterministic>true</Deterministic>
+    <PathMap>$(MSBuildThisFileDirectory)=/_/fast/</PathMap>
+    <DebugType>portable</DebugType>
+    <EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries>
+    <EnableSourceLink>false</EnableSourceLink>
+    <EmbedUntrackedSources>false</EmbedUntrackedSources>
+  </PropertyGroup>
+  <Target Name="CheckInstallerPublicKey" BeforeTargets="PrepareForBuild" Condition="('$(MSBuildProjectName)' == 'fast' or '$(MSBuildProjectName)' == 'FastInstaller' or '$(MSBuildProjectName)' == 'FastDiagnostics') and '$(DesignTimeBuild)' != 'true'">
+    <Exec Command="powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File &quot;$(MSBuildThisFileDirectory)tools\check-installer-public-key.ps1&quot; -Path &quot;$(InstallerPublicKeyPath)&quot;" />
+  </Target>
+</Project>

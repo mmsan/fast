@@ -1,0 +1,82 @@
+defaultLocale: en
+text:
+  "Script configuration":
+    ko: "스크립트 구성"
+    zh-CN: "脚本配置"
+    zh-TW: "腳本設定"
+    es: "Configuración de scripts"
+    ja: "スクリプト設定"
+    de: "Skripteinstellungen"
+    fr: "Configuration des scripts"
+
+  "Previous script configuration was backed up. Fresh settings are ready.":
+    ko: "이전 스크립트 구성이 백업되었습니다. 새 설정이 준비되었습니다."
+    zh-CN: "旧脚本配置已备份, 新的设置已准备就绪。"
+    zh-TW: "舊腳本設定已備份, 新的設定已準備就緒。"
+    es: "Se ha guardado la configuración anterior. Los nuevos ajustes están listos."
+    ja: "以前のスクリプト設定をバックアップしました。新しい設定を使用できます。"
+    de: "Die bisherigen Skripteinstellungen wurden gesichert. Neue Einstellungen sind bereit."
+    fr: "La configuration précédente a été sauvegardée. Les nouveaux paramètres sont prêts."
+
+  "This script has missing required configuration and was not run.":
+    ko: "이 스크립트에 필수 구성이 누락되어 실행하지 않았습니다."
+    zh-CN: "此脚本缺少必填配置，未执行。"
+    zh-TW: "此腳本缺少必填設定，未執行。"
+    es: "Este script no se ejecutó porque falta configuración obligatoria."
+    ja: "必須設定が不足しているため、このスクリプトは実行されませんでした。"
+    de: "Dieses Skript wurde wegen fehlender erforderlicher Einstellungen nicht ausgeführt."
+    fr: "Ce script n’a pas été exécuté car des paramètres obligatoires manquent."
+
+  "more missing fields":
+    ko: "기타 누락된 필드"
+    zh-CN: "其他缺失字段"
+    zh-TW: "其他缺少欄位"
+    es: "campos adicionales que faltan"
+    ja: "その他の未設定項目"
+    de: "weitere fehlende Felder"
+    fr: "autres champs manquants"
+
+  "Open configuration at the first missing field?":
+    ko: "구성을 열고 첫 번째 누락 필드로 이동할까요?"
+    zh-CN: "打开配置并定位到首个缺失字段？"
+    zh-TW: "開啟設定並定位至第一個缺少的欄位？"
+    es: "¿Abrir la configuración en el primer campo que falta?"
+    ja: "最初の未設定項目で設定を開きますか？"
+    de: "Einstellungen beim ersten fehlenden Feld öffnen?"
+    fr: "Ouvrir les paramètres au premier champ manquant ?"
+
+  "Script needs configuration":
+    ko: "스크립트 구성 필요"
+    zh-CN: "脚本需要配置"
+    zh-TW: "腳本需要設定"
+    es: "El script requiere configuración"
+    ja: "スクリプトの設定が必要です"
+    de: "Skript benötigt Einstellungen"
+    fr: "Le script nécessite une configuration"
+
+  "Script needs configuration; automatic execution is paused.":
+    ko: "스크립트 구성이 필요합니다. 자동 실행이 일시 중지되었습니다."
+    zh-CN: "脚本需要配置；自动执行已暂停。"
+    zh-TW: "腳本需要設定；自動執行已暫停。"
+    es: "El script requiere configuración; la ejecución automática está en pausa."
+    ja: "スクリプトの設定が必要です。自動実行は一時停止されています。"
+    de: "Skript benötigt Einstellungen; automatische Ausführung ist pausiert."
+    fr: "Le script nécessite une configuration ; l’exécution automatique est suspendue."
+
+  "Choose file":
+    ko: "파일 선택"
+    zh-CN: "选择文件"
+    zh-TW: "選擇檔案"
+    es: "Seleccionar archivo"
+    ja: "ファイルを選択"
+    de: "Datei auswählen"
+    fr: "Choisir un fichier"
+
+  "Choose folder":
+    ko: "폴더 선택"
+    zh-CN: "选择文件夹"
+    zh-TW: "選擇資料夾"
+    es: "Seleccionar carpeta"
+    ja: "フォルダーを選択"
+    de: "Ordner auswählen"
+    fr: "Choisir un dossier"

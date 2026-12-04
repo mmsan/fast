@@ -1,0 +1,14 @@
+﻿<Window x:Class="fast.tools.ShowGrid"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="#01000000"
+        Topmost="True"
+        ShowInTaskbar="False"
+        KeyDown="ShowGrid_OnKeyDown"
+        MouseDown="Window_MouseDown"
+        MouseMove="Window_MouseMove"
+        MouseUp="Window_MouseUp">
+  <Canvas x:Name="MainCanvas" Background="Transparent"/>
+</Window>

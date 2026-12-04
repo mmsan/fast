@@ -1,0 +1,67 @@
+﻿<Project ToolsVersion="15.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" />
+  <PropertyGroup>
+    <Configuration Condition="'$(Configuration)' == ''">Debug</Configuration>
+    <Platform Condition="'$(Platform)' == ''">AnyCPU</Platform>
+    <ProjectGuid>{B48D4021-090A-49D5-BB0C-418960CE51E2}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <RootNamespace>FastBroker</RootNamespace>
+    <AssemblyName>FastBroker</AssemblyName>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <PlatformTarget>x64</PlatformTarget>
+    <LangVersion>latest</LangVersion>
+    <OutputPath>bin\$(Configuration)\</OutputPath>
+    <DebugSymbols Condition="'$(Configuration)' == 'Debug'">true</DebugSymbols>
+    <DebugType>pdbonly</DebugType>
+    <Optimize Condition="'$(Configuration)' != 'Debug'">true</Optimize>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="System.Net.Http" />
+    <Reference Include="System.Security" />
+    <Reference Include="System.Runtime.Serialization" />
+    <Reference Include="System.Xml" />
+    <Reference Include="System.Xml.Linq" />
+    <ProjectReference Include="..\FastContracts\FastContracts.csproj"><Project>{A1D47AE2-8011-4FD9-8336-D260DE3FCA11}</Project><Name>FastContracts</Name></ProjectReference>
+    <Compile Include="CoreClient.CommandCatalog.cs" />
+    <Compile Include="CoreClient.PreparedCatalog.cs" />
+    <Compile Include="CoreClient.CommandModel.cs" />
+    <Compile Include="CoreClient.NameCache.cs" />
+    <Compile Include="CoreClient.cs" />
+    <Compile Include="CoreClient.ProtectedData.cs" />
+    <Compile Include="CoreClient.LicenseAuthorization.cs" />
+    <Compile Include="CoreClient.LicenseSession.cs" />
+    <Compile Include="CoreClient.ExecutionPreparation.cs" />
+    <Compile Include="CoreClient.InputPositions.cs" />
+    <Compile Include="CoreClient.InputSteps.cs" />
+    <Compile Include="CoreClient.Markdown.cs" />
+    <Compile Include="CoreClient.Pinyin.cs" />
+    <Compile Include="CoreClient.ScriptGroups.cs" />
+    <Compile Include="CoreClient.ScriptAuthorization.cs" />
+    <Compile Include="CoreClient.TemplateSelection.cs" />
+    <Compile Include="CoreDeployment.cs" />
+    <Compile Include="InstallationScope.cs" />
+    <Compile Include="InstalledPackageLease.cs" />
+    <Compile Include="..\FastInstaller\InstallManifest.cs"><Link>InstallManifest.cs</Link></Compile>
+    <Compile Include="..\FastInstaller\InstallerConsentPipe.cs"><Link>InstallerConsentPipe.cs</Link></Compile>
+    <Compile Include="..\FastInstaller\DownloadSource.cs"><Link>DownloadSource.cs</Link></Compile>
+    <Compile Include="..\FastInstaller\NotoFontPackage.cs"><Link>NotoFontPackage.cs</Link></Compile>
+    <Compile Include="..\FastInstaller\JapaneseSearchPackage.cs"><Link>JapaneseSearchPackage.cs</Link></Compile>
+    <Compile Include="..\FastInstaller\FormulaRuntimePackage.cs"><Link>FormulaRuntimePackage.cs</Link></Compile>
+    <Compile Include="..\FastInstaller\JapaneseSearchLocale.cs"><Link>JapaneseSearchLocale.cs</Link></Compile>
+    <Compile Include="..\FastInstaller\InstallerText.cs"><Link>InstallerText.cs</Link></Compile>
+    <Compile Include="CoreSandbox.cs" />
+    <Compile Include="MarkdownOutput.cs" />
+    <Compile Include="MarkdownFormulaInput.cs" />
+    <Compile Include="MarkdownDocumentWriter.cs" />
+    <Compile Include="SecureAssets.cs" />
+    <Compile Include="SharedImageTransfer.cs" />
+    <EmbeddedResource Include="CoreAssets.txt" />
+    <EmbeddedResource Include="..\FastInstaller\InstallerText.json"><LogicalName>FastInstaller.Text.json</LogicalName></EmbeddedResource>
+    <EmbeddedResource Include="$(InstallerSourceConfigurationPath)"><LogicalName>FastInstaller.Sources.json</LogicalName></EmbeddedResource>
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>

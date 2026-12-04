@@ -1,0 +1,121 @@
+defaultLocale: zh-CN
+cmd:
+  帮助:
+    ko: "도움말 .help 복사 명령 코드 블록 정리"
+    en: "Help .help copy commands code-block cleanup"
+    zh-TW: "幫助 .help copy命令 程式碼區塊整理"
+    ja: "ヘルプ .help copyコマンド コードブロック整理"
+    es: "Ayuda .help comandos copy organizar bloques de código"
+    de: "Hilfe .help copy Befehle Codeblöcke aufräumen"
+    fr: "Aide .help commandes copy nettoyage des blocs de code"
+    "@tips":
+      ko: "\n### • 호출\n//파일 디렉터리: fast/copy//\n명령 구조:\n[xxx**jie**(yyy)] ➞ 메서드 제거 ➞ yyy\n    │ │\n    └─┴────── 명령 키워드: **jie**\n              `Ctrl+C` 실행 전 5초 이내에 입력한 내용 (문자|숫자 및 .-|공백|Backspace)을 명령의\n                필터 키워드로 사용\n              다른 키나 마우스 왼쪽 버튼을 입력하면 이전 키워드 취소\n              키워드 입력 간격이 5초를 초과하면 이전 키워드 취소\n`Ctrl+C` 실행:\n  `Ctrl+W` 가져온 코드 블록 ➞ 명령 인수 ➞ 명령 일치 검사\n  블록을 점차 확장하며 이전 단계를 반복합니다. 일치하는 명령이 입력에 응답하거나 true를 반환하면 중단합니다\n   일치한 명령이 false 반환 ➞ 이 명령은 코드 블록을 처리할 수 없음 ➞ 다음으로 일치하는 명령 시도\n### • 구현\n명령 구현은 In 명령과 유사합니다\n"
+      en: |2+
+        
+        ### • Invocation
+        //File directory: fast/copy//
+        Command structure:
+        [xxx**jie**(yyy)] ➞ remove the method ➞ yyy
+            │ │
+            └─┴────── Command keyword: **jie**
+                      `Ctrl+C` input within 5 seconds before execution(letters|numbers including .-|spaces|back) ➞ used as the command
+                        filter keyword
+                      other key or left mouse button input, cancel the previous keyword
+                      keyword input interval exceeds 5 seconds, cancel the previous keyword
+        `Ctrl+C` execution:
+          `Ctrl+W` acquired code block ➞ command arguments ➞ match commands
+          gradually expand the block, repeat the previous step, until a matching command: responds to input | returns true
+           matching command returns false ➞ this command cannot handle the code block ➞ try the next matching command
+        ### • Implementation
+        Command implementation is similar to the In command
+      zh-TW: |2+
+        
+        ### • 呼叫
+        //檔案目錄: fast/copy//
+        命令結構: [xxx**jie**(yyy)] ➞ 移除方法 ➞ yyy
+          　　　　    │ │
+          　　　　    └─┴────── 命令關鍵字: **jie**
+          　　　　                　`Ctrl+C` 執行之前5秒內有(字母|數值 含.-|空格|back)輸入 ➞ 作為命令篩選關鍵字
+          　　　　                　有其他按鍵或滑鼠左鍵輸入, 取消先前關鍵字
+          　　　　                　關鍵字輸入間隔超過5秒, 取消先前關鍵字
+        `Ctrl+C` 執行:
+        　 `Ctrl+W` 取得的程式碼區塊 ➞ 命令參數 ➞ 比對命令
+        　 逐漸擴大區塊, 重複上一步, 直到比對命令有: 輸入回應 | 傳回 true
+           比對命令傳回 false ➞ 該命令無法處理此程式碼區塊 ➞ 換下一個比對命令
+        ### • 實作
+        命令實作類似 In 命令
+      es: |2+
+        
+        ### • Llamada
+        //Directorio de archivos: fast/copy//
+        Estructura del comando:
+        [xxx**jie**(yyy)] ➞ quitar el método ➞ yyy
+            │ │
+            └─┴────── Palabra clave del comando: **jie**
+                      `Ctrl+C` entrada durante los 5 segundos anteriores a la ejecución(letras|números incluidos .-|espacios|back) ➞
+                        usada como palabra clave de filtro de comandos
+                      otra tecla o entrada del botón izquierdo del ratón, cancelar la palabra clave anterior
+                      intervalo entre entradas de la palabra clave superior a 5 segundos, cancelar la palabra clave anterior
+        `Ctrl+C` ejecución:
+          `Ctrl+W` bloque de código obtenido ➞ argumentos del comando ➞ buscar comandos coincidentes
+          ampliar gradualmente el bloque, repetir el paso anterior, hasta que un comando coincidente: responda a la entrada | devuelva
+            true
+           el comando coincidente devuelve false ➞ este comando no puede procesar el bloque de código ➞ probar el siguiente comando
+             coincidente
+        ### • Implementación
+        La implementación del comando es similar al comando In
+      ja: |2+
+        
+        ### • 呼び出し
+        //ファイルディレクトリ: fast/copy//
+        コマンド構造:
+        [xxx**jie**(yyy)] ➞ メソッドを除去 ➞ yyy
+            │ │
+            └─┴────── コマンドキーワード: **jie**
+                      `Ctrl+C` 実行前5秒以内に(文字|数値 .-を含む|空白|back)の入力 ➞ コマンドの絞り込みキーワードとして使用
+                      他のキーまたはマウス左ボタンの入力, 前のキーワードを取り消す
+                      キーワード入力の間隔が5秒を超える, 前のキーワードを取り消す
+        `Ctrl+C` 実行:
+        　 `Ctrl+W` 取得したコードブロック ➞ コマンド引数 ➞ コマンドを照合
+        　 ブロックを徐々に広げる, 前の手順を繰り返す, 一致したコマンドが: 入力に応答 | true を返す まで続ける
+           一致したコマンドが false を返す ➞ このコマンドはコードブロックを処理できない ➞ 次の一致するコマンドに切り替える
+        ### • 実装
+        コマンドの実装は In コマンドと同様
+      de: |2+
+        
+        ### • Aufruf
+        //Dateiverzeichnis: fast/copy//
+        Befehlsstruktur:
+        [xxx**jie**(yyy)] ➞ Methode entfernen ➞ yyy
+            │ │
+            └─┴────── Befehlsschlüsselwort: **jie**
+                      `Ctrl+C` Eingabe innerhalb von 5 Sekunden vor der Ausführung(Buchstaben|Zahlen einschließlich
+                        .-|Leerzeichen|back) ➞ als Schlüsselwort zum Befehlsfiltern verwenden
+                      andere Taste oder linke Maustaste gedrückt, vorheriges Schlüsselwort verwerfen
+                      Abstand zwischen Schlüsselworteingaben über 5 Sekunden, vorheriges Schlüsselwort verwerfen
+        `Ctrl+C` ausführen:
+          `Ctrl+W` ermittelter Codeblock ➞ Befehlsargumente ➞ Befehle abgleichen
+          Block schrittweise erweitern, vorigen Schritt wiederholen, bis ein passender Befehl: auf Eingabe reagiert | true zurückgibt
+           passender Befehl gibt false zurück ➞ dieser Befehl kann den Codeblock nicht verarbeiten ➞ nächsten passenden Befehl versuchen
+        ### • Implementierung
+        Befehlsimplementierung ähnlich wie beim In-Befehl
+      fr: |2+
+        
+        ### • Appel
+        //Répertoire des fichiers: fast/copy//
+        Structure de commande:
+        [xxx**jie**(yyy)] ➞ retirer la méthode ➞ yyy
+            │ │
+            └─┴────── Mot-clé de commande: **jie**
+                      `Ctrl+C` saisie dans les 5 secondes précédant l’exécution(lettres|nombres avec .-|espaces|back) ➞ utilisée comme
+                        mot-clé de filtrage des commandes
+                      saisie d’une autre touche ou du bouton gauche de la souris, annuler le mot-clé précédent
+                      intervalle entre les saisies du mot-clé supérieur à 5 secondes, annuler le mot-clé précédent
+        `Ctrl+C` exécution:
+          `Ctrl+W` bloc de code obtenu ➞ arguments de commande ➞ rechercher les commandes correspondantes
+          agrandir progressivement le bloc, répéter l’étape précédente, jusqu’à ce qu’une commande correspondante: réponde à la saisie |
+            renvoie true
+           la commande correspondante renvoie false ➞ cette commande ne peut pas traiter le bloc de code ➞ essayer la commande
+             correspondante suivante
+        ### • Implémentation
+        L’implémentation de commande est similaire à la commande In

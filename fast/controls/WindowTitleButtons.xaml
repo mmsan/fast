@@ -1,0 +1,54 @@
+<UserControl x:Class="fast.controls.WindowTitleButtons"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:fast="clr-namespace:fast"
+             FontFamily="{DynamicResource AppFontFamily}">
+  <UserControl.Resources>
+    <Style x:Key="TitleButtonStyle" TargetType="Button">
+      <Setter Property="Width" Value="48"/>
+      <Setter Property="Height" Value="48"/>
+      <Setter Property="Padding" Value="12"/>
+      <Setter Property="FontSize" Value="16"/>
+      <Setter Property="Opacity" Value="0.7"/>
+      <Setter Property="Background" Value="#01000000"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="ButtonSurface" Background="{TemplateBinding Background}">
+              <TextBlock Text="{TemplateBinding Content}" FontFamily="{TemplateBinding FontFamily}"
+                         FontSize="{TemplateBinding FontSize}" Foreground="{TemplateBinding Foreground}"
+                         TextAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center"
+                         Margin="{TemplateBinding Padding}"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="Tag" Value="Close">
+                <Setter TargetName="ButtonSurface" Property="CornerRadius" Value="0,8,0,0"/>
+              </Trigger>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="ButtonSurface" Property="Background" Value="{DynamicResource CredentialHoverBrush}"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="MaximizeTitleButtonStyle" TargetType="Button" BasedOn="{StaticResource TitleButtonStyle}">
+      <Setter Property="Content" Value="{x:Static fast:IconFont.checkboxUnchecked}"/>
+      <Setter Property="FontSize" Value="15"/>
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding WindowState, RelativeSource={RelativeSource AncestorType=Window}}" Value="Maximized">
+          <Setter Property="Content" Value="❐"/>
+          <Setter Property="FontSize" Value="15"/>
+        </DataTrigger>
+      </Style.Triggers>
+    </Style>
+  </UserControl.Resources>
+  <StackPanel Orientation="Horizontal">
+    <Button x:Name="MinimizeButton" Content="─" Style="{StaticResource TitleButtonStyle}" Click="Minimize_Click"/>
+    <Button x:Name="MaximizeButton" Style="{StaticResource MaximizeTitleButtonStyle}" Click="Maximize_Click"/>
+    <Button x:Name="CloseButton" Tag="Close" Content="{x:Static fast:IconFont.close}" Style="{StaticResource TitleButtonStyle}" Click="Close_Click"/>
+  </StackPanel>
+</UserControl>

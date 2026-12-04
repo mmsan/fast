@@ -1,0 +1,26 @@
+defaultLocale: en
+text:
+  "Yes":
+    zh-CN: "是"
+    zh-TW: "是"
+    es: "Sí"
+    ja: "はい"
+    de: "Ja"
+    fr: "Oui"
+    ko: "예"
+  "No":
+    zh-CN: "否"
+    zh-TW: "否"
+    es: "No"
+    ja: "いいえ"
+    de: "Nein"
+    fr: "Non"
+    ko: "아니요"
+  "OK":
+    zh-CN: "确定"
+    zh-TW: "確定"
+    es: "Aceptar"
+    ja: "確認"
+    de: "OK"
+    fr: "OK"
+    ko: "확인"

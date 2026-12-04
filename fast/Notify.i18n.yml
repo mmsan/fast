@@ -1,0 +1,42 @@
+defaultLocale: en
+text:
+  "Settings":
+    ko: "설정"
+    zh-CN: "设置"
+    zh-TW: "設定"
+    es: "Configuración"
+    ja: "設定"
+    de: "Einstellungen"
+    fr: "Paramètres"
+  "Script configuration":
+    ko: "스크립트 구성"
+    zh-CN: "脚本配置"
+    zh-TW: "腳本設定"
+    es: "Configuración de scripts"
+    ja: "スクリプト設定"
+    de: "Skriptkonfiguration"
+    fr: "Configuration des scripts"
+  "Configuration runtime is unavailable. Reconnect Node and retry.":
+    ko: "구성 런타임을 사용할 수 없습니다. Node에 다시 연결한 후 다시 시도하세요."
+    zh-CN: "配置服务不可用。请重新连接 Node 后重试。"
+    zh-TW: "設定服務無法使用。請重新連線 Node 後再試。"
+    es: "El servicio de configuración no está disponible. Vuelve a conectar Node e inténtalo de nuevo."
+    ja: "設定サービスを利用できません。Node を再接続して再試行してください。"
+    de: "Der Einstellungsdienst ist nicht verfügbar. Node erneut verbinden und wiederholen."
+    fr: "Le service de configuration est indisponible. Reconnectez Node et réessayez."
+  "Subscription":
+    ko: "구독"
+    zh-CN: "订阅"
+    zh-TW: "訂閱"
+    es: "Suscripción"
+    ja: "サブスクリプション"
+    de: "Abonnement"
+    fr: "Abonnement"
+  "Exit program":
+    ko: "프로그램 종료"
+    zh-CN: "退出程序"
+    zh-TW: "結束程式"
+    es: "Salir del programa"
+    ja: "プログラムを終了"
+    de: "Programm beenden"
+    fr: "Quitter le programme"

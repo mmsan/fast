@@ -1,0 +1,107 @@
+defaultLocale: zh-CN
+cmd:
+  帮助:
+    ko: "도움말 .help 환경 구성"
+    en: "Help .help environment configuration"
+    zh-TW: "幫助 .help 環境設定"
+    ja: "ヘルプ .help 環境設定"
+    es: "Ayuda .help configuración del entorno"
+    de: "Hilfe .help Umgebungskonfiguration"
+    fr: "Aide .help configuration de l’environnement"
+    "@tips":
+      ko: "\nIDEA:\n  Don't select the copied line after invoking the Copy action with no selection (선택 영역 없이 복사한 후 복사된 줄을 선택하지 않음)\n    선택 영역 없이 복사할 때 현재 줄이 선택되지 않도록 이 옵션을 활성화하세요\n\n편집기 플러그인:\n 편집기에서 Fast를 사용하려면 해당 브리지 플러그인을 설치하세요:\n IDEA / JetBrains: Fast Idea Bridge\n   Settings → Plugins → Marketplace에서 Fast Idea Bridge를 검색하여 설치하고 안내에 따라 다시 시작하세요\n Visual Studio: Fast Visual Studio Bridge\n   Extensions → Manage Extensions에서 Fast Visual Studio Bridge를 검색하여 설치하고 안내에 따라 닫았다가 다시 여세요\n VS Code: fast-bridge\n   Extensions에서 fast-bridge를 검색하여 설치하고 안내에 따라 다시 로드하세요\n 플러그인의 기본 연결 설정을 유지하고 Fast를 실행 상태로 두세요\n"
+      en: |2+
+
+        IDEA:
+          Don't select the copied line after invoking the Copy action with no selection
+            Enable this option to avoid selecting the current line when copying without a selection
+
+        Editor plugins:
+         Install the matching bridge plugin to use Fast with your editor:
+         IDEA / JetBrains: Fast Idea Bridge
+           Settings → Plugins → Marketplace, search for Fast Idea Bridge and install; restart as prompted
+         Visual Studio: Fast Visual Studio Bridge
+           Extensions → Manage Extensions, search for Fast Visual Studio Bridge and install; close and reopen as prompted
+         VS Code: fast-bridge
+           Extensions, search for fast-bridge and install; reload as prompted
+         Keep the default plugin connection settings and leave Fast running
+      zh-TW: |2+
+
+        輸入法:
+        　每次開啟搜尋框會自動請求英文輸入模式, 通常可直接使用現有中文輸入法
+        　若中文輸入法不支援系統模式切換, 無法自動切換至英文, 請額外安裝英語(美國)鍵盤
+        　保留中文輸入法, 在 Fast 設定中啟用 Ctrl+Space, 使用 Ctrl+Space 切換中英文輸入
+
+        IDEA:
+          Don't select the copied line after invoking the Copy action with no selection
+            勾選此項: 未選取時複製, 不選取目前行
+
+        編輯器外掛:
+        　安裝對應的橋接外掛, 讓 Fast 與編輯器配合使用:
+        　IDEA / JetBrains: Fast Idea Bridge
+        　　Settings → Plugins → Marketplace, 搜尋 Fast Idea Bridge 並安裝, 依提示重新啟動
+        　Visual Studio: Fast Visual Studio Bridge
+        　　擴充功能 → 管理擴充功能, 搜尋 Fast Visual Studio Bridge 並安裝, 依提示關閉並重新開啟
+        　VS Code: fast-bridge
+        　　擴充功能, 搜尋 fast-bridge 並安裝, 依提示重新載入視窗
+        　保留外掛預設連線設定, 並保持 Fast 執行
+      es: |2+
+
+        IDEA:
+          Don't select the copied line after invoking the Copy action with no selection
+            Activa esta opción para no seleccionar la línea al copiar sin selección
+
+        Plugins de editor:
+         Instala el plugin de conexión correspondiente para usar Fast con tu editor:
+         IDEA / JetBrains: Fast Idea Bridge
+           Settings → Plugins → Marketplace, busca Fast Idea Bridge e instala; reinicia cuando se indique
+         Visual Studio: Fast Visual Studio Bridge
+           Extensiones → Administrar extensiones, busca Fast Visual Studio Bridge e instala; cierra y vuelve a abrir cuando se indique
+         VS Code: fast-bridge
+           Extensiones, busca fast-bridge e instala; recarga cuando se indique
+         Conserva la configuración de conexión predeterminada y mantén Fast en ejecución
+      ja: |2+
+
+        IDEA:
+          Don't select the copied line after invoking the Copy action with no selection
+            この項目を有効にすると, 選択なしでコピーしても現在の行を選択しません
+
+        エディタープラグイン:
+        　対応する連携プラグインをインストールして Fast とエディターを連携します:
+        　IDEA / JetBrains: Fast Idea Bridge
+        　　Settings → Plugins → Marketplace で Fast Idea Bridge を検索してインストールし, 指示に従って再起動
+        　Visual Studio: Fast Visual Studio Bridge
+        　　拡張機能 → 拡張機能の管理で Fast Visual Studio Bridge を検索してインストールし, 指示に従って閉じて再起動
+        　VS Code: fast-bridge
+        　　拡張機能で fast-bridge を検索してインストールし, 指示に従って再読み込み
+        　既定の接続設定を使用し, Fast を起動したままにしてください
+      de: |2+
+
+        IDEA:
+          Don't select the copied line after invoking the Copy action with no selection
+            Aktiviere diese Option, damit Kopieren ohne Auswahl die aktuelle Zeile nicht markiert
+
+        Editor-Plugins:
+         Installiere das passende Bridge-Plugin für die Zusammenarbeit mit Fast:
+         IDEA / JetBrains: Fast Idea Bridge
+           Settings → Plugins → Marketplace, nach Fast Idea Bridge suchen und installieren; bei Aufforderung neu starten
+         Visual Studio: Fast Visual Studio Bridge
+           Erweiterungen → Erweiterungen verwalten, nach Fast Visual Studio Bridge suchen und installieren; bei Aufforderung schließen und erneut öffnen
+         VS Code: fast-bridge
+           Erweiterungen, nach fast-bridge suchen und installieren; bei Aufforderung neu laden
+         Behalte die Standard-Verbindungseinstellungen bei und lasse Fast laufen
+      fr: |2+
+
+        IDEA:
+          Don't select the copied line after invoking the Copy action with no selection
+            Activez cette option pour ne pas sélectionner la ligne lors d’une copie sans sélection
+
+        Plugins d’éditeur:
+         Installez le plugin de liaison correspondant pour utiliser Fast avec votre éditeur:
+         IDEA / JetBrains: Fast Idea Bridge
+           Settings → Plugins → Marketplace, recherchez Fast Idea Bridge et installez; redémarrez si demandé
+         Visual Studio: Fast Visual Studio Bridge
+           Extensions → Gérer les extensions, recherchez Fast Visual Studio Bridge et installez; fermez et rouvrez si demandé
+         VS Code: fast-bridge
+           Extensions, recherchez fast-bridge et installez; rechargez si demandé
+         Conservez les paramètres de connexion par défaut et laissez Fast en cours d’exécution

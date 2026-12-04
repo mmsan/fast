@@ -1,0 +1,43 @@
+<Project ToolsVersion="15.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" />
+  <PropertyGroup>
+    <Configuration Condition="'$(Configuration)' == ''">Debug</Configuration>
+    <Platform Condition="'$(Platform)' == ''">x64</Platform>
+    <ProjectGuid>{D4B2E1C3-4628-4AE9-967B-98AB0B309D65}</ProjectGuid>
+    <OutputType>WinExe</OutputType>
+    <RootNamespace>FastDiagnostics</RootNamespace>
+    <AssemblyName>FastGoToDiagnostics</AssemblyName>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <PlatformTarget>x64</PlatformTarget>
+    <LangVersion>latest</LangVersion>
+    <OutputPath>bin\x64\$(Configuration)\</OutputPath>
+    <DebugSymbols Condition="'$(Configuration)' == 'Debug'">true</DebugSymbols>
+    <Optimize Condition="'$(Configuration)' != 'Debug'">true</Optimize>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>..\fast\ico.ico</ApplicationIcon>
+    <InstallerPublicKeyPath Condition="'$(InstallerPublicKeyPath)' == ''">$(MSBuildProjectDirectory)\..\FastInstaller\public-key.xml</InstallerPublicKeyPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="System.Runtime.Serialization" />
+    <Reference Include="System.Security" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Web.Extensions" />
+    <Reference Include="System.Xml" />
+    <Compile Include="Program.cs" />
+    <Compile Include="DiagnosticManifest.cs" />
+    <Compile Include="DiagnosticRuntime.cs" />
+    <Compile Include="..\tools\PublisherTestRootGuard.cs"><Link>PublisherTestRootGuard.cs</Link></Compile>
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="..\FastBroker\InstallationScope.cs"><Link>InstallationScope.cs</Link></Compile>
+    <Compile Include="..\FastBroker\SecureAssets.cs"><Link>SecureAssets.cs</Link></Compile>
+    <Compile Include="..\FastBroker\CoreDeployment.cs"><Link>CoreDeployment.cs</Link></Compile>
+    <EmbeddedResource Include="..\FastBroker\CoreAssets.txt"><LogicalName>FastBroker.CoreAssets.txt</LogicalName></EmbeddedResource>
+    <EmbeddedResource Include="$(InstallerPublicKeyPath)"><LogicalName>FastDiagnostics.PublicKey.xml</LogicalName></EmbeddedResource>
+    <None Include="app.manifest" />
+    <None Include="App.config" />
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>

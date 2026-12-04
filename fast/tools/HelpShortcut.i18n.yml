@@ -1,0 +1,246 @@
+defaultLocale: zh-CN
+cmd:
+  帮助:
+    ko: "도움말 .help 빠른 입력 .자동 키"
+    en: "Help .help quick input .Automatic keys"
+    zh-TW: "幫助 .help 快捷輸入 .自動按鍵"
+    ja: "ヘルプ .help クイック入力 .自動キー入力"
+    es: "Ayuda .help entrada rápida .Pulsaciones automáticas"
+    de: "Hilfe .help Schnelleingabe .Automatische Tasteneingabe"
+    fr: "Aide .help saisie rapide .Touches automatiques"
+    "@tips":
+      ko: "\n1. 명령 이름: /// xxx\n2. 명령문: 명령 이름 사이의 내용\n   명령 스크립트 참고: [입력 스크립트 도움말](@帮助 按键脚本)\n3. 여러 줄 입력 문자열\n   'xx\n   `\n   if (isOK){\n     return true;\n   }\n   `\n   '\n4. <> ➞ 자동 커서 위치\n   xshell|cmd: 공백으로 끝나는 인수 ➞ 파일 이름 자동 완성\n5. 공유 메서드 본문 (별칭)\n   /// name1\n   /// name2\n   ...\n6. 다른 프로그램과 동일\n   = idea64\n7. 다음 명령 이름으로 바로 가기 명령 추가: `创建 快捷`\n\n\n示例.scs\n  'xx\n  /// 命令1\n  alt f                                             \n  o\n  /// 命令2\n  ctrl o\n  \"d:\\123.txt\\\"\n  sleep 100\n  `\n  if (isOK){\n      return true;\n  }\n  `\n  '\n"
+      en: |2
+        
+        1. Command name: /// xxx
+        2. Command statements: the content between command names
+           For command scripts, see: [Help Input Script](@帮助 按键脚本)
+        3. Multiline input string
+           'xx
+           `
+           if (isOK){
+             return true;
+           }
+           `
+           '
+        4. <> ➞ automatic cursor position
+           xshell|cmd: Arguments ending in a space ➞ automatic filename completion
+        5. Shared method body (aliases)
+           /// name1
+           /// name2
+           ...
+        6. Same as in other programs
+           = idea64
+        7. Add a shortcut command with the command name `创建 快捷`
+        
+        
+        示例.scs
+          'xx
+          /// 命令1
+          alt f                                             
+          o
+          /// 命令2
+          ctrl o
+          "d:\123.txt\"
+          sleep 100
+          `
+          if (isOK){
+              return true;
+          }
+          `
+          '
+      zh-TW: |2
+        
+        1. 命令名稱: /// xxx
+        2. 命令語句: 命令名稱之間的內容
+           命令指令碼參照: [幫助 按鍵指令碼](@帮助 按键脚本)
+        3. 輸入多行字串
+           'xx
+           `
+           if (isOK){
+             return true;
+           }
+           `
+           '
+        4. <> ➞ 自動游標位置
+           xshell|cmd: Arguments 以空格結尾 ➞ 自動檔名補全
+        5. 共用方法主體 (別名)
+           /// name1
+           /// name2
+           ...
+        6. 與其他程式相同
+           = idea64
+        7. 新增快速命令 命令名稱`创建 快捷`
+        
+        
+        示例.scs
+          'xx
+          /// 命令1
+          alt f                                             
+          o
+          /// 命令2
+          ctrl o
+          "d:\123.txt\"
+          sleep 100
+          `
+          if (isOK){
+              return true;
+          }
+          `
+          '
+      es: |2
+        
+        1. Nombre del comando: /// xxx
+        2. Instrucciones del comando: contenido entre nombres de comandos
+           Para los scripts de comandos, consulta: [Ayuda para scripts de teclas](@帮助 按键脚本)
+        3. Cadena de entrada multilínea
+           'xx
+           `
+           if (isOK){
+             return true;
+           }
+           `
+           '
+        4. <> ➞ posición automática del cursor
+           xshell|cmd: si Arguments termina en un espacio ➞ completar automáticamente el nombre del archivo
+        5. Cuerpo de método compartido (alias)
+           /// name1
+           /// name2
+           ...
+        6. Igual que en otros programas
+           = idea64
+        7. Añade un comando de acceso rápido con el nombre `创建 快捷`
+        
+        
+        示例.scs
+          'xx
+          /// 命令1
+          alt f                                             
+          o
+          /// 命令2
+          ctrl o
+          "d:\123.txt\"
+          sleep 100
+          `
+          if (isOK){
+              return true;
+          }
+          `
+          '
+      ja: |2
+        
+        1. コマンド名: /// xxx
+        2. コマンド文: コマンド名の間にある内容
+           コマンドスクリプトの参照先: [ヘルプ キースクリプト](@帮助 按键脚本)
+        3. 複数行の入力文字列
+           'xx
+           `
+           if (isOK){
+             return true;
+           }
+           `
+           '
+        4. <> ➞ カーソル位置を自動設定
+           xshell|cmd: Arguments が空白で終わる場合 ➞ ファイル名を自動補完
+        5. 共通のメソッド本体 (エイリアス)
+           /// name1
+           /// name2
+           ...
+        6. 他のプログラムと同じ
+           = idea64
+        7. コマンド名 `创建 快捷` でショートカットコマンドを追加
+        
+        
+        示例.scs
+          'xx
+          /// 命令1
+          alt f                                             
+          o
+          /// 命令2
+          ctrl o
+          "d:\123.txt\"
+          sleep 100
+          `
+          if (isOK){
+              return true;
+          }
+          `
+          '
+      de: |2
+        
+        1. Befehlsname: /// xxx
+        2. Befehlsanweisungen: Inhalt zwischen Befehlsnamen
+           Beispiele für Befehlsskripte: [Hilfe Tastenskripte](@帮助 按键脚本)
+        3. Mehrzeilige Eingabezeichenfolge
+           'xx
+           `
+           if (isOK){
+             return true;
+           }
+           `
+           '
+        4. <> ➞ automatische Cursorposition
+           xshell|cmd: Arguments endet mit einem Leerzeichen ➞ Dateiname automatisch vervollständigen
+        5. Gemeinsamer Methodenrumpf (Aliase)
+           /// name1
+           /// name2
+           ...
+        6. Wie in anderen Programmen
+           = idea64
+        7. Shortcut-Befehl mit dem Befehlsnamen `创建 快捷` hinzufügen
+        
+        
+        示例.scs
+          'xx
+          /// 命令1
+          alt f                                             
+          o
+          /// 命令2
+          ctrl o
+          "d:\123.txt\"
+          sleep 100
+          `
+          if (isOK){
+              return true;
+          }
+          `
+          '
+      fr: |2
+        
+        1. Nom de commande : /// xxx
+        2. Instructions de commande : contenu entre les noms de commande
+           Voir les scripts de commande: [Aide Scripts de touches](@帮助 按键脚本)
+        3. Chaîne de saisie multiligne
+           'xx
+           `
+           if (isOK){
+             return true;
+           }
+           `
+           '
+        4. <> ➞ position automatique du curseur
+           xshell|cmd : si Arguments se termine par un espace ➞ compléter automatiquement le nom de fichier
+        5. Corps de méthode partagé (alias)
+           /// name1
+           /// name2
+           ...
+        6. Comme dans les autres programmes
+           = idea64
+        7. Ajouter une commande de raccourci avec le nom `创建 快捷`
+        
+        
+        示例.scs
+          'xx
+          /// 命令1
+          alt f                                             
+          o
+          /// 命令2
+          ctrl o
+          "d:\123.txt\"
+          sleep 100
+          `
+          if (isOK){
+              return true;
+          }
+          `
+          '

@@ -1,0 +1,18 @@
+defaultLocale: zh-CN
+cmd:
+  清理-缓存:
+    ko: "캐시-정리 .캐시-비우기"
+    en: "Clear-cache .Empty-cache"
+    zh-TW: "清理-快取 .清空-快取 "
+    ja: "キャッシュ-削除 .キャッシュ-消去 "
+    es: "Limpiar-caché .Vaciar-caché "
+    de: "Cache-leeren .Cache-bereinigen "
+    fr: "Vider-cache .Nettoyer-cache "
+    "@tip":
+      ko: "bin/data/xx/* 아래의 모든 파일을 삭제합니다."
+      en: "Clear all files under bin/data/xx/*."
+      zh-TW: "清除 bin/data/xx/* 中的所有檔案。"
+      es: "Borra todos los archivos de bin/data/xx/*."
+      ja: "bin/data/xx/* 内のファイルをすべて削除します。"
+      de: "Löscht alle Dateien unter bin/data/xx/*."
+      fr: "Supprime tous les fichiers sous bin/data/xx/*."

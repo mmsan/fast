@@ -1,0 +1,28 @@
+defaultLocale: en
+cmd:
+  "获取按键名":
+    ko: "키 이름 확인 .키보드 .키 이름 .키보드 이름"
+    en: "Get key name .Keyboard .Key name .Keyboard name"
+    zh-TW: "取得按鍵名 .鍵盤 .按鍵名 .鍵盤名"
+    ja: "キー名取得 .キーボード .キー名 .キーボード名"
+    es: "Obtener nombre de tecla .Teclado .Nombre de tecla .Nombre de teclado"
+    de: "Tastenname ermitteln .Tastatur .Tastenname .Tastaturname"
+    fr: "Obtenir le nom de la touche .Clavier .Nom de touche .Nom du clavier"
+    zh-CN: "获取按键名 .键盘 .按键名 .键盘名"
+text:
+  "Get key name":
+    ko: "키 이름 확인"
+    zh-CN: "获取键盘名"
+    zh-TW: "取得按鍵名稱"
+    es: "Obtener nombre de tecla"
+    ja: "キー名を取得"
+    de: "Tastenname ermitteln"
+    fr: "Obtenir le nom de la touche"
+  "Press a key...":
+    ko: "키를 누르세요..."
+    zh-CN: "等待敲击键盘..."
+    zh-TW: "請按下按鍵..."
+    es: "Pulse una tecla..."
+    ja: "キーを押してください..."
+    de: "Taste drücken..."
+    fr: "Appuyez sur une touche..."

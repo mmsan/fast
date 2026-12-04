@@ -1,0 +1,1492 @@
+{
+  "正在检查可用版本…": {
+    "en": "Checking for the available release…",
+    "zh-CN": "正在检查可用版本…",
+    "zh-TW": "正在檢查可用版本…",
+    "es": "Buscando la versión disponible…",
+    "ja": "利用可能なバージョンを確認しています…",
+    "de": "Verfügbare Version wird gesucht…",
+    "fr": "Recherche de la version disponible…",
+    "ko": "사용 가능한 버전을 확인하는 중…"
+  },
+  "安装前请阅读": {
+    "en": "Before you install",
+    "zh-CN": "安装前请阅读",
+    "zh-TW": "安裝前請閱讀",
+    "es": "Antes de instalar",
+    "ja": "インストールの前に",
+    "de": "Vor der Installation",
+    "fr": "Avant l’installation",
+    "ko": "설치하기 전에"
+  },
+  "安装 FastGoTo {0} 前，请阅读并同意以下协议。": {
+    "en": "Read and agree to these documents before installing FastGoTo {0}.",
+    "zh-CN": "安装 FastGoTo {0} 前，请阅读并同意以下协议。",
+    "zh-TW": "安裝 FastGoTo {0} 前，請閱讀並同意以下協議。",
+    "es": "Lee y acepta estos documentos antes de instalar FastGoTo {0}.",
+    "ja": "FastGoTo {0} をインストールする前に、次の文書を読んで同意してください。",
+    "de": "Lies und akzeptiere diese Dokumente, bevor du FastGoTo {0} installierst.",
+    "fr": "Lisez et acceptez ces documents avant d’installer FastGoTo {0}.",
+    "ko": "FastGoTo {0}을 설치하기 전에 다음 문서를 읽고 동의해 주세요."
+  },
+  "使用协议": {
+    "en": "Terms of Use",
+    "zh-CN": "使用协议",
+    "zh-TW": "使用協議",
+    "es": "Condiciones de uso",
+    "ja": "利用規約",
+    "de": "Nutzungsbedingungen",
+    "fr": "Conditions d’utilisation",
+    "ko": "이용약관"
+  },
+  "隐私政策": {
+    "en": "Privacy Policy",
+    "zh-CN": "隐私政策",
+    "zh-TW": "隱私政策",
+    "es": "Política de privacidad",
+    "ja": "プライバシーポリシー",
+    "de": "Datenschutzerklärung",
+    "fr": "Politique de confidentialité",
+    "ko": "개인정보 처리방침"
+  },
+  "重要提醒": {
+    "en": "Important",
+    "zh-CN": "重要提醒",
+    "zh-TW": "重要提醒",
+    "es": "Importante",
+    "ja": "重要",
+    "de": "Wichtig",
+    "fr": "Important",
+    "ko": "중요 안내"
+  },
+  "自动识别可能出错。交易、付款等高风险操作，请自行核对并手动完成，不要交给脚本自动执行。": {
+    "en": "Automatic recognition can make mistakes. For high-risk actions such as trading or payments, check the details and complete the action yourself. Do not automate these actions with scripts.",
+    "zh-CN": "自动识别可能出错。交易、付款等高风险操作，请自行核对并手动完成，不要交给脚本自动执行。",
+    "zh-TW": "自動辨識可能出錯。交易、付款等高風險操作，請自行核對並手動完成，不要交給指令碼自動執行。",
+    "es": "El reconocimiento automático puede equivocarse. Comprueba y realiza manualmente las operaciones de riesgo, como transacciones o pagos. No las automatices con scripts.",
+    "ja": "自動認識が誤る場合があります。取引や支払いなどリスクの高い操作は、ご自身で確認して手動で行い、スクリプトで自動化しないでください。",
+    "de": "Die automatische Erkennung kann Fehler machen. Prüfe und erledige riskante Vorgänge wie Transaktionen oder Zahlungen selbst. Automatisiere sie nicht mit Skripten.",
+    "fr": "La reconnaissance automatique peut se tromper. Vérifiez et effectuez vous-même les opérations à risque, comme les transactions et les paiements. Ne les automatisez pas avec des scripts.",
+    "ko": "자동 인식은 틀릴 수 있습니다. 거래나 결제 등 위험이 큰 작업은 직접 확인하고 수동으로 진행해 주세요. 스크립트로 자동화하지 마세요."
+  },
+  "同意并安装": {
+    "en": "Agree and install",
+    "zh-CN": "同意并安装",
+    "zh-TW": "同意並安裝",
+    "es": "Aceptar e instalar",
+    "ja": "同意してインストール",
+    "de": "Zustimmen und installieren",
+    "fr": "Accepter et installer",
+    "ko": "동의하고 설치"
+  },
+  "正在保存同意记录…": {
+    "en": "Saving your consent…",
+    "zh-CN": "正在保存同意记录…",
+    "zh-TW": "正在儲存同意記錄…",
+    "es": "Guardando tu consentimiento…",
+    "ja": "同意を保存しています…",
+    "de": "Deine Zustimmung wird gespeichert…",
+    "fr": "Enregistrement de votre accord…",
+    "ko": "동의 기록을 저장하는 중…"
+  },
+  "未能保存同意记录。首次启动 FastGoTo 时可以再次确认。": {
+    "en": "Your consent could not be saved. You can confirm again when you first open FastGoTo.",
+    "zh-CN": "未能保存同意记录。首次启动 FastGoTo 时可以再次确认。",
+    "zh-TW": "未能儲存同意記錄。首次啟動 FastGoTo 時可以再次確認。",
+    "es": "No se pudo guardar tu consentimiento. Puedes confirmarlo al abrir FastGoTo por primera vez.",
+    "ja": "同意を保存できませんでした。FastGoTo の初回起動時にあらためて確認できます。",
+    "de": "Deine Zustimmung konnte nicht gespeichert werden. Du kannst sie beim ersten Start von FastGoTo erneut bestätigen.",
+    "fr": "Impossible d’enregistrer votre accord. Vous pourrez le confirmer à la première ouverture de FastGoTo.",
+    "ko": "동의 기록을 저장하지 못했습니다. FastGoTo를 처음 열 때 다시 확인할 수 있습니다."
+  },
+  "请使用可信的 FastGoTo 安装程序修复 Core 权限.": {
+    "en": "Run a trusted FastGoTo installer to repair Core permissions.",
+    "zh-CN": "请使用可信的 FastGoTo 安装程序修复 Core 权限.",
+    "zh-TW": "請使用可信任的 FastGoTo 安裝程式修復 Core 權限.",
+    "es": "Ejecuta un instalador de FastGoTo de confianza para reparar los permisos de Core.",
+    "ja": "信頼できる FastGoTo インストーラーで Core のアクセス権を修復してください。",
+    "de": "Führen Sie ein vertrauenswürdiges FastGoTo-Installationsprogramm aus, um die Core-Berechtigungen zu reparieren.",
+    "fr": "Exécutez un programme d’installation FastGoTo de confiance pour réparer les autorisations de Core.",
+    "ko": "신뢰할 수 있는 FastGoTo 설치 프로그램을 실행하여 Core 권한을 복구하세요."
+  },
+  "请选择与已安装版本相同或更新的 Core 修复包.": {
+    "en": "Select a Core repair package for the installed version or a newer release.",
+    "zh-CN": "请选择与已安装版本相同或更新的 Core 修复包.",
+    "zh-TW": "請選擇與已安裝版本相同或更新的 Core 修復套件.",
+    "es": "Selecciona un paquete de reparación de Core de la versión instalada o de una versión posterior.",
+    "ja": "インストール済みのバージョンと同じか、それより新しい Core 修復パッケージを選択してください。",
+    "de": "Wählen Sie ein Core-Reparaturpaket für die installierte oder eine neuere Version.",
+    "fr": "Sélectionnez un paquet de réparation de Core correspondant à la version installée ou à une version plus récente.",
+    "ko": "설치된 버전과 같거나 더 최신인 Core 복구 패키지를 선택하세요."
+  },
+  "原 Core 目录已隔离至 {0}.": {
+    "en": "The original Core directory was quarantined at {0}.",
+    "zh-CN": "原 Core 目录已隔离至 {0}.",
+    "zh-TW": "原有的 Core 目錄已隔離至 {0}.",
+    "es": "El directorio original de Core se ha puesto en cuarentena en {0}.",
+    "ja": "元の Core ディレクトリを {0} に隔離しました。",
+    "de": "Das ursprüngliche Core-Verzeichnis wurde unter {0} isoliert.",
+    "fr": "Le répertoire Core d’origine a été mis en quarantaine dans {0}.",
+    "ko": "원래 Core 디렉터리가 {0}에 격리되었습니다."
+  },
+  "FastGoTo 需要原生 x64 Windows 10 1903 (内部版本 18362) 或更高版本, 或 Windows 11. 不支持 ARM64 和 Windows Server.": {
+    "ko": "FastGoTo에는 네이티브 x64 Windows 10 버전 1903 (빌드 18362) 이상 또는 Windows 11이 필요합니다. ARM64 및 Windows Server는 지원하지 않습니다.",
+    "en": "FastGoTo requires native x64 Windows 10 version 1903 (build 18362) or later, or Windows 11. ARM64 and Windows Server are not supported.",
+    "zh-CN": "FastGoTo 需要原生 x64 Windows 10 1903 (内部版本 18362) 或更高版本, 或 Windows 11. 不支持 ARM64 和 Windows Server.",
+    "zh-TW": "FastGoTo 需要原生 x64 Windows 10 1903 (組建 18362) 或更新版本, 或 Windows 11. 不支援 ARM64 和 Windows Server.",
+    "es": "FastGoTo requiere Windows 10 versión 1903 (compilación 18362) o posterior, o Windows 11, en x64 nativo. ARM64 y Windows Server no son compatibles.",
+    "ja": "FastGoTo にはネイティブ x64 の Windows 10 バージョン 1903 (ビルド 18362) 以降、または Windows 11 が必要です。ARM64 と Windows Server には対応していません。",
+    "de": "FastGoTo benötigt natives x64-Windows 10 ab Version 1903 (Build 18362) oder Windows 11. ARM64 und Windows Server werden nicht unterstützt.",
+    "fr": "FastGoTo nécessite Windows 10 version 1903 (build 18362) ou ultérieure, ou Windows 11, en x64 natif. ARM64 et Windows Server ne sont pas pris en charge."
+  },
+  "FastGoTo 需要已安装的 .NET Framework 4.8 或更高版本. 请修复或更新 Windows 后重试; 安装程序不会自动安装此组件.": {
+    "ko": "FastGoTo를 사용하려면 .NET Framework 4.8 이상이 설치되어 있어야 합니다. Windows를 복구하거나 업데이트한 후 다시 시도하세요. 설치 프로그램은 이 구성 요소를 자동으로 설치하지 않습니다.",
+    "en": "FastGoTo requires .NET Framework 4.8 or later to be installed. Repair or update Windows and retry; setup does not install this component automatically.",
+    "zh-CN": "FastGoTo 需要已安装的 .NET Framework 4.8 或更高版本. 请修复或更新 Windows 后重试; 安装程序不会自动安装此组件.",
+    "zh-TW": "FastGoTo 需要已安裝的 .NET Framework 4.8 或更新版本. 請修復或更新 Windows 後重試; 安裝程式不會自動安裝此元件.",
+    "es": "FastGoTo requiere .NET Framework 4.8 o posterior instalado. Repare o actualice Windows y vuelva a intentarlo; el instalador no instala este componente automáticamente.",
+    "ja": "FastGoTo には .NET Framework 4.8 以降のインストールが必要です。Windows を修復または更新して再試行してください。セットアップはこのコンポーネントを自動インストールしません。",
+    "de": "FastGoTo benötigt .NET Framework 4.8 oder neuer. Reparieren oder aktualisieren Sie Windows und versuchen Sie es erneut; Setup installiert diese Komponente nicht automatisch.",
+    "fr": "FastGoTo nécessite .NET Framework 4.8 ou ultérieur déjà installé. Réparez ou mettez à jour Windows, puis réessayez ; le programme ne l’installe pas automatiquement."
+  },
+  "不支持的安装器参数.": {
+    "ko": "지원하지 않는 설치 프로그램 인수입니다.",
+    "en": "Unsupported installer arguments.",
+    "zh-CN": "不支持的安装器参数.",
+    "zh-TW": "不支援的安裝程式參數.",
+    "es": "Argumentos del instalador no compatibles.",
+    "ja": "インストーラーの引数はサポートされていません.",
+    "de": "Nicht unterstützte Setup-Argumente.",
+    "fr": "Arguments d'installation non pris en charge."
+  },
+  "参数包含不支持的字符.": {
+    "ko": "인수에 지원하지 않는 문자가 포함되어 있습니다.",
+    "en": "An argument contains unsupported characters.",
+    "zh-CN": "参数包含不支持的字符.",
+    "zh-TW": "參數包含不支援的字元.",
+    "es": "Un argumento contiene caracteres no compatibles.",
+    "ja": "引数にサポートされていない文字が含まれています.",
+    "de": "Ein Argument enthält nicht unterstützte Zeichen.",
+    "fr": "Un argument contient des caractères non pris en charge."
+  },
+  "卸载 FastGoTo": {
+    "ko": "FastGoTo 제거",
+    "en": "Uninstall FastGoTo",
+    "zh-CN": "卸载 FastGoTo",
+    "zh-TW": "解除安裝 FastGoTo",
+    "es": "Desinstalar FastGoTo",
+    "ja": "FastGoTo のアンインストール",
+    "de": "FastGoTo deinstallieren",
+    "fr": "Désinstaller FastGoTo"
+  },
+  "安装 FastGoTo": {
+    "ko": "FastGoTo 설치",
+    "en": "Install FastGoTo",
+    "zh-CN": "安装 FastGoTo",
+    "zh-TW": "安裝 FastGoTo",
+    "es": "Instalar FastGoTo",
+    "ja": "FastGoTo のインストール",
+    "de": "FastGoTo installieren",
+    "fr": "Installer FastGoTo"
+  },
+  "正在安装 FastGoTo": {
+    "ko": "FastGoTo 설치 중",
+    "en": "Installing FastGoTo",
+    "zh-CN": "正在安装 FastGoTo",
+    "zh-TW": "正在安裝 FastGoTo",
+    "es": "Instalando FastGoTo",
+    "ja": "FastGoTo をインストール中",
+    "de": "FastGoTo wird installiert",
+    "fr": "Installation de FastGoTo"
+  },
+  "正在准备日文搜索组件...": {
+    "ko": "일본어 검색 구성 요소 준비 중...",
+    "en": "Preparing Japanese search component...",
+    "zh-CN": "正在准备日文搜索组件...",
+    "zh-TW": "正在準備日文搜尋元件...",
+    "es": "Preparando el componente de búsqueda en japonés...",
+    "ja": "日本語検索コンポーネントを準備しています...",
+    "de": "Japanische Suchkomponente wird vorbereitet...",
+    "fr": "Préparation du composant de recherche japonais..."
+  },
+  "你的数据和设置会保留.": {
+    "ko": "데이터와 설정은 유지됩니다.",
+    "en": "Your data and settings will be kept.",
+    "zh-CN": "你的数据和设置会保留.",
+    "zh-TW": "你的資料和設定會保留.",
+    "es": "Se conservarán tus datos y ajustes.",
+    "ja": "データと設定は保持されます.",
+    "de": "Ihre Daten und Einstellungen bleiben erhalten.",
+    "fr": "Vos données et paramètres seront conservés."
+  },
+  "即将就绪, 请稍候.": {
+    "ko": "거의 완료되었습니다. 잠시 기다려 주세요.",
+    "en": "Almost ready, please wait.",
+    "zh-CN": "即将就绪, 请稍候.",
+    "zh-TW": "即將就緒, 請稍候.",
+    "es": "Casi listo, espera un momento.",
+    "ja": "まもなく完了します. お待ちください.",
+    "de": "Gleich bereit, bitte warten.",
+    "fr": "Presque prêt, veuillez patienter."
+  },
+  "点击卸载后移除应用文件.": {
+    "ko": "앱 파일을 삭제하려면 제거를 클릭하세요.",
+    "en": "Click Uninstall to remove the app files.",
+    "zh-CN": "点击卸载后移除应用文件.",
+    "zh-TW": "按一下解除安裝以移除應用程式檔案.",
+    "es": "Pulsa Desinstalar para eliminar la aplicación.",
+    "ja": "アンインストールを押すとアプリのファイルを削除します.",
+    "de": "Klicken Sie auf Deinstallieren, um die App-Dateien zu entfernen.",
+    "fr": "Cliquez sur Désinstaller pour supprimer les fichiers de l'application."
+  },
+  "正在准备安装...": {
+    "ko": "설치 준비 중...",
+    "en": "Preparing installation...",
+    "zh-CN": "正在准备安装...",
+    "zh-TW": "正在準備安裝...",
+    "es": "Preparando la instalación...",
+    "ja": "インストールを準備中...",
+    "de": "Installation wird vorbereitet...",
+    "fr": "Préparation de l'installation..."
+  },
+  "关闭": {
+    "ko": "닫기",
+    "en": "Close",
+    "zh-CN": "关闭",
+    "zh-TW": "關閉",
+    "es": "Cerrar",
+    "ja": "閉じる",
+    "de": "Schließen",
+    "fr": "Fermer"
+  },
+  "确定": {
+    "ko": "확인",
+    "en": "OK",
+    "zh-CN": "确定",
+    "zh-TW": "確定",
+    "es": "Aceptar",
+    "ja": "OK",
+    "de": "OK",
+    "fr": "OK"
+  },
+  "关闭后重新打开安装程序即可重试.": {
+    "ko": "다시 시도하려면 설치 프로그램을 닫았다가 다시 여세요.",
+    "en": "Close and reopen setup to retry.",
+    "zh-CN": "关闭后重新打开安装程序即可重试.",
+    "zh-TW": "關閉後重新開啟安裝程式即可重試.",
+    "es": "Cierra y vuelve a abrir el instalador para reintentarlo.",
+    "ja": "再試行するには、セットアップを閉じて開き直してください.",
+    "de": "Schließen Sie Setup und öffnen Sie es erneut, um es noch einmal zu versuchen.",
+    "fr": "Fermez et rouvrez le programme d'installation pour réessayer."
+  },
+  "取消": {
+    "ko": "취소",
+    "en": "Cancel",
+    "zh-CN": "取消",
+    "zh-TW": "取消",
+    "es": "Cancelar",
+    "ja": "キャンセル",
+    "de": "Abbrechen",
+    "fr": "Annuler"
+  },
+  "卸载": {
+    "ko": "제거",
+    "en": "Uninstall",
+    "zh-CN": "卸载",
+    "zh-TW": "解除安裝",
+    "es": "Desinstalar",
+    "ja": "アンインストール",
+    "de": "Deinstallieren",
+    "fr": "Désinstaller"
+  },
+  "重试": {
+    "ko": "다시 시도",
+    "en": "Retry",
+    "zh-CN": "重试",
+    "zh-TW": "重試",
+    "es": "Reintentar",
+    "ja": "再試行",
+    "de": "Erneut versuchen",
+    "fr": "Réessayer"
+  },
+  "安装服务尚未准备就绪, 请使用正式发布的安装程序.": {
+    "ko": "설치 서비스가 준비되지 않았습니다. 공식 릴리스 설치 프로그램을 사용하세요.",
+    "en": "Installation service is not ready. Use an official release installer.",
+    "zh-CN": "安装服务尚未准备就绪, 请使用正式发布的安装程序.",
+    "zh-TW": "安裝服務尚未準備就緒, 請使用正式發布的安裝程式.",
+    "es": "El servicio de instalación no está listo. Usa un instalador oficial.",
+    "ja": "インストールサービスの準備ができていません. 正式版のインストーラーを使用してください.",
+    "de": "Installationsdienst noch nicht bereit. Verwenden Sie ein offiziell veröffentlichtes Setup.",
+    "fr": "Le service d'installation n'est pas prêt. Utilisez un installateur officiel."
+  },
+  "管理员授权已取消. 你可以重试安装.": {
+    "ko": "관리자 승인이 취소되었습니다. 설치를 다시 시도할 수 있습니다.",
+    "en": "Administrator approval was canceled. You can retry installation.",
+    "zh-CN": "管理员授权已取消. 你可以重试安装.",
+    "zh-TW": "管理員授權已取消. 你可以重試安裝.",
+    "es": "Se canceló la autorización de administrador. Puedes reintentar la instalación.",
+    "ja": "管理者の承認がキャンセルされました. インストールを再試行できます.",
+    "de": "Administratorfreigabe abgebrochen. Sie können die Installation erneut versuchen.",
+    "fr": "L'autorisation administrateur a été annulée. Vous pouvez réessayer."
+  },
+  "正在卸载 FastGoTo": {
+    "ko": "FastGoTo 제거 중",
+    "en": "Uninstalling FastGoTo",
+    "zh-CN": "正在卸载 FastGoTo",
+    "zh-TW": "正在解除安裝 FastGoTo",
+    "es": "Desinstalando FastGoTo",
+    "ja": "FastGoTo をアンインストール中",
+    "de": "FastGoTo wird deinstalliert",
+    "fr": "Désinstallation de FastGoTo"
+  },
+  "完成": {
+    "ko": "완료",
+    "en": "Done",
+    "zh-CN": "完成",
+    "zh-TW": "完成",
+    "es": "Listo",
+    "ja": "完了",
+    "de": "Fertig",
+    "fr": "Terminé"
+  },
+  "卸载完成": {
+    "ko": "제거 완료",
+    "en": "Uninstall complete",
+    "zh-CN": "卸载完成",
+    "zh-TW": "解除安裝完成",
+    "es": "Desinstalación completada",
+    "ja": "アンインストール完了",
+    "de": "Deinstallation abgeschlossen",
+    "fr": "Désinstallation terminée"
+  },
+  "安装完成": {
+    "ko": "설치 완료",
+    "en": "Installation complete",
+    "zh-CN": "安装完成",
+    "zh-TW": "安裝完成",
+    "es": "Instalación completada",
+    "ja": "インストール完了",
+    "de": "Installation abgeschlossen",
+    "fr": "Installation terminée"
+  },
+  "已保留你的数据和设置.": {
+    "ko": "데이터와 설정이 유지되었습니다.",
+    "en": "Your data and settings have been kept.",
+    "zh-CN": "已保留你的数据和设置.",
+    "zh-TW": "已保留你的資料和設定.",
+    "es": "Se han conservado tus datos y ajustes.",
+    "ja": "データと設定は保持されました.",
+    "de": "Ihre Daten und Einstellungen wurden beibehalten.",
+    "fr": "Vos données et paramètres ont été conservés."
+  },
+  "可以从开始菜单打开 FastGoTo.": {
+    "ko": "시작 메뉴에서 FastGoTo를 여세요.",
+    "en": "Open FastGoTo from the Start menu.",
+    "zh-CN": "可以从开始菜单打开 FastGoTo.",
+    "zh-TW": "可以從開始功能表開啟 FastGoTo.",
+    "es": "Abre FastGoTo desde el menú Inicio.",
+    "ja": "スタートメニューから FastGoTo を開けます.",
+    "de": "Öffnen Sie FastGoTo über das Startmenü.",
+    "fr": "Ouvrez FastGoTo depuis le menu Démarrer."
+  },
+  "安装已取消. 你可以稍后重试.": {
+    "ko": "설치가 취소되었습니다. 나중에 다시 시도할 수 있습니다.",
+    "en": "Installation canceled. You can retry later.",
+    "zh-CN": "安装已取消. 你可以稍后重试.",
+    "zh-TW": "安裝已取消. 你可以稍後重試.",
+    "es": "Instalación cancelada. Puedes reintentar más tarde.",
+    "ja": "インストールをキャンセルしました. 後で再試行できます.",
+    "de": "Installation abgebrochen. Sie können es später erneut versuchen.",
+    "fr": "Installation annulée. Vous pouvez réessayer plus tard."
+  },
+  "未能完成卸载": {
+    "ko": "제거 실패",
+    "en": "Uninstall failed",
+    "zh-CN": "未能完成卸载",
+    "zh-TW": "未能完成解除安裝",
+    "es": "No se pudo desinstalar",
+    "ja": "アンインストール失敗",
+    "de": "Deinstallation fehlgeschlagen",
+    "fr": "Échec de la désinstallation"
+  },
+  "未能完成安装": {
+    "ko": "설치 실패",
+    "en": "Installation failed",
+    "zh-CN": "未能完成安装",
+    "zh-TW": "未能完成安裝",
+    "es": "No se pudo instalar",
+    "ja": "インストール失敗",
+    "de": "Installation fehlgeschlagen",
+    "fr": "Échec de l'installation"
+  },
+  "正在安装应用...": {
+    "ko": "앱 설치 중...",
+    "en": "Installing the app...",
+    "zh-CN": "正在安装应用...",
+    "zh-TW": "正在安裝應用程式...",
+    "es": "Instalando la aplicación...",
+    "ja": "アプリをインストール中...",
+    "de": "App wird installiert...",
+    "fr": "Installation de l'application..."
+  },
+  "正在安装…": {
+    "ko": "설치 중…",
+    "en": "Installing…",
+    "zh-CN": "正在安装…",
+    "zh-TW": "正在安裝…",
+    "es": "Instalando…",
+    "ja": "インストール中…",
+    "de": "Wird installiert…",
+    "fr": "Installation en cours…"
+  },
+  "卸载应用": {
+    "ko": "앱 제거",
+    "en": "Uninstall the app",
+    "zh-CN": "卸载应用",
+    "zh-TW": "解除安裝應用程式",
+    "es": "Desinstalar la aplicación",
+    "ja": "アプリのアンインストール",
+    "de": "App deinstallieren",
+    "fr": "Désinstaller l’application"
+  },
+  "正在卸载…": {
+    "ko": "제거 중…",
+    "en": "Uninstalling…",
+    "zh-CN": "正在卸载…",
+    "zh-TW": "正在解除安裝…",
+    "es": "Desinstalando…",
+    "ja": "アンインストール中…",
+    "de": "Wird deinstalliert…",
+    "fr": "Désinstallation en cours…"
+  },
+  "正在验证安装文件...": {
+    "ko": "설치 파일 검증 중...",
+    "en": "Verifying installation files...",
+    "zh-CN": "正在验证安装文件...",
+    "zh-TW": "正在驗證安裝檔案...",
+    "es": "Verificando los archivos de instalación...",
+    "ja": "インストールファイルを検証中...",
+    "de": "Installationsdateien werden geprüft...",
+    "fr": "Vérification des fichiers d'installation..."
+  },
+  "正在准备安装文件...": {
+    "ko": "설치 파일 준비 중...",
+    "en": "Preparing installation files...",
+    "zh-CN": "正在准备安装文件...",
+    "zh-TW": "正在準備安裝檔案...",
+    "es": "Preparando los archivos de instalación...",
+    "ja": "インストールファイルを準備中...",
+    "de": "Installationsdateien werden vorbereitet...",
+    "fr": "Préparation des fichiers d'installation..."
+  },
+  "正在下载安装文件...": {
+    "ko": "설치 파일 다운로드 중...",
+    "en": "Downloading installation files...",
+    "zh-CN": "正在下载安装文件…",
+    "zh-TW": "正在下載安裝檔案…",
+    "es": "Descargando los archivos de instalación...",
+    "ja": "インストールファイルをダウンロード中...",
+    "de": "Installationsdateien werden heruntergeladen...",
+    "fr": "Téléchargement des fichiers d'installation..."
+  },
+  "正在取消下载...": {
+    "ko": "다운로드 취소 중...",
+    "en": "Canceling download...",
+    "zh-CN": "正在取消下载...",
+    "zh-TW": "正在取消下載...",
+    "es": "Cancelando la descarga...",
+    "ja": "ダウンロードをキャンセル中...",
+    "de": "Download wird abgebrochen...",
+    "fr": "Annulation du téléchargement..."
+  },
+  "正在结束当前操作, 请稍候...": {
+    "ko": "현재 작업을 마무리하고 있습니다. 잠시 기다려 주세요...",
+    "en": "Finishing the current operation, please wait...",
+    "zh-CN": "正在结束当前操作, 请稍候...",
+    "zh-TW": "正在結束目前操作, 請稍候...",
+    "es": "Finalizando la operación, espera...",
+    "ja": "現在の処理を終了中です. お待ちください...",
+    "de": "Vorgang wird beendet, bitte warten...",
+    "fr": "Fin de l'opération en cours, veuillez patienter..."
+  },
+  "下载源配置过大.": {
+    "ko": "다운로드 소스 구성이 너무 큽니다.",
+    "en": "Download source configuration is too large.",
+    "zh-CN": "下载源配置过大.",
+    "zh-TW": "下載來源設定過大.",
+    "es": "La configuración de fuentes de descarga es demasiado grande.",
+    "ja": "ダウンロード元の設定が大きすぎます.",
+    "de": "Downloadquellen-Konfiguration ist zu groß.",
+    "fr": "La configuration des sources de téléchargement est trop volumineuse."
+  },
+  "安装服务配置缺失或过大.": {
+    "ko": "설치 서비스 구성이 없거나 너무 큽니다.",
+    "en": "Installation service configuration is missing or too large.",
+    "zh-CN": "安装服务配置缺失或过大.",
+    "zh-TW": "安裝服務設定遺失或過大.",
+    "es": "La configuración del servicio de instalación falta o es demasiado grande.",
+    "ja": "インストールサービスの設定がないか大きすぎます.",
+    "de": "Installationsdienst-Konfiguration fehlt oder ist zu groß.",
+    "fr": "La configuration du service d'installation est absente ou trop volumineuse."
+  },
+  "安装服务配置无效.": {
+    "ko": "설치 서비스 구성이 올바르지 않습니다.",
+    "en": "Invalid installation service configuration.",
+    "zh-CN": "安装服务配置无效.",
+    "zh-TW": "安裝服務設定無效.",
+    "es": "Configuración del servicio de instalación no válida.",
+    "ja": "インストールサービスの設定が無効です.",
+    "de": "Ungültige Installationsdienst-Konfiguration.",
+    "fr": "Configuration du service d'installation invalide."
+  },
+  "下载检测配置无效.": {
+    "ko": "다운로드 테스트 구성이 올바르지 않습니다.",
+    "en": "Invalid download test configuration.",
+    "zh-CN": "下载检测配置无效.",
+    "zh-TW": "下載檢測設定無效.",
+    "es": "Configuración de prueba de descarga no válida.",
+    "ja": "ダウンロードテストの設定が無効です.",
+    "de": "Ungültige Downloadtest-Konfiguration.",
+    "fr": "Configuration du test de téléchargement invalide."
+  },
+  "下载源名称无效或重复.": {
+    "ko": "다운로드 소스 이름이 올바르지 않거나 중복됩니다.",
+    "en": "Download source name is invalid or duplicated.",
+    "zh-CN": "下载源名称无效或重复.",
+    "zh-TW": "下載來源名稱無效或重複.",
+    "es": "El nombre de la fuente de descarga no es válido o está duplicado.",
+    "ja": "ダウンロード元の名前が無効か重複しています.",
+    "de": "Name der Downloadquelle ist ungültig oder doppelt.",
+    "fr": "Nom de source de téléchargement invalide ou en double."
+  },
+  "文件源地址必须是以 / 结尾的 HTTPS 目录.": {
+    "ko": "파일 소스 URL은 /로 끝나는 HTTPS 디렉터리여야 합니다.",
+    "en": "File source URL must be an HTTPS directory ending in /.",
+    "zh-CN": "文件源地址必须是以 / 结尾的 HTTPS 目录.",
+    "zh-TW": "檔案來源位址必須是以 / 結尾的 HTTPS 目錄.",
+    "es": "La URL de archivos debe ser un directorio HTTPS terminado en /.",
+    "ja": "ファイル取得元は / で終わる HTTPS ディレクトリである必要があります.",
+    "de": "Dateiquellen-URL muss ein HTTPS-Verzeichnis mit abschließendem / sein.",
+    "fr": "L'URL des fichiers doit être un répertoire HTTPS se terminant par /."
+  },
+  "检查 {0} 的安装清单...": {
+    "ko": "{0}의 설치 매니페스트 확인 중...",
+    "en": "Checking the installation manifest from {0}...",
+    "zh-CN": "检查 {0} 的安装清单...",
+    "zh-TW": "檢查 {0} 的安裝清單...",
+    "es": "Comprobando el manifiesto de instalación de {0}...",
+    "ja": "{0} のインストールマニフェストを確認中...",
+    "de": "Installationsmanifest von {0} wird geprüft...",
+    "fr": "Vérification du manifeste d'installation de {0}..."
+  },
+  "尚未配置云端下载地址. 请先填写 FastGoToSetup.sources.json.": {
+    "ko": "클라우드 다운로드 URL이 구성되지 않았습니다. 먼저 FastGoToSetup.sources.json을 완성하세요.",
+    "en": "Cloud download URLs are not configured. Complete FastGoToSetup.sources.json first.",
+    "zh-CN": "尚未配置云端下载地址. 请先填写 FastGoToSetup.sources.json.",
+    "zh-TW": "尚未設定雲端下載位址. 請先填寫 FastGoToSetup.sources.json.",
+    "es": "Las URL de descarga en la nube no están configuradas. Completa FastGoToSetup.sources.json.",
+    "ja": "クラウドのダウンロード URL が未設定です. 先に FastGoToSetup.sources.json を設定してください.",
+    "de": "Cloud-Downloadadressen fehlen. Füllen Sie zuerst FastGoToSetup.sources.json aus.",
+    "fr": "Les URL de téléchargement cloud ne sont pas configurées. Complétez FastGoToSetup.sources.json."
+  },
+  "所有下载源的安装清单均不可用. {0}": {
+    "ko": "모든 소스에서 설치 매니페스트를 가져올 수 없습니다. {0}",
+    "en": "Installation manifests are unavailable from all sources. {0}",
+    "zh-CN": "所有下载源的安装清单均不可用. {0}",
+    "zh-TW": "所有下載來源的安裝清單均無法使用. {0}",
+    "es": "Los manifiestos de instalación no están disponibles en ninguna fuente. {0}",
+    "ja": "すべての取得元でインストールマニフェストを利用できません. {0}",
+    "de": "Installationsmanifeste sind bei allen Quellen nicht verfügbar. {0}",
+    "fr": "Les manifestes d'installation sont indisponibles sur toutes les sources. {0}"
+  },
+  "检测 {0} 的文件下载速度...": {
+    "ko": "{0}의 파일 다운로드 속도 테스트 중...",
+    "en": "Testing file download speed from {0}...",
+    "zh-CN": "检测 {0} 的文件下载速度...",
+    "zh-TW": "檢測 {0} 的檔案下載速度...",
+    "es": "Midiendo la velocidad de descarga de {0}...",
+    "ja": "{0} のファイルダウンロード速度を測定中...",
+    "de": "Datei-Downloadgeschwindigkeit von {0} wird getestet...",
+    "fr": "Test de la vitesse de téléchargement de {0}..."
+  },
+  "{0} 文件下载不可用, 尝试其他源.": {
+    "ko": "{0}에서 파일을 다운로드할 수 없습니다. 다른 소스를 시도합니다.",
+    "en": "File downloads from {0} are unavailable, trying another source.",
+    "zh-CN": "{0} 文件下载不可用, 尝试其他源.",
+    "zh-TW": "{0} 檔案下載無法使用, 嘗試其他來源.",
+    "es": "No se pueden descargar archivos de {0}, probando otra fuente.",
+    "ja": "{0} からファイルを取得できません. 別の取得元を試します.",
+    "de": "Dateidownloads von {0} nicht verfügbar, andere Quelle wird versucht.",
+    "fr": "Téléchargement depuis {0} indisponible, essai d'une autre source."
+  },
+  "所有文件下载源均不可用, 请检查网络后重试.": {
+    "ko": "모든 파일 다운로드 소스를 사용할 수 없습니다. 네트워크를 확인하고 다시 시도하세요.",
+    "en": "All file download sources are unavailable. Check your network and retry.",
+    "zh-CN": "所有文件下载源均不可用, 请检查网络后重试.",
+    "zh-TW": "所有檔案下載來源均無法使用, 請檢查網路後重試.",
+    "es": "Ninguna fuente de descarga está disponible. Comprueba la red y reintenta.",
+    "ja": "すべてのダウンロード元を利用できません. ネットワークを確認して再試行してください.",
+    "de": "Alle Downloadquellen sind nicht verfügbar. Prüfen Sie das Netzwerk und versuchen Sie es erneut.",
+    "fr": "Toutes les sources sont indisponibles. Vérifiez le réseau et réessayez."
+  },
+  "可用源未达到速度门槛, 使用检测中更快的源.": {
+    "ko": "사용 가능한 소스 중 속도 기준을 충족한 소스가 없습니다. 테스트에서 가장 빨랐던 소스를 사용합니다.",
+    "en": "No available source met the speed threshold. Using the fastest tested source.",
+    "zh-CN": "可用源未达到速度门槛, 使用检测中更快的源.",
+    "zh-TW": "可用來源未達到速度門檻, 使用檢測中較快的來源.",
+    "es": "Ninguna fuente alcanza la velocidad mínima. Se usará la más rápida probada.",
+    "ja": "速度基準を満たす取得元がありません. テストで最速の取得元を使用します.",
+    "de": "Keine Quelle erreicht die Mindestgeschwindigkeit. Schnellste getestete Quelle wird verwendet.",
+    "fr": "Aucune source n'atteint le seuil de vitesse. Utilisation de la plus rapide testée."
+  },
+  "从 {0} 下载 {1}": {
+    "ko": "{0}에서 {1} 다운로드 중",
+    "en": "Downloading {1} from {0}",
+    "zh-CN": "从 {0} 下载 {1}",
+    "zh-TW": "從 {0} 下載 {1}",
+    "es": "Descargando {1} de {0}",
+    "ja": "{0} から {1} をダウンロード中",
+    "de": "{1} wird von {0} heruntergeladen",
+    "fr": "Téléchargement de {1} depuis {0}"
+  },
+  "断点续传范围无效.": {
+    "ko": "다운로드 재개 범위가 올바르지 않습니다.",
+    "en": "Invalid download resume range.",
+    "zh-CN": "断点续传范围无效.",
+    "zh-TW": "續傳範圍無效.",
+    "es": "Intervalo de reanudación de descarga no válido.",
+    "ja": "ダウンロード再開範囲が無効です.",
+    "de": "Ungültiger Bereich zum Fortsetzen des Downloads.",
+    "fr": "Plage de reprise du téléchargement invalide."
+  },
+  "下载响应无效.": {
+    "ko": "다운로드 응답이 올바르지 않습니다.",
+    "en": "Invalid download response.",
+    "zh-CN": "下载响应无效.",
+    "zh-TW": "下載回應無效.",
+    "es": "Respuesta de descarga no válida.",
+    "ja": "ダウンロード応答が無効です.",
+    "de": "Ungültige Downloadantwort.",
+    "fr": "Réponse de téléchargement invalide."
+  },
+  "下载文件长度无效.": {
+    "ko": "다운로드한 파일의 길이가 올바르지 않습니다.",
+    "en": "Invalid downloaded file length.",
+    "zh-CN": "下载文件长度无效.",
+    "zh-TW": "下載檔案長度無效.",
+    "es": "Longitud del archivo descargado no válida.",
+    "ja": "ダウンロードファイルの長さが無効です.",
+    "de": "Ungültige Länge der heruntergeladenen Datei.",
+    "fr": "Taille du fichier téléchargé invalide."
+  },
+  "下载文件超过清单大小.": {
+    "ko": "다운로드한 파일이 매니페스트에 명시된 크기를 초과합니다.",
+    "en": "Downloaded file exceeds its manifest size.",
+    "zh-CN": "下载文件超过清单大小.",
+    "zh-TW": "下載檔案超過清單大小.",
+    "es": "El archivo descargado supera el tamaño del manifiesto.",
+    "ja": "ダウンロードファイルがマニフェストのサイズを超えています.",
+    "de": "Heruntergeladene Datei überschreitet die Manifestgröße.",
+    "fr": "Le fichier téléchargé dépasse la taille indiquée dans le manifeste."
+  },
+  "下载中断, 已保留断点供备用源或下次重试.": {
+    "ko": "다운로드가 중단되었습니다. 대체 소스 또는 다음 재시도를 위해 진행 상황을 저장했습니다.",
+    "en": "Download interrupted. Progress is saved for a backup source or the next retry.",
+    "zh-CN": "下载中断, 已保留断点供备用源或下次重试.",
+    "zh-TW": "下載中斷, 已保留進度供備用來源或下次重試.",
+    "es": "Descarga interrumpida. Se guardó el progreso para otra fuente o el próximo intento.",
+    "ja": "ダウンロードが中断しました. 別の取得元または次の再試行で再開できます.",
+    "de": "Download unterbrochen. Fortschritt für Ersatzquelle oder nächsten Versuch gespeichert.",
+    "fr": "Téléchargement interrompu. La progression est conservée pour une autre source ou un nouvel essai."
+  },
+  "下载文件 SHA-256 校验失败.": {
+    "ko": "다운로드한 파일의 SHA-256 검증에 실패했습니다.",
+    "en": "Downloaded file failed SHA-256 verification.",
+    "zh-CN": "下载文件 SHA-256 校验失败.",
+    "zh-TW": "下載檔案 SHA-256 驗證失敗.",
+    "es": "Falló la verificación SHA-256 del archivo descargado.",
+    "ja": "ダウンロードファイルの SHA-256 検証に失敗しました.",
+    "de": "SHA-256-Prüfung der heruntergeladenen Datei fehlgeschlagen.",
+    "fr": "Échec de la vérification SHA-256 du fichier téléchargé."
+  },
+  "{0} 下载失败, 切换备用源.": {
+    "ko": "{0}에서 다운로드하지 못했습니다. 대체 소스로 전환합니다.",
+    "en": "Download from {0} failed, switching to a backup source.",
+    "zh-CN": "{0} 下载失败, 切换备用源.",
+    "zh-TW": "{0} 下載失敗, 切換備用來源.",
+    "es": "Falló la descarga de {0}, cambiando a otra fuente.",
+    "ja": "{0} からのダウンロードに失敗しました. 予備の取得元に切り替えます.",
+    "de": "Download von {0} fehlgeschlagen, Wechsel zur Ersatzquelle.",
+    "fr": "Échec du téléchargement depuis {0}, passage à une source de secours."
+  },
+  "文件下载失败: {0}. {1}": {
+    "ko": "파일 다운로드 실패: {0}. {1}",
+    "en": "File download failed: {0}. {1}",
+    "zh-CN": "文件下载失败: {0}. {1}",
+    "zh-TW": "檔案下載失敗: {0}. {1}",
+    "es": "Falló la descarga del archivo: {0}. {1}",
+    "ja": "ファイルのダウンロードに失敗しました: {0}. {1}",
+    "de": "Dateidownload fehlgeschlagen: {0}. {1}",
+    "fr": "Échec du téléchargement du fichier: {0}. {1}"
+  },
+  "测速响应无效.": {
+    "ko": "속도 테스트 응답이 올바르지 않습니다.",
+    "en": "Invalid speed test response.",
+    "zh-CN": "测速响应无效.",
+    "zh-TW": "測速回應無效.",
+    "es": "Respuesta de la prueba de velocidad no válida.",
+    "ja": "速度テストの応答が無効です.",
+    "de": "Ungültige Geschwindigkeitstest-Antwort.",
+    "fr": "Réponse du test de vitesse invalide."
+  },
+  "测速文件未完整返回.": {
+    "ko": "속도 테스트 파일을 완전히 받지 못했습니다.",
+    "en": "Speed test file was not received in full.",
+    "zh-CN": "测速文件未完整返回.",
+    "zh-TW": "測速檔案未完整傳回.",
+    "es": "El archivo de prueba de velocidad no se recibió completo.",
+    "ja": "速度テスト用ファイルを完全に受信できませんでした.",
+    "de": "Geschwindigkeitstest-Datei wurde nicht vollständig empfangen.",
+    "fr": "Le fichier du test de vitesse n'a pas été reçu en entier."
+  },
+  "远程元数据过大.": {
+    "ko": "원격 메타데이터가 너무 큽니다.",
+    "en": "Remote metadata is too large.",
+    "zh-CN": "远程元数据过大.",
+    "zh-TW": "遠端中繼資料過大.",
+    "es": "Los metadatos remotos son demasiado grandes.",
+    "ja": "リモートメタデータが大きすぎます.",
+    "de": "Remote-Metadaten sind zu groß.",
+    "fr": "Les métadonnées distantes sont trop volumineuses."
+  },
+  "下载重定向过多.": {
+    "ko": "다운로드 리디렉션이 너무 많습니다.",
+    "en": "Too many download redirects.",
+    "zh-CN": "下载重定向过多.",
+    "zh-TW": "下載重新導向過多.",
+    "es": "Demasiadas redirecciones de descarga.",
+    "ja": "ダウンロードのリダイレクトが多すぎます.",
+    "de": "Zu viele Download-Weiterleitungen.",
+    "fr": "Trop de redirections de téléchargement."
+  },
+  "下载连接长时间没有返回数据.": {
+    "ko": "다운로드 연결에서 데이터 대기 시간이 초과되었습니다.",
+    "en": "The download connection timed out waiting for data.",
+    "zh-CN": "下载连接长时间没有返回数据.",
+    "zh-TW": "下載連線長時間未傳回資料.",
+    "es": "La conexión de descarga agotó el tiempo de espera de datos.",
+    "ja": "ダウンロード接続から長時間データを受信できませんでした.",
+    "de": "Downloadverbindung hat zu lange keine Daten geliefert.",
+    "fr": "La connexion de téléchargement n'a pas reçu de données depuis trop longtemps."
+  },
+  "下载地址必须使用不含账号信息的 HTTPS.": {
+    "ko": "다운로드 URL은 계정 정보가 없는 HTTPS 주소여야 합니다.",
+    "en": "Download URL must use HTTPS without account information.",
+    "zh-CN": "下载地址必须使用不含账号信息的 HTTPS.",
+    "zh-TW": "下載位址必須使用不含帳號資訊的 HTTPS.",
+    "es": "La URL de descarga debe usar HTTPS sin información de cuenta.",
+    "ja": "ダウンロード URL はアカウント情報を含まない HTTPS である必要があります.",
+    "de": "Downloadadresse muss HTTPS ohne Kontoinformationen verwenden.",
+    "fr": "L'URL de téléchargement doit utiliser HTTPS sans informations de compte."
+  },
+  "安装清单或签名大小无效.": {
+    "ko": "설치 매니페스트 또는 서명 크기가 올바르지 않습니다.",
+    "en": "Invalid installation manifest or signature size.",
+    "zh-CN": "安装清单或签名大小无效.",
+    "zh-TW": "安裝清單或簽章大小無效.",
+    "es": "Tamaño del manifiesto de instalación o de la firma no válido.",
+    "ja": "インストールマニフェストまたは署名のサイズが無効です.",
+    "de": "Ungültige Größe des Installationsmanifests oder der Signatur.",
+    "fr": "Taille du manifeste d'installation ou de la signature invalide."
+  },
+  "安装器尚未配置发布签名公钥, 请先完成本地发布配置.": {
+    "ko": "릴리스 서명 공개 키가 구성되지 않았습니다. 먼저 로컬 릴리스 구성을 완료하세요.",
+    "en": "Release signing public key is not configured. Complete local release configuration first.",
+    "zh-CN": "安装器尚未配置发布签名公钥, 请先完成本地发布配置.",
+    "zh-TW": "安裝程式尚未設定發布簽章公開金鑰, 請先完成本機發布設定.",
+    "es": "Falta la clave pública de firma de publicación. Completa la configuración local de publicación.",
+    "ja": "リリース署名の公開鍵が未設定です. 先にローカルのリリース設定を完了してください.",
+    "de": "Öffentlicher Release-Signaturschlüssel fehlt. Schließen Sie zuerst die lokale Release-Konfiguration ab.",
+    "fr": "La clé publique de signature n'est pas configurée. Terminez la configuration locale de publication."
+  },
+  "安装清单签名校验失败.": {
+    "ko": "설치 매니페스트 서명 검증에 실패했습니다.",
+    "en": "Installation manifest signature verification failed.",
+    "zh-CN": "安装清单签名校验失败.",
+    "zh-TW": "安裝清單簽章驗證失敗.",
+    "es": "Falló la verificación de la firma del manifiesto de instalación.",
+    "ja": "インストールマニフェストの署名検証に失敗しました.",
+    "de": "Signaturprüfung des Installationsmanifests fehlgeschlagen.",
+    "fr": "Échec de la vérification de signature du manifeste d'installation."
+  },
+  "不支持的安装清单.": {
+    "ko": "지원하지 않는 설치 매니페스트입니다.",
+    "en": "Unsupported installation manifest.",
+    "zh-CN": "不支持的安装清单.",
+    "zh-TW": "不支援的安裝清單.",
+    "es": "Manifiesto de instalación no compatible.",
+    "ja": "インストールマニフェストはサポートされていません.",
+    "de": "Nicht unterstütztes Installationsmanifest.",
+    "fr": "Manifeste d'installation non pris en charge."
+  },
+  "安装文件条目缺失.": {
+    "ko": "설치 파일 항목이 없습니다.",
+    "en": "Installation file entry is missing.",
+    "zh-CN": "安装文件条目缺失.",
+    "zh-TW": "安裝檔案項目遺失.",
+    "es": "Falta una entrada de archivo de instalación.",
+    "ja": "インストールファイルの項目がありません.",
+    "de": "Installationsdateieintrag fehlt.",
+    "fr": "Une entrée de fichier d'installation est absente."
+  },
+  "安装文件条目无效: {0}": {
+    "ko": "설치 파일 항목이 올바르지 않습니다: {0}",
+    "en": "Invalid installation file entry: {0}",
+    "zh-CN": "安装文件条目无效: {0}",
+    "zh-TW": "安裝檔案項目無效: {0}",
+    "es": "Entrada de archivo de instalación no válida: {0}",
+    "ja": "インストールファイルの項目が無効です: {0}",
+    "de": "Ungültiger Installationsdateieintrag: {0}",
+    "fr": "Entrée de fichier d'installation invalide: {0}"
+  },
+  "文件对象版本无效: {0}": {
+    "ko": "파일 객체 버전이 올바르지 않습니다: {0}",
+    "en": "Invalid file object version: {0}",
+    "zh-CN": "文件对象版本无效: {0}",
+    "zh-TW": "檔案物件版本無效: {0}",
+    "es": "Versión del objeto de archivo no válida: {0}",
+    "ja": "ファイルオブジェクトのバージョンが無効です: {0}",
+    "de": "Ungültige Dateiobjektversion: {0}",
+    "fr": "Version de l'objet fichier invalide: {0}"
+  },
+  "安装文件总量过大.": {
+    "ko": "전체 설치 파일 크기가 너무 큽니다.",
+    "en": "Total installation file size is too large.",
+    "zh-CN": "安装文件总量过大.",
+    "zh-TW": "安裝檔案總量過大.",
+    "es": "El tamaño total de los archivos de instalación es demasiado grande.",
+    "ja": "インストールファイルの合計サイズが大きすぎます.",
+    "de": "Gesamtgröße der Installationsdateien ist zu groß.",
+    "fr": "La taille totale des fichiers d'installation est trop élevée."
+  },
+  "安装路径同时是文件和目录: {0}": {
+    "ko": "설치 경로가 파일이면서 디렉터리로 지정되어 있습니다: {0}",
+    "en": "Installation path is both a file and a directory: {0}",
+    "zh-CN": "安装路径同时是文件和目录: {0}",
+    "zh-TW": "安裝路徑同時是檔案和目錄: {0}",
+    "es": "La ruta de instalación es un archivo y un directorio a la vez: {0}",
+    "ja": "インストールパスがファイルとディレクトリで重複しています: {0}",
+    "de": "Installationspfad ist zugleich Datei und Verzeichnis: {0}",
+    "fr": "Le chemin d'installation désigne à la fois un fichier et un répertoire: {0}"
+  },
+  "安装清单缺少: {0}": {
+    "ko": "설치 매니페스트가 없습니다: {0}",
+    "en": "Installation manifest is missing: {0}",
+    "zh-CN": "安装清单缺少: {0}",
+    "zh-TW": "安裝清單缺少: {0}",
+    "es": "Falta en el manifiesto de instalación: {0}",
+    "ja": "インストールマニフェストに不足があります: {0}",
+    "de": "Im Installationsmanifest fehlt: {0}",
+    "fr": "Élément absent du manifeste d'installation: {0}"
+  },
+  "Core 文件清单与当前安装器不兼容.": {
+    "ko": "Core 파일 매니페스트가 이 설치 프로그램과 호환되지 않습니다.",
+    "en": "Core file manifest is incompatible with this installer.",
+    "zh-CN": "Core 文件清单与当前安装器不兼容.",
+    "zh-TW": "Core 檔案清單與目前安裝程式不相容.",
+    "es": "El manifiesto de archivos Core es incompatible con este instalador.",
+    "ja": "Core のファイルマニフェストはこのインストーラーと互換性がありません.",
+    "de": "Core-Dateimanifest ist mit diesem Setup nicht kompatibel.",
+    "fr": "Le manifeste de fichiers Core est incompatible avec cet installateur."
+  },
+  "不安全的安装路径: {0}": {
+    "ko": "안전하지 않은 설치 경로: {0}",
+    "en": "Unsafe installation path: {0}",
+    "zh-CN": "不安全的安装路径: {0}",
+    "zh-TW": "不安全的安裝路徑: {0}",
+    "es": "Ruta de instalación no segura: {0}",
+    "ja": "安全でないインストールパスです: {0}",
+    "de": "Unsicherer Installationspfad: {0}",
+    "fr": "Chemin d'installation non sécurisé: {0}"
+  },
+  "文件不属于产品安装范围: {0}": {
+    "ko": "파일이 제품 설치 범위 밖에 있습니다: {0}",
+    "en": "File is outside the product installation scope: {0}",
+    "zh-CN": "文件不属于产品安装范围: {0}",
+    "zh-TW": "檔案不屬於產品安裝範圍: {0}",
+    "es": "El archivo queda fuera del ámbito de instalación del producto: {0}",
+    "ja": "ファイルが製品のインストール範囲外です: {0}",
+    "de": "Datei liegt außerhalb des Produktinstallationsumfangs: {0}",
+    "fr": "Le fichier est hors du périmètre d'installation du produit: {0}"
+  },
+  "上次更新尚未完成, 请先启动 FastGoTo 以恢复该次更新.": {
+    "ko": "이전 업데이트가 완료되지 않았습니다. 먼저 FastGoTo를 실행하여 복구하세요.",
+    "en": "The previous update is incomplete. Start FastGoTo first to recover it.",
+    "zh-CN": "上次更新尚未完成, 请先启动 FastGoTo 以恢复该次更新.",
+    "zh-TW": "上次更新尚未完成, 請先啟動 FastGoTo 以復原該次更新.",
+    "es": "La actualización anterior está incompleta. Inicia FastGoTo para recuperarla.",
+    "ja": "前回の更新が未完了です. 先に FastGoTo を起動して復旧してください.",
+    "de": "Letztes Update ist unvollständig. Starten Sie zuerst FastGoTo zur Wiederherstellung.",
+    "fr": "La mise à jour précédente est inachevée. Lancez FastGoTo pour la récupérer."
+  },
+  "待应用的清单和文件目录必须同时提供.": {
+    "ko": "적용할 매니페스트와 파일 디렉터리를 모두 제공해야 합니다.",
+    "en": "The manifest and file directory to apply must both be provided.",
+    "zh-CN": "待应用的清单和文件目录必须同时提供.",
+    "zh-TW": "待套用的清單和檔案目錄必須同時提供.",
+    "es": "Debes proporcionar el manifiesto y el directorio de archivos que se aplicarán.",
+    "ja": "適用するマニフェストとファイルディレクトリの両方が必要です.",
+    "de": "Anzuwendendes Manifest und Dateiverzeichnis müssen zusammen angegeben werden.",
+    "fr": "Le manifeste et le répertoire des fichiers à appliquer doivent être fournis ensemble."
+  },
+  "复用已校验文件: {0}": {
+    "ko": "검증된 파일 재사용 중: {0}",
+    "en": "Reusing verified file: {0}",
+    "zh-CN": "复用已校验文件: {0}",
+    "zh-TW": "重用已驗證檔案: {0}",
+    "es": "Reutilizando archivo verificado: {0}",
+    "ja": "検証済みファイルを再利用中: {0}",
+    "de": "Geprüfte Datei wird wiederverwendet: {0}",
+    "fr": "Réutilisation du fichier vérifié: {0}"
+  },
+  "待更新文件缺失或已损坏: {0}": {
+    "ko": "업데이트 파일이 없거나 손상되었습니다: {0}",
+    "en": "Update file is missing or damaged: {0}",
+    "zh-CN": "待更新文件缺失或已损坏: {0}",
+    "zh-TW": "待更新檔案遺失或已損毀: {0}",
+    "es": "El archivo de actualización falta o está dañado: {0}",
+    "ja": "更新ファイルがないか破損しています: {0}",
+    "de": "Updatedatei fehlt oder ist beschädigt: {0}",
+    "fr": "Le fichier de mise à jour est absent ou endommagé: {0}"
+  },
+  "暂存文件校验失败: {0}": {
+    "ko": "준비된 파일 검증 실패: {0}",
+    "en": "Staged file verification failed: {0}",
+    "zh-CN": "暂存文件校验失败: {0}",
+    "zh-TW": "暫存檔案驗證失敗: {0}",
+    "es": "Falló la verificación del archivo temporal: {0}",
+    "ja": "一時保存ファイルの検証に失敗しました: {0}",
+    "de": "Prüfung der zwischengespeicherten Datei fehlgeschlagen: {0}",
+    "fr": "Échec de la vérification du fichier temporaire: {0}"
+  },
+  "校验完整 Core 包并配置隔离权限...": {
+    "ko": "전체 Core 패키지를 검증하고 샌드박스 권한을 구성하는 중...",
+    "en": "Verifying the full Core package and configuring sandbox permissions...",
+    "zh-CN": "校验完整 Core 包并配置隔离权限...",
+    "zh-TW": "驗證完整 Core 套件並設定隔離權限...",
+    "es": "Verificando el paquete Core completo y configurando los permisos de aislamiento...",
+    "ja": "Core パッケージ全体を検証し, サンドボックス権限を設定中...",
+    "de": "Vollständiges Core-Paket wird geprüft und Sandbox-Berechtigungen werden eingerichtet...",
+    "fr": "Vérification du paquet Core complet et configuration des autorisations d'isolation..."
+  },
+  "安装已校验文件...": {
+    "ko": "검증된 파일 설치 중...",
+    "en": "Installing verified files...",
+    "zh-CN": "安装已校验文件...",
+    "zh-TW": "安裝已驗證檔案...",
+    "es": "Instalando archivos verificados...",
+    "ja": "検証済みファイルをインストール中...",
+    "de": "Geprüfte Dateien werden installiert...",
+    "fr": "Installation des fichiers vérifiés..."
+  },
+  "自动更新必须保留已有安装.": {
+    "ko": "자동 업데이트를 사용하려면 기존 설치가 유지되어야 합니다.",
+    "en": "Automatic updates require the existing installation to remain.",
+    "zh-CN": "自动更新必须保留已有安装.",
+    "zh-TW": "自動更新必須保留現有安裝.",
+    "es": "La actualización automática requiere conservar la instalación existente.",
+    "ja": "自動更新には既存のインストールを保持する必要があります.",
+    "de": "Automatische Updates erfordern die bestehende Installation.",
+    "fr": "La mise à jour automatique exige de conserver l'installation existante."
+  },
+  "上次更新仍有保留备份, 请先恢复或完成该次更新.": {
+    "ko": "이전 업데이트의 백업이 남아 있습니다. 먼저 해당 업데이트를 복구하거나 완료하세요.",
+    "en": "A backup from the previous update remains. Recover or complete that update first.",
+    "zh-CN": "上次更新仍有保留备份, 请先恢复或完成该次更新.",
+    "zh-TW": "上次更新仍有保留備份, 請先復原或完成該次更新.",
+    "es": "Queda una copia de la actualización anterior. Recupérala o complétala primero.",
+    "ja": "前回の更新のバックアップが残っています. 先にその更新を復旧または完了してください.",
+    "de": "Backup des letzten Updates besteht noch. Stellen Sie es zuerst wieder her oder schließen Sie das Update ab.",
+    "fr": "Une sauvegarde de la mise à jour précédente subsiste. Récupérez ou terminez cette mise à jour."
+  },
+  "缓存清理未完成: {0}": {
+    "ko": "캐시 정리가 완료되지 않았습니다: {0}",
+    "en": "Cache cleanup did not complete: {0}",
+    "zh-CN": "缓存清理未完成: {0}",
+    "zh-TW": "快取清理未完成: {0}",
+    "es": "No se completó la limpieza de la caché: {0}",
+    "ja": "キャッシュの削除が完了しませんでした: {0}",
+    "de": "Cache-Bereinigung nicht abgeschlossen: {0}",
+    "fr": "Le nettoyage du cache n'est pas terminé: {0}"
+  },
+  "文件已安装, 开始菜单或卸载登记未完成: {0}": {
+    "ko": "파일은 설치되었지만 시작 메뉴 또는 제거 정보 등록이 완료되지 않았습니다: {0}",
+    "en": "Files installed, but Start menu or uninstall registration did not complete: {0}",
+    "zh-CN": "文件已安装, 开始菜单或卸载登记未完成: {0}",
+    "zh-TW": "檔案已安裝, 開始功能表或解除安裝登錄未完成: {0}",
+    "es": "Archivos instalados, pero no se completó el menú Inicio o el registro de desinstalación: {0}",
+    "ja": "ファイルはインストール済みですが, スタートメニューまたはアンインストール登録が未完了です: {0}",
+    "de": "Dateien installiert, aber Startmenü- oder Deinstallationsregistrierung nicht abgeschlossen: {0}",
+    "fr": "Fichiers installés, mais le menu Démarrer ou l'enregistrement de désinstallation est incomplet: {0}"
+  },
+  "安装完成: {0}": {
+    "ko": "설치 완료: {0}",
+    "en": "Installation complete: {0}",
+    "zh-CN": "安装完成: {0}",
+    "zh-TW": "安裝完成: {0}",
+    "es": "Instalación completada: {0}",
+    "ja": "インストール完了: {0}",
+    "de": "Installation abgeschlossen: {0}",
+    "fr": "Installation terminée: {0}"
+  },
+  "已恢复文件, 卸载登记未完成: {0}": {
+    "ko": "파일은 복원되었지만 제거 정보 등록이 완료되지 않았습니다: {0}",
+    "en": "Files restored, but uninstall registration did not complete: {0}",
+    "zh-CN": "已恢复文件, 卸载登记未完成: {0}",
+    "zh-TW": "已復原檔案, 解除安裝登錄未完成: {0}",
+    "es": "Archivos restaurados, pero no se completó el registro de desinstalación: {0}",
+    "ja": "ファイルは復元済みですが, アンインストール登録が未完了です: {0}",
+    "de": "Dateien wiederhergestellt, aber Deinstallationsregistrierung nicht abgeschlossen: {0}",
+    "fr": "Fichiers restaurés, mais l'enregistrement de désinstallation est incomplet: {0}"
+  },
+  "保留备份不属于当前更新.": {
+    "ko": "보관된 백업이 현재 업데이트에 속하지 않습니다.",
+    "en": "Retained backup does not belong to the current update.",
+    "zh-CN": "保留备份不属于当前更新.",
+    "zh-TW": "保留備份不屬於目前更新.",
+    "es": "La copia conservada no pertenece a la actualización actual.",
+    "ja": "保持されたバックアップは現在の更新のものではありません.",
+    "de": "Aufbewahrtes Backup gehört nicht zum aktuellen Update.",
+    "fr": "La sauvegarde conservée n'appartient pas à la mise à jour actuelle."
+  },
+  "保留备份与签名版本不匹配.": {
+    "ko": "보관된 백업이 서명된 버전과 일치하지 않습니다.",
+    "en": "Retained backup does not match the signed version.",
+    "zh-CN": "保留备份与签名版本不匹配.",
+    "zh-TW": "保留備份與簽章版本不符.",
+    "es": "La copia conservada no coincide con la versión firmada.",
+    "ja": "保持されたバックアップが署名済みバージョンと一致しません.",
+    "de": "Aufbewahrtes Backup stimmt nicht mit der signierten Version überein.",
+    "fr": "La sauvegarde conservée ne correspond pas à la version signée."
+  },
+  "更新记录过大.": {
+    "ko": "업데이트 저널이 너무 큽니다.",
+    "en": "Update journal is too large.",
+    "zh-CN": "更新记录过大.",
+    "zh-TW": "更新記錄過大.",
+    "es": "El registro de actualización es demasiado grande.",
+    "ja": "更新記録が大きすぎます.",
+    "de": "Updateprotokoll ist zu groß.",
+    "fr": "Le journal de mise à jour est trop volumineux."
+  },
+  "更新记录无效.": {
+    "ko": "업데이트 저널이 올바르지 않습니다.",
+    "en": "Invalid update journal.",
+    "zh-CN": "更新记录无效.",
+    "zh-TW": "更新記錄無效.",
+    "es": "Registro de actualización no válido.",
+    "ja": "更新記録が無効です.",
+    "de": "Ungültiges Updateprotokoll.",
+    "fr": "Journal de mise à jour invalide."
+  },
+  "无法恢复上次安装: 备份版本不匹配.": {
+    "ko": "이전 설치를 복구할 수 없습니다. 백업 버전이 일치하지 않습니다.",
+    "en": "Cannot recover the previous installation: backup version mismatch.",
+    "zh-CN": "无法恢复上次安装: 备份版本不匹配.",
+    "zh-TW": "無法復原上次安裝: 備份版本不符.",
+    "es": "No se puede recuperar la instalación anterior: la versión de la copia no coincide.",
+    "ja": "前回のインストールを復旧できません: バックアップのバージョンが一致しません.",
+    "de": "Letzte Installation kann nicht wiederhergestellt werden: Backupversion stimmt nicht überein.",
+    "fr": "Impossible de récupérer l'installation précédente: version de sauvegarde incompatible."
+  },
+  "备份文件校验失败: {0}": {
+    "ko": "백업 파일 검증 실패: {0}",
+    "en": "Backup file verification failed: {0}",
+    "zh-CN": "备份文件校验失败: {0}",
+    "zh-TW": "備份檔案驗證失敗: {0}",
+    "es": "Falló la verificación del archivo de copia: {0}",
+    "ja": "バックアップファイルの検証に失敗しました: {0}",
+    "de": "Prüfung der Backupdatei fehlgeschlagen: {0}",
+    "fr": "Échec de la vérification du fichier de sauvegarde: {0}"
+  },
+  "更新备份路径无效.": {
+    "ko": "업데이트 백업 경로가 올바르지 않습니다.",
+    "en": "Invalid update backup path.",
+    "zh-CN": "更新备份路径无效.",
+    "zh-TW": "更新備份路徑無效.",
+    "es": "Ruta de copia de actualización no válida.",
+    "ja": "更新バックアップのパスが無効です.",
+    "de": "Ungültiger Update-Backuppfad.",
+    "fr": "Chemin de sauvegarde de mise à jour invalide."
+  },
+  "卸载程序必须从临时副本运行.": {
+    "ko": "제거 프로그램은 임시 복사본에서 실행해야 합니다.",
+    "en": "The uninstaller must run from a temporary copy.",
+    "zh-CN": "卸载程序必须从临时副本运行.",
+    "zh-TW": "解除安裝程式必須從暫存副本執行.",
+    "es": "El desinstalador debe ejecutarse desde una copia temporal.",
+    "ja": "アンインストーラーは一時コピーから実行する必要があります.",
+    "de": "Deinstallationsprogramm muss aus einer temporären Kopie ausgeführt werden.",
+    "fr": "Le programme de désinstallation doit s'exécuter depuis une copie temporaire."
+  },
+  "卸载完成, 已保留当前用户的数据和设置.": {
+    "ko": "제거가 완료되었습니다. 현재 사용자의 데이터와 설정은 유지되었습니다.",
+    "en": "Uninstall complete. The current user's data and settings were kept.",
+    "zh-CN": "卸载完成, 已保留当前用户的数据和设置.",
+    "zh-TW": "解除安裝完成, 已保留目前使用者的資料和設定.",
+    "es": "Desinstalación completada. Se conservaron los datos y ajustes del usuario actual.",
+    "ja": "アンインストールが完了しました. 現在のユーザーのデータと設定は保持されました.",
+    "de": "Deinstallation abgeschlossen. Daten und Einstellungen des aktuellen Benutzers bleiben erhalten.",
+    "fr": "Désinstallation terminée. Les données et paramètres de l'utilisateur actuel sont conservés."
+  },
+  "目标目录已有文件, 但不是此安装器管理的安装目录. 请使用独立的新目录.": {
+    "ko": "대상에 파일이 있으며 이 설치 프로그램에서 관리하는 디렉터리가 아닙니다. 별도의 새 디렉터리를 사용하세요.",
+    "en": "The target contains files and is not managed by this installer. Use a separate new directory.",
+    "zh-CN": "目标目录已有文件, 但不是此安装器管理的安装目录. 请使用独立的新目录.",
+    "zh-TW": "目標目錄已有檔案, 但不是此安裝程式管理的安裝目錄. 請使用獨立的新目錄.",
+    "es": "El destino contiene archivos ajenos a este instalador. Usa un directorio nuevo independiente.",
+    "ja": "対象ディレクトリにこのインストーラーの管理外のファイルがあります. 別の新しいディレクトリを使用してください.",
+    "de": "Ziel enthält Dateien und wird nicht von diesem Setup verwaltet. Verwenden Sie ein separates neues Verzeichnis.",
+    "fr": "Le dossier cible contient des fichiers hors de la gestion de cet installateur. Utilisez un nouveau dossier distinct."
+  },
+  "安装目录含有额外文件, 请先移走后重试: {0}": {
+    "ko": "설치 디렉터리에 추가 파일이 있습니다. 파일을 다른 곳으로 옮긴 후 다시 시도하세요: {0}",
+    "en": "Installation directory contains extra files. Move them out before retrying: {0}",
+    "zh-CN": "安装目录含有额外文件, 请先移走后重试: {0}",
+    "zh-TW": "安裝目錄含有額外檔案, 請先移走後重試: {0}",
+    "es": "El directorio de instalación contiene archivos adicionales. Muévelos antes de reintentar: {0}",
+    "ja": "インストールディレクトリに追加のファイルがあります. 移動してから再試行してください: {0}",
+    "de": "Installationsverzeichnis enthält zusätzliche Dateien. Verschieben Sie diese vor einem erneuten Versuch: {0}",
+    "fr": "Le dossier d'installation contient des fichiers supplémentaires. Déplacez-les avant de réessayer: {0}"
+  },
+  "安装父目录必须由系统或管理员持有: {0}": {
+    "ko": "설치 상위 디렉터리는 시스템 또는 관리자 소유여야 합니다: {0}",
+    "en": "Installation parent directory must be owned by the system or an administrator: {0}",
+    "zh-CN": "安装父目录必须由系统或管理员持有: {0}",
+    "zh-TW": "安裝父目錄必須由系統或管理員擁有: {0}",
+    "es": "El directorio padre debe pertenecer al sistema o a un administrador: {0}",
+    "ja": "インストール先の親ディレクトリの所有者はシステムまたは管理者である必要があります: {0}",
+    "de": "Übergeordnetes Installationsverzeichnis muss System oder Administrator gehören: {0}",
+    "fr": "Le dossier parent doit appartenir au système ou à un administrateur: {0}"
+  },
+  "安装目录不能允许普通用户修改: {0}": {
+    "ko": "설치 디렉터리는 일반 사용자의 변경을 허용해서는 안 됩니다: {0}",
+    "en": "Installation directory must not allow changes by standard users: {0}",
+    "zh-CN": "安装目录不能允许普通用户修改: {0}",
+    "zh-TW": "安裝目錄不能允許一般使用者修改: {0}",
+    "es": "El directorio de instalación no debe permitir cambios de usuarios estándar: {0}",
+    "ja": "インストールディレクトリは標準ユーザーによる変更を許可できません: {0}",
+    "de": "Installationsverzeichnis darf Standardbenutzern keine Änderungen erlauben: {0}",
+    "fr": "Le dossier d'installation ne doit pas autoriser les modifications par les utilisateurs standard: {0}"
+  },
+  "请先退出 FastGoTo, 再安装或更新.": {
+    "ko": "설치하거나 업데이트하기 전에 FastGoTo를 종료하세요.",
+    "en": "Exit FastGoTo before installing or updating.",
+    "zh-CN": "请先退出 FastGoTo, 再安装或更新.",
+    "zh-TW": "請先結束 FastGoTo, 再安裝或更新.",
+    "es": "Cierra FastGoTo antes de instalar o actualizar.",
+    "ja": "インストールまたは更新の前に FastGoTo を終了してください.",
+    "de": "Beenden Sie FastGoTo vor der Installation oder dem Update.",
+    "fr": "Quittez FastGoTo avant l'installation ou la mise à jour."
+  },
+  "安装目录必须是本地绝对路径.": {
+    "ko": "설치 디렉터리는 로컬 절대 경로여야 합니다.",
+    "en": "Installation directory must be a local absolute path.",
+    "zh-CN": "安装目录必须是本地绝对路径.",
+    "zh-TW": "安裝目錄必須是本機絕對路徑.",
+    "es": "El directorio de instalación debe ser una ruta absoluta local.",
+    "ja": "インストールディレクトリにはローカルの絶対パスが必要です.",
+    "de": "Installationsverzeichnis muss ein lokaler absoluter Pfad sein.",
+    "fr": "Le dossier d'installation doit être un chemin absolu local."
+  },
+  "安装目录无效. 请使用已有父目录下的独立目录.": {
+    "ko": "설치 디렉터리가 올바르지 않습니다. 기존 상위 디렉터리 아래의 별도 디렉터리를 사용하세요.",
+    "en": "Invalid installation directory. Use a separate directory under an existing parent.",
+    "zh-CN": "安装目录无效. 请使用已有父目录下的独立目录.",
+    "zh-TW": "安裝目錄無效. 請使用現有父目錄下的獨立目錄.",
+    "es": "Directorio de instalación no válido. Usa un directorio independiente bajo uno existente.",
+    "ja": "インストールディレクトリが無効です. 既存の親ディレクトリ内に別のディレクトリを指定してください.",
+    "de": "Ungültiges Installationsverzeichnis. Verwenden Sie ein separates Verzeichnis unter einem vorhandenen übergeordneten Ordner.",
+    "fr": "Dossier d'installation invalide. Utilisez un dossier distinct sous un dossier parent existant."
+  },
+  "安装路径不能经过符号链接或目录联接.": {
+    "ko": "설치 경로는 심볼릭 링크나 디렉터리 정션을 통과해서는 안 됩니다.",
+    "en": "Installation path must not pass through symbolic links or directory junctions.",
+    "zh-CN": "安装路径不能经过符号链接或目录联接.",
+    "zh-TW": "安裝路徑不能經過符號連結或目錄接合.",
+    "es": "La ruta de instalación no debe atravesar enlaces simbólicos ni uniones de directorios.",
+    "ja": "インストールパスにシンボリックリンクやジャンクションは使用できません.",
+    "de": "Installationspfad darf keine symbolischen Links oder Verzeichnisverknüpfungen enthalten.",
+    "fr": "Le chemin d'installation ne doit pas traverser de liens symboliques ni de jonctions de répertoires."
+  },
+  "安装目录包含重定向路径: {0}": {
+    "ko": "설치 디렉터리에 리디렉션된 경로가 있습니다: {0}",
+    "en": "Installation directory contains a redirected path: {0}",
+    "zh-CN": "安装目录包含重定向路径: {0}",
+    "zh-TW": "安裝目錄包含重新導向路徑: {0}",
+    "es": "El directorio de instalación contiene una ruta redirigida: {0}",
+    "ja": "インストールディレクトリにリダイレクトされたパスがあります: {0}",
+    "de": "Installationsverzeichnis enthält einen umgeleiteten Pfad: {0}",
+    "fr": "Le dossier d'installation contient un chemin redirigé: {0}"
+  },
+  "拒绝清理安装目录之外的路径.": {
+    "ko": "설치 디렉터리 밖의 경로 정리를 거부했습니다.",
+    "en": "Refusing to clean up a path outside the installation directory.",
+    "zh-CN": "拒绝清理安装目录之外的路径.",
+    "zh-TW": "拒絕清理安裝目錄以外的路徑.",
+    "es": "Se rechaza limpiar una ruta fuera del directorio de instalación.",
+    "ja": "インストールディレクトリ外のパスは削除できません.",
+    "de": "Bereinigung eines Pfads außerhalb des Installationsverzeichnisses verweigert.",
+    "fr": "Refus de nettoyer un chemin hors du dossier d'installation."
+  },
+  "选择安装范围": {
+    "ko": "FastGoTo를 사용할 사용자 선택",
+    "en": "Choose who can use FastGoTo",
+    "zh-CN": "选择安装范围",
+    "zh-TW": "選擇安裝範圍",
+    "es": "Elige quién puede usar FastGoTo",
+    "ja": "インストール範囲を選択",
+    "de": "Installationsbereich auswählen",
+    "fr": "Choisir les utilisateurs de FastGoTo"
+  },
+  "仅当前用户安装 (无需管理员)": {
+    "ko": "나만 사용하도록 설치 (관리자 권한 불필요)",
+    "en": "Install for me (no administrator needed)",
+    "zh-CN": "仅当前用户安装 (无需管理员)",
+    "zh-TW": "僅目前使用者安裝 (無需管理員)",
+    "es": "Instalar para mí (sin administrador)",
+    "ja": "現在のユーザー用 (管理者権限不要)",
+    "de": "Nur für mich (keine Adminrechte nötig)",
+    "fr": "Pour moi (sans droits administrateur)"
+  },
+  "为所有用户安装 (需要管理员)": {
+    "ko": "모든 사용자용으로 설치 (관리자 권한 필요)",
+    "en": "Install for everyone (administrator needed)",
+    "zh-CN": "为所有用户安装 (需要管理员)",
+    "zh-TW": "為所有使用者安裝 (需要管理員)",
+    "es": "Para todos (requiere administrador)",
+    "ja": "すべてのユーザー用 (管理者権限が必要)",
+    "de": "Für alle Benutzer (Adminrechte nötig)",
+    "fr": "Pour tous (droits administrateur requis)"
+  },
+  "推荐": {
+    "ko": "권장",
+    "en": "Recommended",
+    "zh-CN": "推荐",
+    "zh-TW": "建議",
+    "es": "Recomendado",
+    "ja": "推奨",
+    "de": "Empfohlen",
+    "fr": "Recommandé"
+  },
+  "删除应用数据和设置": {
+    "ko": "앱 데이터 및 설정 삭제",
+    "en": "Delete application data and settings",
+    "zh-CN": "删除应用数据和设置",
+    "zh-TW": "刪除應用程式資料和設定",
+    "es": "Eliminar datos y ajustes de la aplicación",
+    "ja": "アプリのデータと設定を削除",
+    "de": "Anwendungsdaten und Einstellungen löschen",
+    "fr": "Supprimer les données et paramètres"
+  },
+  "将按下方说明清理当前用户数据.": {
+    "ko": "현재 사용자의 데이터가 아래 설명에 따라 삭제됩니다.",
+    "en": "The current user's data will be cleared as described below.",
+    "zh-CN": "将按下方说明清理当前用户数据.",
+    "zh-TW": "將依下方說明清理目前使用者資料.",
+    "es": "Los datos del usuario actual se borrarán según se indica abajo.",
+    "ja": "下記の範囲で現在のユーザーのデータを削除します.",
+    "de": "Die Daten des aktuellen Benutzers werden wie unten beschrieben gelöscht.",
+    "fr": "Les données de l’utilisateur actuel seront effacées selon les indications ci-dessous."
+  },
+  "管理员模式仅卸载程序. 如需清理当前用户数据, 请以普通用户启动卸载程序.": {
+    "ko": "관리자 모드에서는 프로그램만 제거합니다. 해당 사용자의 데이터를 삭제하려면 일반 사용자로 제거 프로그램을 실행하세요.",
+    "en": "Administrator mode only removes the program. Start the uninstaller as a normal user to clear that user's data.",
+    "zh-CN": "管理员模式仅卸载程序. 如需清理当前用户数据, 请以普通用户启动卸载程序.",
+    "zh-TW": "管理員模式僅解除安裝程式. 若要清理目前使用者資料, 請以一般使用者啟動解除安裝程式.",
+    "es": "El modo administrador solo elimina el programa. Inicia el desinstalador como usuario normal para borrar sus datos.",
+    "ja": "管理者モードではプログラムのみ削除します. データを削除するには通常のユーザーとして起動してください.",
+    "de": "Der Administratormodus entfernt nur das Programm. Starten Sie die Deinstallation als normaler Benutzer, um dessen Daten zu löschen.",
+    "fr": "Le mode administrateur supprime uniquement le programme. Lancez la désinstallation en utilisateur normal pour effacer ses données."
+  },
+  "将清除默认目录中的应用文件并重置普通设置. 凭据、恢复信息、授权、数据库中的脚本配置和历史、自选项目会保留.": {
+    "ko": "기본 폴더의 앱 파일을 삭제하고 일반 설정을 초기화합니다. 자격 증명, 복구 정보, 인증 정보, 데이터베이스의 스크립트 설정 및 기록, 선택한 프로젝트는 유지됩니다.",
+    "en": "Clears application files in default folders and resets ordinary settings. Credentials, recovery information, authorization, script settings and history in the database, and selected projects are kept.",
+    "zh-CN": "将清除默认目录中的应用文件并重置普通设置. 凭据、恢复信息、授权、数据库中的脚本配置和历史、自选项目会保留.",
+    "zh-TW": "將清除預設目錄中的應用程式檔案並重設一般設定. 認證、復原資訊、授權、資料庫中的指令碼設定和歷史、自選專案會保留.",
+    "es": "Borra los archivos de las carpetas predeterminadas y restablece los ajustes generales. Conserva credenciales, recuperación, autorización, ajustes e historial de scripts en la base de datos y proyectos elegidos.",
+    "ja": "既定フォルダー内のアプリファイルを削除し, 通常の設定をリセットします. 認証情報, 復元情報, ライセンス, データベース内のスクリプト設定と履歴, 選択したプロジェクトは保持します.",
+    "de": "Löscht Anwendungsdateien in Standardordnern und setzt normale Einstellungen zurück. Zugangsdaten, Wiederherstellung, Autorisierung, Skripteinstellungen und Verlauf in der Datenbank sowie gewählte Projekte bleiben erhalten.",
+    "fr": "Efface les fichiers des dossiers par défaut et réinitialise les paramètres courants. Identifiants, récupération, autorisation, paramètres et historique des scripts en base et projets choisis sont conservés."
+  },
+  "已清理应用文件并重置普通设置. 凭据、恢复、授权及保留的数据未删除.": {
+    "ko": "앱 파일을 삭제하고 일반 설정을 초기화했습니다. 자격 증명, 복구 정보, 인증 정보 및 보존 대상 데이터는 유지되었습니다.",
+    "en": "Application files cleared and ordinary settings reset. Credentials, recovery, authorization and retained data were kept.",
+    "zh-CN": "已清理应用文件并重置普通设置. 凭据、恢复、授权及保留的数据未删除.",
+    "zh-TW": "已清理應用程式檔案並重設一般設定. 認證、復原、授權及保留的資料未刪除.",
+    "es": "Archivos borrados y ajustes generales restablecidos. Se conservaron credenciales, recuperación, autorización y datos retenidos.",
+    "ja": "アプリファイルを削除し, 通常の設定をリセットしました. 認証情報, 復元情報, ライセンスと保持対象のデータは残しています.",
+    "de": "Anwendungsdateien gelöscht und normale Einstellungen zurückgesetzt. Zugangsdaten, Wiederherstellung, Autorisierung und aufbewahrte Daten bleiben erhalten.",
+    "fr": "Fichiers effacés et paramètres courants réinitialisés. Identifiants, récupération, autorisation et données à conserver ont été préservés."
+  },
+  "管理员授权已取消. 数据清理已完成, 程序尚未卸载, 可以重试卸载.": {
+    "ko": "관리자 승인이 취소되었습니다. 데이터 정리는 완료되었지만 프로그램은 여전히 설치되어 있습니다. 제거를 다시 시도할 수 있습니다.",
+    "en": "Administrator approval canceled. Data cleanup finished, but the program is still installed. You can retry uninstalling.",
+    "zh-CN": "管理员授权已取消. 数据清理已完成, 程序尚未卸载, 可以重试卸载.",
+    "zh-TW": "管理員授權已取消. 資料清理已完成, 程式尚未解除安裝, 可重試解除安裝.",
+    "es": "Autorización cancelada. Los datos se limpiaron, pero el programa sigue instalado. Puedes volver a desinstalarlo.",
+    "ja": "管理者の承認をキャンセルしました. データの削除は完了しましたが, プログラムはインストール済みです. 再試行できます.",
+    "de": "Administratorfreigabe abgebrochen. Daten wurden bereinigt, das Programm ist noch installiert. Sie können die Deinstallation wiederholen.",
+    "fr": "Autorisation annulée. Les données ont été nettoyées, mais le programme reste installé. Vous pouvez réessayer."
+  },
+  "管理员授权已取消. 程序尚未卸载, 可以重试.": {
+    "ko": "관리자 승인이 취소되었습니다. 프로그램은 여전히 설치되어 있습니다. 다시 시도할 수 있습니다.",
+    "en": "Administrator approval canceled. The program is still installed. You can retry.",
+    "zh-CN": "管理员授权已取消. 程序尚未卸载, 可以重试.",
+    "zh-TW": "管理員授權已取消. 程式尚未解除安裝, 可重試.",
+    "es": "Autorización cancelada. El programa sigue instalado. Puedes volver a intentarlo.",
+    "ja": "管理者の承認をキャンセルしました. プログラムはインストール済みです. 再試行できます.",
+    "de": "Administratorfreigabe abgebrochen. Das Programm ist noch installiert. Sie können es erneut versuchen.",
+    "fr": "Autorisation annulée. Le programme reste installé. Vous pouvez réessayer."
+  },
+  "数据清理已完成, 程序尚未卸载, 可以重试卸载.": {
+    "ko": "데이터 정리는 완료되었지만 프로그램은 여전히 설치되어 있습니다. 제거를 다시 시도할 수 있습니다.",
+    "en": "Data cleanup finished, but the program is still installed. You can retry uninstalling.",
+    "zh-CN": "数据清理已完成, 程序尚未卸载, 可以重试卸载.",
+    "zh-TW": "資料清理已完成, 程式尚未解除安裝, 可重試解除安裝.",
+    "es": "Los datos se limpiaron, pero el programa sigue instalado. Puedes volver a desinstalarlo.",
+    "ja": "データの削除は完了しましたが, プログラムはインストール済みです. アンインストールを再試行できます.",
+    "de": "Daten wurden bereinigt, das Programm ist noch installiert. Sie können die Deinstallation wiederholen.",
+    "fr": "Les données ont été nettoyées, mais le programme reste installé. Vous pouvez réessayer."
+  },
+  "卸载已取消.": {
+    "ko": "제거가 취소되었습니다.",
+    "en": "Uninstall canceled.",
+    "zh-CN": "卸载已取消.",
+    "zh-TW": "解除安裝已取消.",
+    "es": "Desinstalación cancelada.",
+    "ja": "アンインストールをキャンセルしました.",
+    "de": "Deinstallation abgebrochen.",
+    "fr": "Désinstallation annulée."
+  },
+  "选择清理时, 数据清理会先于卸载程序的管理员授权执行.": {
+    "ko": "선택하면 프로그램 제거에 대한 관리자 승인 전에 데이터 정리가 실행됩니다.",
+    "en": "When selected, data cleanup runs before administrator approval for removing the program.",
+    "zh-CN": "选择清理时, 数据清理会先于卸载程序的管理员授权执行.",
+    "zh-TW": "選擇清理時, 資料清理會先於解除安裝程式的管理員授權執行.",
+    "es": "Si se selecciona, los datos se limpian antes de pedir autorización de administrador para quitar el programa.",
+    "ja": "選択すると, プログラム削除の管理者承認より先にデータを削除します.",
+    "de": "Bei Auswahl werden Daten vor der Administratorfreigabe zur Programmentfernung bereinigt.",
+    "fr": "Si cette option est cochée, le nettoyage précède l’autorisation administrateur de supprimer le programme."
+  },
+  "数据清理程序校验失败.": {
+    "ko": "데이터 정리 프로그램의 검증에 실패했습니다.",
+    "en": "The data cleanup program failed verification.",
+    "zh-CN": "数据清理程序校验失败.",
+    "zh-TW": "資料清理程式驗證失敗.",
+    "es": "Falló la verificación del programa de limpieza.",
+    "ja": "データ削除プログラムの検証に失敗しました.",
+    "de": "Die Prüfung des Datenbereinigungsprogramms ist fehlgeschlagen.",
+    "fr": "La vérification du programme de nettoyage a échoué."
+  },
+  "数据清理未完成, 部分数据或设置可能已清除. 程序尚未卸载, 可以重试或取消清理选项.": {
+    "ko": "정리가 완료되지 않았습니다. 일부 데이터나 설정은 이미 삭제되었을 수 있습니다. 프로그램은 여전히 설치되어 있습니다. 다시 시도하거나 데이터 정리 선택을 해제하세요.",
+    "en": "Cleanup did not finish; some data or settings may already be cleared. The program is still installed. Retry or uncheck data cleanup.",
+    "zh-CN": "数据清理未完成, 部分数据或设置可能已清除. 程序尚未卸载, 可以重试或取消清理选项.",
+    "zh-TW": "資料清理未完成, 部分資料或設定可能已清除. 程式尚未解除安裝, 可重試或取消清理選項.",
+    "es": "La limpieza no terminó; algunos datos o ajustes pueden haberse borrado. El programa sigue instalado. Reintenta o desmarca la limpieza.",
+    "ja": "データ削除は未完了です. 一部のデータや設定は削除済みの場合があります. プログラムは残っています. 再試行するか削除の選択を外してください.",
+    "de": "Bereinigung unvollständig; manche Daten oder Einstellungen können bereits gelöscht sein. Das Programm bleibt installiert. Wiederholen Sie den Vorgang oder deaktivieren Sie die Bereinigung.",
+    "fr": "Nettoyage incomplet; certaines données ou certains paramètres peuvent déjà être effacés. Le programme reste installé. Réessayez ou décochez le nettoyage."
+  },
+  "请先退出当前用户的 FastGoTo 及其 Node/Python 服务后再清理共享数据.": {
+    "ko": "공유 데이터를 삭제하기 전에 현재 사용자의 FastGoTo 및 해당 Node/Python 서비스를 종료하세요.",
+    "en": "Close the current user's FastGoTo and its Node/Python services before clearing shared data.",
+    "zh-CN": "请先退出当前用户的 FastGoTo 及其 Node/Python 服务后再清理共享数据.",
+    "zh-TW": "請先結束目前使用者的 FastGoTo 及其 Node/Python 服務, 再清理共用資料.",
+    "es": "Cierra FastGoTo y sus servicios Node/Python del usuario actual antes de borrar los datos compartidos.",
+    "ja": "共有データを削除する前に, 現在のユーザーの FastGoTo とその Node/Python サービスを終了してください.",
+    "de": "Beenden Sie FastGoTo und dessen Node/Python-Dienste für den aktuellen Benutzer, bevor Sie gemeinsame Daten löschen.",
+    "fr": "Fermez FastGoTo et ses services Node/Python de l’utilisateur actuel avant d’effacer les données partagées."
+  },
+  "另一个安装范围仍在使用共享数据. 请先保留数据卸载另一安装, 再清理最后一个安装.": {
+    "ko": "다른 설치 범위에서 이 데이터를 공유하고 있습니다. 데이터를 유지한 채 다른 설치본을 제거한 다음, 마지막 설치본을 제거할 때 정리하세요.",
+    "en": "Another installation scope shares this data. Uninstall the other copy while keeping data, then clean up when removing the last installation.",
+    "zh-CN": "另一个安装范围仍在使用共享数据. 请先保留数据卸载另一安装, 再清理最后一个安装.",
+    "zh-TW": "另一安裝範圍仍共用此資料. 請先保留資料解除安裝另一份, 再於移除最後一份時清理.",
+    "es": "Otra instalación comparte estos datos. Desinstala la otra copia conservando los datos y límpialos al quitar la última instalación.",
+    "ja": "別のインストール範囲とデータを共有しています. もう一方をデータを保持して削除し, 最後のインストールの削除時にデータを削除してください.",
+    "de": "Eine andere Installation teilt diese Daten. Entfernen Sie zuerst die andere Kopie unter Beibehaltung der Daten und bereinigen Sie diese beim Entfernen der letzten Installation.",
+    "fr": "Une autre installation partage ces données. Désinstallez d’abord l’autre copie en conservant les données, puis nettoyez-les en supprimant la dernière installation."
+  },
+  "开始菜单中已有指向其他位置的 FastGoTo 快捷方式, 请先移走后重试.": {
+    "ko": "FastGoTo 시작 메뉴 바로 가기가 이미 다른 위치를 가리킵니다. 이를 다른 곳으로 옮긴 후 다시 시도하세요.",
+    "en": "A FastGoTo Start Menu shortcut already points to another location. Move it before retrying.",
+    "zh-CN": "开始菜单中已有指向其他位置的 FastGoTo 快捷方式, 请先移走后重试.",
+    "zh-TW": "開始功能表中已有指向其他位置的 FastGoTo 捷徑, 請先移走後重試.",
+    "es": "Un acceso directo de FastGoTo en el menú Inicio apunta a otra ubicación. Muévelo antes de reintentar.",
+    "ja": "スタートメニューの FastGoTo ショートカットが別の場所を指しています. 移動してから再試行してください.",
+    "de": "Eine FastGoTo-Verknüpfung im Startmenü verweist bereits auf einen anderen Ort. Verschieben Sie diese vor einem erneuten Versuch.",
+    "fr": "Un raccourci FastGoTo du menu Démarrer pointe déjà vers un autre emplacement. Déplacez-le avant de réessayer."
+  },
+  "安装或卸载需要一次管理员授权.": {
+    "ko": "설치 또는 제거에는 관리자 승인이 필요합니다.",
+    "en": "Installation or uninstallation requires administrator approval.",
+    "zh-CN": "安装或卸载需要一次管理员授权.",
+    "zh-TW": "安裝或解除安裝需要一次管理員授權.",
+    "es": "La instalación o desinstalación requiere autorización de administrador.",
+    "ja": "インストールまたはアンインストールには管理者の承認が必要です.",
+    "de": "Installation oder Deinstallation erfordert eine Administratorfreigabe.",
+    "fr": "L'installation ou la désinstallation nécessite une autorisation administrateur."
+  },
+  "字体下载不可用, 将使用 Windows 字体.": {
+    "ko": "글꼴을 다운로드할 수 없습니다. Windows 글꼴을 사용합니다.",
+    "en": "The font download is unavailable. Windows fonts will be used.",
+    "zh-CN": "字体下载不可用, 将使用 Windows 字体.",
+    "zh-TW": "字型下載無法使用, 將使用 Windows 字型.",
+    "es": "La descarga de la fuente no está disponible. Se usarán fuentes de Windows.",
+    "ja": "フォントをダウンロードできません. Windows のフォントを使用します.",
+    "de": "Der Schriftendownload ist nicht verfügbar. Windows-Schriften werden verwendet.",
+    "fr": "Le téléchargement de la police est indisponible. Les polices Windows seront utilisées."
+  },
+  "中国大陆": {
+    "ko": "중국 본토",
+    "en": "Mainland China",
+    "zh-CN": "中国大陆",
+    "zh-TW": "中國大陸",
+    "es": "China continental",
+    "ja": "中国本土",
+    "de": "Festlandchina",
+    "fr": "Chine continentale"
+  },
+  "国际": {
+    "ko": "국제",
+    "en": "International",
+    "zh-CN": "国际",
+    "zh-TW": "國際",
+    "es": "Internacional",
+    "ja": "中国本土以外",
+    "de": "International",
+    "fr": "International"
+  },
+  "请选择适用的协议地区": {
+    "ko": "적용할 약관 지역을 선택하세요",
+    "en": "Choose the region for your agreements",
+    "zh-CN": "请选择适用的协议地区",
+    "zh-TW": "請選擇適用的協議地區",
+    "es": "Elige la región de los acuerdos",
+    "ja": "適用する規約の地域を選択してください",
+    "de": "Wähle die Region für deine Vereinbarungen",
+    "fr": "Choisissez la région de vos accords"
+  },
+  "{0}（建议）": {
+    "ko": "{0}(권장)",
+    "en": "{0} (suggested)",
+    "zh-CN": "{0}（建议）",
+    "zh-TW": "{0}（建議）",
+    "es": "{0} (sugerida)",
+    "ja": "{0}（推奨）",
+    "de": "{0} (empfohlen)",
+    "fr": "{0} (suggérée)"
+  }
+}

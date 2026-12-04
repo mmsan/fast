@@ -1,0 +1,22 @@
+{
+  "ProtocolVersion": 1,
+  "ChinaApiUrl": "https://license-cn.fastgoto.com",
+  "GlobalApiUrl": "https://license-global.fastgoto.com",
+  "SubscriptionWebsiteOrigin": "",
+  "TimeoutSeconds": 10,
+  "PreferredProvider": "",
+  "PublicKeys": [
+    {
+      "KeyId": 2026,
+      "Modulus": "tr9E1UhjLqgITeV8cEaN5o+4ZPF24po7q8zpfZ1A7Kl6+CB7i+ls5JKdXgPWWnT2ViLQXlX2TZZbNtc/j3Wl4FedWPqeYJf6+DTM3u7stWQzmkbX+GqbSURMsT87wvz1mFkNuQbwQJytmciGqWE1f4zCFxy5E1vGSnryhqNcFuxfi2faJM8DwU5rMgmTd9Jz1ATFVIKKa4PxyPCqJ9ah2gkxxruypS6fi5asWd5KQJk4uphAohRxrDv7/15aSGV7FjCymYo7S1gxxboqXTE2XUDG2CETaeEH+Z4K6wlJrZnUCMP+ItgnjQglkxjTn11iBwV/aZOZZClnGxr29LcGMQ==",
+      "Exponent": "AQAB"
+    }
+  ],
+  "ChinaPublicKeys": [
+    {
+      "KeyId": 2026,
+      "Modulus": "21PfKRABq3+SmqmzDm17olXLwVHhok8wGgBeAKh4FgpOjDS/gZ1tLZzq8E8G/PC9Y219lSxaGuUZpcDTlA0YjM4D7UMk+DDj9/e8Xy0y+MZOYe764MXRl7SAomad9/wtCD1rUVreqFdix/NisyzgOVvGrZ3nktb8nkD1o8UjqgwmZLDqDwwlXVKYHfjB1widl5lFchaRnlxcMZIB1jWBdslrM6eVLS7s5IwMhvIzFN5Gp+S6Yn41mY4g+VPzJy+i8LciBAXjqHQutVK9UwJuaRDEaDBEgX9slGz8PLvIzTVcpwntwfKwRd78o+Uu4/wYM+GuVaO3G1fBmchdbAcgnQ==",
+      "Exponent": "AQAB"
+    }
+  ]
+}

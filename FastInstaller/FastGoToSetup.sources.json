@@ -1,0 +1,17 @@
+{
+  "minimumBytesPerSecond": 1000000,
+  "probeBytes": 1048576,
+  "probeTimeoutSeconds": 6,
+  "sources": [
+    {
+      "name": "GitHub",
+      "manifestUrl": "https://github.com/mmsan/fast-releases/releases/latest/download/manifest.json",
+      "assetBaseUrl": "https://github.com/mmsan/fast-releases/releases/download/{version}/"
+    },
+    {
+      "name": "Tencent",
+      "manifestUrl": "https://fastgoto-releases-1254272741.cos.ap-guangzhou.myqcloud.com/stable/manifest.json",
+      "assetBaseUrl": "https://fastgoto-releases-1254272741.cos.ap-guangzhou.myqcloud.com/releases/{version}/"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+<Window x:Class="fast.JapaneseSearchDownloadDialog" x:ClassModifier="internal" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" WindowStyle="None" AllowsTransparency="True"
+        Background="Transparent" ShowInTaskbar="False" SizeToContent="WidthAndHeight" ResizeMode="NoResize"
+        FontFamily="{DynamicResource AppFontFamily}" FontSize="{StaticResource UiFontSizeNormal}"
+        Foreground="{DynamicResource TextSecondaryBrush}" PreviewKeyDown="Dialog_PreviewKeyDown">
+    <Grid Margin="12">
+        <Border Background="{DynamicResource WindowSurfaceBrush}" CornerRadius="8"
+                Effect="{StaticResource FloatingWindowShadowEffect}"/>
+        <Border Padding="24" Width="480" Background="{DynamicResource WindowSurfaceBrush}"
+                BorderBrush="{DynamicResource DialogWindowBorderBrush}" BorderThickness="1" CornerRadius="8">
+            <StackPanel>
+                <TextBlock x:Name="TitleText" FontSize="{StaticResource UiFontSizeDialogTitle}" FontWeight="SemiBold"
+                           Foreground="{DynamicResource TextPrimaryBrush}"/>
+                <TextBlock x:Name="PurposeText" Margin="0,12,0,18" TextWrapping="Wrap"/>
+                <ProgressBar x:Name="DownloadProgress" Height="6" IsIndeterminate="True"
+                             Background="{DynamicResource CardSurfaceBrush}" Foreground="{DynamicResource AccentBrush}"/>
+                <TextBlock x:Name="StatusText" Margin="0,12,0,0" TextWrapping="Wrap"
+                           FontSize="{StaticResource UiFontSizeSmall}"/>
+                <StackPanel Margin="0,22,0,0" Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button x:Name="CancelButton" Style="{StaticResource SecondaryActionButtonStyle}"
+                            Height="38" MinWidth="96" Padding="18,0" Click="Cancel_Click"/>
+                    <Button x:Name="RetryButton" Style="{StaticResource PrimaryActionButtonStyle}"
+                            Height="38" MinWidth="96" Padding="18,0" Margin="10,0,0,0"
+                            Visibility="Collapsed" IsDefault="True" Click="Retry_Click"/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>

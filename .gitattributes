@@ -1,0 +1,3 @@
+# Preserve the committed source/resource bytes on every checkout.
+# -text disables line-ending conversion without disabling textual diffs.
+* -text

@@ -1,0 +1,425 @@
+defaultLocale: zh-CN
+cmd:
+  帮助:
+    ko: "도움말 .help 키 스크립트 .자동 키"
+    en: "Help .help key scripts .Automatic keys"
+    zh-TW: "幫助 .help 按鍵腳本 .自動按鍵"
+    ja: "ヘルプ .help キースクリプト .自動キー入力"
+    es: "Ayuda .help scripts de teclas .Pulsaciones automáticas"
+    de: "Hilfe .help Tastenskripte .Automatische Tasteneingabe"
+    fr: "Aide .help scripts de touches .Touches automatiques"
+    "@tips":
+      ko: "\n### • 스크립트\n1. 키 누르기\n   'xx\n   a // a 키 누르기\n   press(a)|release(a) // 누르기|떼기\n   downLeft|upLeft // 마우스 왼쪽 버튼 누르기|떼기\n   downRight|upRight // 마우스 오른쪽 버튼 누르기|떼기\n   scroll(-1|1) // 마우스 휠 아래로|위로 스크롤\n   '\n2. 키 조합\n   'xx\n   ctrl shift alt c d  // ctrl + shift + alt + C  마지막 'd'는 무시됨\n   '\n3. 텍스트 입력\n   'xx\n   \"xxx\" // 포커스 위치에 문자열 입력: xxx\n   '\n4. 사용자 지정 구문\n   'xx \n   sleep 200             // 200ms 대기\n   waitClose(查找)       // '查找'라는 이름의 창이 닫힐 때까지 대기\n   waitShow(查找)        // '查找'라는 이름의 창이 전경에 나타날 때까지 대기 (인수: 창 이름|클래스 이름,\n     // 정규식 지원)\n\n   moveto(100,100)       // 해당 좌표로 마우스 이동 (절대 좌표)\n   move(100,100)         // 해당 좌표로 마우스 이동 (맨 위 창 기준 상대 좌표)\n   clickLeft             // 마우스 왼쪽 버튼 클릭\n   clickRight            // 마우스 오른쪽 버튼 클릭\n   click(100,100)        // moveto + clickLeft\n\n   copy(内容)            // 괄호 안의 문자를 클립보드에 복사\n   copyFromRedis()       // 괄호 안의 문자를 클립보드 키 ●clipboard에 복사 (여기가 아닌 fast에서 구현)\n   xxx (2)               // xxx 2회 실행\n   '\n\n기타:\n  우선순위:4 > 3 > 2 > 1\n  대소문자 구분 없음\n\n보조 명령 \n  `鼠标 坐标`\n  `键盘 按键名`\n\n### • 예제\n'js\n// language=HTML\nawait f.scriptSync(`\n  copy(${str})\n  ctrl v\n  sleep 100\n  shift left (${_.size(str)})\n`)\n'\n`.script` 빠른 입력\n\n//快捷.scs//\n'scs\n/// 卸载 npm - 全局1\n\":: npm uninstall{1? -g} vue\"\nreturn\n\"npm uninstall{1? -g} \"\n'\n\n### • 특수 기호\n`\\uffff` 명령 구분\n`\\ufffe` 줄 바꿈 문자 `\\n` `copy('line1 **\\ufffe** line2')`\n`\\ufffd` 위치 내부의 명령 구분  `[[< line1 **\\ufffd** line2 >]]`\n"
+      en: |2
+        
+        ### • Script
+        1. Key presses
+           'xx
+           a // Click the a key
+           press(a)|release(a) // Press|release
+           downLeft|upLeft // Press|release the left mouse button
+           downRight|upRight // Press|release the right mouse buttonGetColor.cs
+           scroll(-1|1) // Scroll the mouse down|up
+           '
+        2. Key combinations
+           'xx
+           ctrl shift alt c d  // ctrl + shift + alt + C  The final 'd' is ignored
+           '
+        3. Enter text
+           'xx
+           "xxx" // Enter the string at the focused location: xxx
+           '
+        4. Custom syntax
+           'xx 
+           sleep 200             // Wait 200ms
+           waitClose(查找)       // Wait for the window named '查找' to close
+           waitShow(查找)        // Wait for the window named '查找' to appear in front(argument: window name|class name, regular
+             // expressions supported)
+        
+           moveto(100,100)       // Move the mouse to the coordinates(absolute coordinates)
+           move(100,100)         // Move the mouse to the coordinates(relative to the top window)
+           clickLeft             // Click the left mouse button
+           clickRight            // Click the right mouse button
+           click(100,100)        // moveto + clickLeft
+        
+           copy(内容)            // Copy the characters in parentheses to the clipboard
+           copyFromRedis()       // Copy the characters in parentheses to the clipboard key: ●clipboard (Implemented in fast, not here)
+           xxx (2)               // xxx Run 2 times
+           '
+        
+        Other:
+          Priority:4 > 3 > 2 > 1
+          Case-insensitive
+        
+        Helper commands 
+          `鼠标 坐标`
+          `键盘 按键名`
+        
+        ### • Example
+        'js
+        // language=HTML
+        await f.scriptSync(`
+          copy(${str})
+          ctrl v
+          sleep 100
+          shift left (${_.size(str)})
+        `)
+        '
+        `.script` quick input
+        
+        //快捷.scs//
+        'scs
+        /// 卸载 npm - 全局1
+        ":: npm uninstall{1? -g} vue"
+        return
+        "npm uninstall{1? -g} "
+        '
+        
+        ### • Special symbols
+        `\uffff` Separate instructions
+        `\ufffe` Newline character `\n` `copy('line1 **\ufffe** line2')`
+        `\ufffd` Separate instructions within a position  `[[< line1 **\ufffd** line2 >]]`
+      zh-TW: |2
+        
+        ### • 指令碼
+        1. 按鍵
+           'xx
+           a // 點擊 a 鍵
+           press(a)|release(a) // 按下|放開
+           downLeft|upLeft // 按下|放開 滑鼠左鍵
+           downRight|upRight // 按下|放開 滑鼠右鍵GetColor.cs
+           scroll(-1|1) // 捲動滑鼠 向下|向上
+           '
+        2. 組合鍵
+           'xx
+           ctrl shift alt c d  // ctrl + shift + alt + C  最後的'd'將被忽略
+           '
+        3. 輸入文字
+           'xx
+           "xxx" // 在焦點位置輸入字串: xxx
+           '
+        4. 自訂語法
+           'xx 
+           sleep 200             // 等待200ms
+           waitClose(查找)　　　　// 等待名為'查找'的視窗關閉
+           waitShow(查找)  　　　 // 等待名為'查找'的視窗顯示在最前面(參數:可以是視窗名稱|類別名稱, 支援正規表示式)
+        
+           moveto(100,100)       // 將滑鼠移動到座標處(絕對座標)
+           move(100,100)         // 將滑鼠移動到座標處(相對於最上層視窗的座標)
+           clickLeft             // 點擊滑鼠左鍵
+           clickRight            // 點擊滑鼠右鍵
+           click(100,100)        // moveto + clickLeft
+        
+           copy(内容)       　　　// 將括號內的字元複製到剪貼簿
+           copyFromRedis()       // 將括號內的字元複製到剪貼簿 key: ●clipboard (不在此處實作 在fast中實作)
+           xxx (2)               // xxx 執行2次
+           '
+        
+        其他:
+          優先級：4 > 3 > 2 > 1
+          不區分大小寫
+        
+        輔助命令 
+          `鼠标 坐标`
+          `键盘 按键名`
+        
+        ### • 範例
+        'js
+        // language=HTML
+        await f.scriptSync(`
+          copy(${str})
+          ctrl v
+          sleep 100
+          shift left (${_.size(str)})
+        `)
+        '
+        `.script`快速輸入
+        
+        //快捷.scs//
+        'scs
+        /// 卸载 npm - 全局1
+        ":: npm uninstall{1? -g} vue"
+        return
+        "npm uninstall{1? -g} "
+        '
+        
+        ### • 特殊符號
+        `\uffff` 分隔指令
+        `\ufffe` 換行字元 `\n` `copy('line1 **\ufffe** line2')`
+        `\ufffd` 分隔位置中的指令  `[[< line1 **\ufffd** line2 >]]`
+      es: |2
+        
+        ### • Script
+        1. Pulsaciones de teclas
+           'xx
+           a // Pulsar la tecla a
+           press(a)|release(a) // Pulsar|soltar
+           downLeft|upLeft // Pulsar|soltar el botón izquierdo del ratón
+           downRight|upRight // Pulsar|soltar el botón derecho del ratónGetColor.cs
+           scroll(-1|1) // Desplazar la rueda del ratón hacia abajo|arriba
+           '
+        2. Combinaciones de teclas
+           'xx
+           ctrl shift alt c d  // ctrl + shift + alt + C  Se ignora la 'd' final
+           '
+        3. Escribir texto
+           'xx
+           "xxx" // Escribir la cadena en la posición del foco: xxx
+           '
+        4. Sintaxis personalizada
+           'xx 
+           sleep 200             // Esperar 200ms
+           waitClose(查找)       // Esperar a que se cierre la ventana llamada '查找'
+           waitShow(查找)        // Esperar a que la ventana llamada '查找' aparezca al frente(parámetro: nombre de ventana|nombre de clase,
+             // admite expresiones regulares)
+        
+           moveto(100,100)       // Mover el ratón a las coordenadas(coordenadas absolutas)
+           move(100,100)         // Mover el ratón a las coordenadas(relativas a la ventana superior)
+           clickLeft             // Pulsar el botón izquierdo del ratón
+           clickRight            // Pulsar el botón derecho del ratón
+           click(100,100)        // moveto + clickLeft
+        
+           copy(内容)            // Copiar los caracteres entre paréntesis al portapapeles
+           copyFromRedis()       // Copiar los caracteres entre paréntesis al portapapeles key: ●clipboard (Se implementa en fast, no aquí)
+           xxx (2)               // xxx Ejecutar 2 veces
+           '
+        
+        Otros:
+          Prioridad:4 > 3 > 2 > 1
+          No distingue mayúsculas y minúsculas
+        
+        Comandos auxiliares 
+          `鼠标 坐标`
+          `键盘 按键名`
+        
+        ### • Ejemplo
+        'js
+        // language=HTML
+        await f.scriptSync(`
+          copy(${str})
+          ctrl v
+          sleep 100
+          shift left (${_.size(str)})
+        `)
+        '
+        `.script` entrada rápida
+        
+        //快捷.scs//
+        'scs
+        /// 卸载 npm - 全局1
+        ":: npm uninstall{1? -g} vue"
+        return
+        "npm uninstall{1? -g} "
+        '
+        
+        ### • Símbolos especiales
+        `\uffff` Separar instrucciones
+        `\ufffe` Carácter de salto de línea `\n` `copy('line1 **\ufffe** line2')`
+        `\ufffd` Separar instrucciones dentro de una posición  `[[< line1 **\ufffd** line2 >]]`
+      ja: |2
+        
+        ### • スクリプト
+        1. キー操作
+           'xx
+           a // a キーを押す
+           press(a)|release(a) // 押す|離す
+           downLeft|upLeft // マウス左ボタンを押す|離す
+           downRight|upRight // マウス右ボタンを押す|離すGetColor.cs
+           scroll(-1|1) // マウスホイールを下|上に回す
+           '
+        2. キーの組み合わせ
+           'xx
+           ctrl shift alt c d  // ctrl + shift + alt + C  最後の'd'は無視される
+           '
+        3. テキスト入力
+           'xx
+           "xxx" // フォーカス位置に文字列を入力: xxx
+           '
+        4. カスタム構文
+           'xx 
+           sleep 200             // 200ms 待機
+           waitClose(查找)　　　　// '查找'という名前のウィンドウが閉じるまで待機
+           waitShow(查找)  　　　 // '查找'という名前のウィンドウが最前面に表示されるまで待機(引数:ウィンドウ名|クラス名, 正規表現対応)
+        
+           moveto(100,100)       // 指定座標にマウスを移動(絶対座標)
+           move(100,100)         // 指定座標にマウスを移動(最前面ウィンドウに対する相対座標)
+           clickLeft             // マウスの左ボタンをクリック
+           clickRight            // マウスの右ボタンをクリック
+           click(100,100)        // moveto + clickLeft
+        
+           copy(内容)       　　　// 括弧内の文字をクリップボードにコピー
+           copyFromRedis()       // 括弧内の文字をクリップボードにコピー key: ●clipboard (ここでは未実装 fastで実装)
+           xxx (2)               // xxx 2回実行
+           '
+        
+        その他:
+          優先度：4 > 3 > 2 > 1
+          大文字小文字を区別しない
+        
+        補助コマンド 
+          `鼠标 坐标`
+          `键盘 按键名`
+        
+        ### • 例
+        'js
+        // language=HTML
+        await f.scriptSync(`
+          copy(${str})
+          ctrl v
+          sleep 100
+          shift left (${_.size(str)})
+        `)
+        '
+        `.script`クイック入力
+        
+        //快捷.scs//
+        'scs
+        /// 卸载 npm - 全局1
+        ":: npm uninstall{1? -g} vue"
+        return
+        "npm uninstall{1? -g} "
+        '
+        
+        ### • 特殊記号
+        `\uffff` 命令を区切る
+        `\ufffe` 改行文字 `\n` `copy('line1 **\ufffe** line2')`
+        `\ufffd` 位置内の命令を区切る  `[[< line1 **\ufffd** line2 >]]`
+      de: |2
+        
+        ### • Skript
+        1. Tastendrücke
+           'xx
+           a // Taste a drücken
+           press(a)|release(a) // Drücken|loslassen
+           downLeft|upLeft // Linke Maustaste drücken|loslassen
+           downRight|upRight // Rechte Maustaste drücken|loslassenGetColor.cs
+           scroll(-1|1) // Mausrad nach unten|oben drehen
+           '
+        2. Tastenkombinationen
+           'xx
+           ctrl shift alt c d  // ctrl + shift + alt + C  Das letzte 'd' wird ignoriert
+           '
+        3. Text eingeben
+           'xx
+           "xxx" // Zeichenfolge an der Fokusposition eingeben: xxx
+           '
+        4. Eigene Syntax
+           'xx 
+           sleep 200             // 200ms warten
+           waitClose(查找)       // Warten, bis das Fenster namens '查找' geschlossen wird
+           waitShow(查找)        // Warten, bis das Fenster namens '查找' im Vordergrund angezeigt wird(Argument: Fenstername|Klassenname,
+             // reguläre Ausdrücke unterstützt)
+        
+           moveto(100,100)       // Maus zu den Koordinaten bewegen(absolute Koordinaten)
+           move(100,100)         // Maus zu den Koordinaten bewegen(relativ zum obersten Fenster)
+           clickLeft             // Linke Maustaste klicken
+           clickRight            // Rechte Maustaste klicken
+           click(100,100)        // moveto + clickLeft
+        
+           copy(内容)            // Zeichen in Klammern in die Zwischenablage kopieren
+           copyFromRedis()       // Zeichen in Klammern in die Zwischenablage kopieren key: ●clipboard (In fast implementiert, nicht hier)
+           xxx (2)               // xxx 2-mal ausführen
+           '
+        
+        Sonstiges:
+          Priorität:4 > 3 > 2 > 1
+          Groß-/Kleinschreibung wird ignoriert
+        
+        Hilfsbefehle 
+          `鼠标 坐标`
+          `键盘 按键名`
+        
+        ### • Beispiel
+        'js
+        // language=HTML
+        await f.scriptSync(`
+          copy(${str})
+          ctrl v
+          sleep 100
+          shift left (${_.size(str)})
+        `)
+        '
+        `.script` Schnelleingabe
+        
+        //快捷.scs//
+        'scs
+        /// 卸载 npm - 全局1
+        ":: npm uninstall{1? -g} vue"
+        return
+        "npm uninstall{1? -g} "
+        '
+        
+        ### • Sonderzeichen
+        `\uffff` Anweisungen trennen
+        `\ufffe` Zeilenumbruch `\n` `copy('line1 **\ufffe** line2')`
+        `\ufffd` Anweisungen innerhalb einer Position trennen  `[[< line1 **\ufffd** line2 >]]`
+      fr: |2
+        
+        ### • Script
+        1. Appuis sur les touches
+           'xx
+           a // Appuyer sur la touche a
+           press(a)|release(a) // Appuyer|relâcher
+           downLeft|upLeft // Appuyer|relâcher le bouton gauche de la souris
+           downRight|upRight // Appuyer|relâcher le bouton droit de la sourisGetColor.cs
+           scroll(-1|1) // Faire défiler la souris vers le bas|haut
+           '
+        2. Combinaisons de touches
+           'xx
+           ctrl shift alt c d  // ctrl + shift + alt + C  Le dernier 'd' est ignoré
+           '
+        3. Saisie de texte
+           'xx
+           "xxx" // Saisir la chaîne à l'emplacement du focus: xxx
+           '
+        4. Syntaxe personnalisée
+           'xx 
+           sleep 200             // Attendre 200ms
+           waitClose(查找)       // Attendre la fermeture de la fenêtre nommée '查找'
+           waitShow(查找)        // Attendre que la fenêtre nommée '查找' apparaisse au premier plan(paramètre: nom de fenêtre|nom de
+             // classe, expressions régulières acceptées)
+        
+           moveto(100,100)       // Déplacer la souris aux coordonnées(coordonnées absolues)
+           move(100,100)         // Déplacer la souris aux coordonnées(relatives à la fenêtre supérieure)
+           clickLeft             // Cliquer sur le bouton gauche de la souris
+           clickRight            // Cliquer sur le bouton droit de la souris
+           click(100,100)        // moveto + clickLeft
+        
+           copy(内容)            // Copier les caractères entre parenthèses dans le presse-papiers
+           copyFromRedis()       // Copier les caractères entre parenthèses dans le presse-papiers key: ●clipboard (Implémenté dans fast,
+             // pas ici)
+           xxx (2)               // xxx Exécuter 2 fois
+           '
+        
+        Autres:
+          Priorité:4 > 3 > 2 > 1
+          Insensible à la casse
+        
+        Commandes auxiliaires 
+          `鼠标 坐标`
+          `键盘 按键名`
+        
+        ### • Exemple
+        'js
+        // language=HTML
+        await f.scriptSync(`
+          copy(${str})
+          ctrl v
+          sleep 100
+          shift left (${_.size(str)})
+        `)
+        '
+        `.script` saisie rapide
+        
+        //快捷.scs//
+        'scs
+        /// 卸载 npm - 全局1
+        ":: npm uninstall{1? -g} vue"
+        return
+        "npm uninstall{1? -g} "
+        '
+        
+        ### • Symboles spéciaux
+        `\uffff` Séparer les instructions
+        `\ufffe` Caractère de nouvelle ligne `\n` `copy('line1 **\ufffe** line2')`
+        `\ufffd` Séparer les instructions dans une position  `[[< line1 **\ufffd** line2 >]]`

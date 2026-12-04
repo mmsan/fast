@@ -1,0 +1,221 @@
+using System;
+using System.Collections.Generic;
+using System.Collections.Concurrent;
+using System.Diagnostics;
+using System.Threading;
+using System.Threading.Tasks;
+using FastGrpc;
+using Grpc.Core;
+
+namespace fast {
+  internal static class GrpcMessageBus {
+    private static readonly ConcurrentDictionary<string, (int Id, string Kind, long Start)> diagnosticCalls = new();
+    private static int diagnosticCallCount, diagnosticRecordCount;
+    private static readonly ConcurrentDictionary<string, byte> delayedNotifications = new();
+    private static int recoveryNotificationPending;
+
+    /// <summary>Checks bus dispatch after a recovery grace period without replaying the failed command.</summary>
+    private static async Task ReportPersistentTransportFailure() {
+      if (Interlocked.CompareExchange(ref recoveryNotificationPending, 1, 0) != 0) return;
+      try {
+        await Task.Delay(TimeSpan.FromSeconds(10)).ConfigureAwait(false);
+        // An empty topic is rejected before dispatch to receivers, so this probe has no command effects.
+        Client.Publish(new BusMessage(), headers: OpenServiceAuth.Headers(), deadline: DateTime.UtcNow.AddSeconds(2));
+      } catch (RpcException ex) {
+        Log.Error(BusUnavailable + ex.Status.ToString(), "gRPC_err");
+      } catch (Exception ex) {
+        Log.Error(PublishFailed + ex.Message);
+      } finally {
+        Interlocked.Exchange(ref recoveryNotificationPending, 0);
+      }
+    }
+
+    /// <summary>Identifies replaceable background state; command delivery failures remain visible and are never replayed.</summary>
+    private static bool IsBackgroundNotification(string topic) {
+      return topic is Channels.ToIsJsServerStart or Channels.ToIsPyServerStart or Channels.ToContext or
+        Channels.ToFocusCmdContent or Channels.ToFocusCmdCancel or Channels.ToWindowLocationChanged or
+        "onClipboardChange" or ScriptConfigurationService.ChangedTopic;
+    }
+
+    /// <summary>Recognizes temporary transport failures without hiding authentication or protocol errors.</summary>
+    internal static bool IsTemporaryTransportFailure(StatusCode code) {
+      return code is StatusCode.Unavailable or StatusCode.DeadlineExceeded or StatusCode.Cancelled;
+    }
+
+    /// <summary>Tracks only bounded locally issued calls, without exposing bus payloads or caller-provided identifiers.</summary>
+    private static void BeginDiagnostic(string messageId, string topic) {
+      if (!AppUpdates.DiagnosticTimingEnabled) return;
+      fastGrpc.MessageBusImpl.Diagnostic = (message, phase, status, targets) =>
+        TraceDiagnostic(message.MessageId, phase, status, targets);
+      var id = Interlocked.Increment(ref diagnosticCallCount);
+      if (id > 64) return;
+      var kind = topic switch {
+        Channels.ToContext => "context", Channels.ToFocusCmdContent => "focus",
+        Channels.ToIsJsServerStart => "node-handshake", Channels.ToIsPyServerStart => "python-handshake",
+        Channels.DefaultOpen => "open", Channels.RequestCommon => "request",
+        Channels.ToStopJsServer => "node-stop", Channels.ToStopPyServer => "python-stop",
+        "clipboardContent" => "clipboard", "onClipboardChange" => "clipboard-change",
+        ScriptConfigurationService.ChangedTopic => "configuration", _ => "other"
+      };
+      diagnosticCalls.TryAdd(messageId, (id, kind, Stopwatch.GetTimestamp()));
+      TraceDiagnostic(messageId, "client-begin");
+    }
+
+    /// <summary>Records opt-in timing for a known local call; all fields are fixed enums or numeric process-local metadata.</summary>
+    internal static void TraceDiagnostic(string messageId, string phase, string status = "none", int targets = -1) {
+      if (!AppUpdates.DiagnosticTimingEnabled || messageId == null || !diagnosticCalls.TryGetValue(messageId, out var call)) return;
+      var sequence = Interlocked.Increment(ref diagnosticRecordCount);
+      if (sequence > 512) return;
+      ThreadPool.GetAvailableThreads(out var available, out _);
+      ThreadPool.GetMaxThreads(out var maximum, out _);
+      ThreadPool.GetMinThreads(out var minimum, out _);
+      var elapsed = (Stopwatch.GetTimestamp() - call.Start) * 1000 / Stopwatch.Frequency;
+      try {
+        Log.log.Info("BUS-TIMING runId=" + Program.StartupId + ";sequence=" + sequence + ";call=" + call.Id +
+          ";kind=" + call.Kind + ";phase=" + phase + ";elapsedMs=" + elapsed + ";status=" + status + ";targets=" + targets +
+          ";busyWorkers=" + (maximum - available) + ";minWorkers=" + minimum +
+          ";pool=" + (Thread.CurrentThread.IsThreadPoolThread ? 1 : 0));
+      } catch { }
+    }
+    private static readonly Lazy<MessageBus.MessageBusClient> LazyClient = new Lazy<MessageBus.MessageBusClient>(() =>
+      new MessageBus.MessageBusClient(new Channel($"127.0.0.1:{ServiceEndpoints.HostPort}", ChannelCredentials.Insecure,
+        new[] {
+          new ChannelOption("grpc.max_receive_message_length", 32 * 1024 * 1024),
+          new ChannelOption("grpc.max_send_message_length", 32 * 1024 * 1024)
+        })));
+    private static MessageBus.MessageBusClient Client {
+      get {
+        if (ServiceEndpoints.HostPort <= 0) throw new InvalidOperationException("HostServiceUnavailable");
+        return LazyClient.Value;
+      }
+    }
+    private static readonly I18nText PublishFailed = new I18nText(
+      "gRPC message publication failed: ", "gRPC 消息发布失败: ", "gRPC 訊息傳送失敗: ",
+      "Error al publicar el mensaje gRPC: ", "gRPC メッセージの送信に失敗しました: ",
+      "gRPC-Nachricht konnte nicht gesendet werden: ", "Échec de l'envoi du message gRPC : ", ko: "gRPC 메시지 발행 실패: ");
+    private static readonly I18nText BusUnavailable = new I18nText(
+      "gRPC message bus is unavailable: ", "gRPC 消息总线不可用: ", "gRPC 訊息匯流排無法使用: ",
+      "El bus de mensajes gRPC no está disponible: ", "gRPC メッセージバスを利用できません: ",
+      "gRPC-Nachrichtenbus ist nicht verfügbar: ", "Le bus de messages gRPC est indisponible : ", ko: "gRPC 메시지 버스를 사용할 수 없습니다: ");
+
+    /// <summary>Publishes once; callers mark only replaceable background requests as quiet during transport recovery.</summary>
+    public static long Publish(string topic, string data, bool backgroundRequest = false) {
+      var background = IsBackgroundNotification(topic) || backgroundRequest;
+      if (background && ServiceEndpoints.HostPort <= 0) return 0;
+      var messageId = Guid.NewGuid().ToString("N");
+      BeginDiagnostic(messageId, topic);
+      try {
+        var reply = Client.Publish(new BusMessage {
+          Topic = topic ?? "",
+          Data = data ?? "",
+          Source = "csharp",
+          MessageId = messageId
+        }, headers: OpenServiceAuth.Headers(), deadline: DateTime.UtcNow.AddSeconds(
+          topic is "clipboardContent" or "onClipboardChange" ? 10 : 2));
+        if (!reply.Ok && !string.IsNullOrWhiteSpace(reply.Error)) {
+          if (background && (reply.Error == "Receiver write failed." || reply.Error == "Clipboard transport is busy." ||
+              reply.Error == "Clipboard receiver timed out.")) {
+            if (delayedNotifications.TryAdd(topic, 0)) Log.ErrorOnlyLog("gRPC background receiver reconnecting: " + topic);
+          } else Log.Error(PublishFailed + reply.Error);
+        }
+        if (reply.Ok && background) delayedNotifications.TryRemove(topic, out _);
+        TraceDiagnostic(messageId, "client-end", reply.Ok ? "ok" : "rejected");
+        return reply.Ok ? 1 : 0;
+      } catch (RpcException ex) {
+        TraceDiagnostic(messageId, "client-end", ex.StatusCode == StatusCode.DeadlineExceeded ? "deadline" : "rpc-failed");
+        if (background && IsTemporaryTransportFailure(ex.StatusCode)) {
+          if (delayedNotifications.TryAdd(topic, 0))
+            Log.ErrorOnlyLog("gRPC background notification delayed: " + topic + "; status=" + ex.StatusCode);
+        } else if (IsTemporaryTransportFailure(ex.StatusCode)) {
+          Log.ErrorOnlyLog("gRPC publication interrupted; status=" + ex.StatusCode);
+          _ = ReportPersistentTransportFailure();
+        } else Log.Error(BusUnavailable + ex.Status.ToString(), "gRPC_err");
+        return 0;
+      } catch (Exception ex) {
+        TraceDiagnostic(messageId, "client-end", "failed");
+        Log.Error(PublishFailed + ex.Message);
+        return 0;
+      }
+    }
+
+    public static GrpcMessageSubscription CreateSubscription() {
+      return new GrpcMessageSubscription(Client);
+    }
+  }
+
+  internal sealed class GrpcMessageSubscription : IDisposable {
+    private static readonly I18nText HandlerFailed = new I18nText(
+      "gRPC subscription handler failed: ", "gRPC 订阅消息处理失败: ", "gRPC 訂閱訊息處理失敗: ",
+      "Error al procesar un mensaje de suscripción gRPC: ", "gRPC サブスクリプションの処理に失敗しました: ",
+      "gRPC-Abonnementnachricht konnte nicht verarbeitet werden: ", "Échec du traitement du message d'abonnement gRPC : ", ko: "gRPC 구독 메시지 처리 실패: ");
+    private static readonly I18nText SubscriptionInterrupted = new I18nText(
+      "gRPC subscription interrupted: ", "gRPC 消息订阅中断: ", "gRPC 訊息訂閱中斷: ",
+      "Suscripción de mensajes gRPC interrumpida: ", "gRPC サブスクリプションが中断されました: ",
+      "gRPC-Abonnement unterbrochen: ", "Abonnement aux messages gRPC interrompu : ", ko: "gRPC 구독 중단: ");
+    private static readonly I18nText SubscriptionFailed = new I18nText(
+      "gRPC subscription failed: ", "gRPC 消息订阅失败: ", "gRPC 訊息訂閱失敗: ",
+      "Error en la suscripción de mensajes gRPC: ", "gRPC サブスクリプションに失敗しました: ",
+      "gRPC-Abonnement fehlgeschlagen: ", "Échec de l'abonnement aux messages gRPC : ", ko: "gRPC 구독 실패: ");
+    private readonly MessageBus.MessageBusClient client;
+    private readonly CancellationTokenSource cancellation = new CancellationTokenSource();
+    private Task listenTask;
+
+    public GrpcMessageSubscription(MessageBus.MessageBusClient client) {
+      this.client = client;
+    }
+
+
+    public event Action<string, string> OnMessage;
+
+    public void SubscribeToChannels(params string[] channels) {
+      if (listenTask != null) throw new InvalidOperationException("订阅已经启动");
+      var topics = new List<string>(channels ?? Array.Empty<string>());
+      listenTask = Task.Run(() => Listen(topics, cancellation.Token));
+    }
+
+    private async Task Listen(List<string> topics, CancellationToken token) {
+      var transportFailureReported = false;
+      while (!token.IsCancellationRequested) {
+        try {
+          var request = new SubscribeRequest {ClientId = "csharp-" + Guid.NewGuid().ToString("N")};
+          request.Topics.AddRange(topics);
+          using (var call = client.Subscribe(request, headers: OpenServiceAuth.Headers(), cancellationToken: token)) {
+            while (await call.ResponseStream.MoveNext(token).ConfigureAwait(false)) {
+              transportFailureReported = false;
+              var message = call.ResponseStream.Current;
+              try {
+                OnMessage?.Invoke(message.Topic, message.Data);
+              } catch (Exception ex) {
+                Log.Error(HandlerFailed.ToString() + ex);
+              }
+            }
+          }
+        } catch (RpcException) when (token.IsCancellationRequested) {
+          return;
+        } catch (RpcException ex) when (GrpcMessageBus.IsTemporaryTransportFailure(ex.StatusCode)) {
+          if (!transportFailureReported) {
+            transportFailureReported = true;
+            Log.ErrorOnlyLog("gRPC subscription reconnecting; status=" + ex.StatusCode);
+          }
+        } catch (RpcException ex) {
+          Log.Error(SubscriptionInterrupted + ex.Status.ToString(), "gRPC_subscription_err");
+        } catch (OperationCanceledException) when (token.IsCancellationRequested) {
+          return;
+        } catch (Exception ex) when (!token.IsCancellationRequested) {
+          Log.Error(SubscriptionFailed + ex.Message, "gRPC_subscription_err");
+        }
+
+        try {
+          await Task.Delay(100, token).ConfigureAwait(false);
+        } catch (OperationCanceledException) {
+          return;
+        }
+      }
+    }
+
+    public void Dispose() {
+      cancellation.Cancel();
+      cancellation.Dispose();
+    }
+  }
+}

@@ -1,0 +1,16 @@
+<Window x:Class="fast.ToastNotification"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:xf="clr-namespace:XamlFlair;assembly=XamlFlair.WPF"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ShowInTaskbar="False" ShowActivated="False" Focusable="False"
+        FontFamily="{DynamicResource AppFontFamily}"
+        SizeToContent="WidthAndHeight" ResizeMode="NoResize">
+  <Border x:Name="ToastSurface" Margin="12" Padding="18,12" MaxWidth="560" Visibility="Hidden"
+          xf:Animations.Primary="{xf:Animate BasedOn={StaticResource SlideFromTop},Event=Visibility, OffsetY=-0.5*}"
+          BorderBrush="{DynamicResource MainWindowBorderBrush}" BorderThickness="1"
+          Style="{StaticResource NotificationSurfaceStyle}">
+    <TextBlock x:Name="MessageText" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="13"
+               TextWrapping="Wrap" TextAlignment="Center"/>
+  </Border>
+</Window>

@@ -1,0 +1,439 @@
+<Window x:Class="fast.tools.LoginWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:fast.controls"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ResizeMode="NoResize" ShowInTaskbar="True" Topmost="False" Width="838" Height="490"
+        FontFamily="{DynamicResource AppFontFamily}" FontSize="{DynamicResource UiFontSizeNormal}"
+        Foreground="{DynamicResource TextPrimaryBrush}">
+  <Window.Resources>
+    <BitmapImage x:Key="LoginGoogleIcon" UriSource="/FastGoTo;component/Resources/login-google.png"/>
+    <BitmapImage x:Key="LoginWeChatIcon" UriSource="/FastGoTo;component/Resources/login-wechat.png"/>
+    <Style x:Key="LoginSupportTextStyle" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="{DynamicResource UiFontSizeSmall}"/>
+      <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}"/>
+      <Setter Property="TextWrapping" Value="Wrap"/>
+      <Setter Property="TextAlignment" Value="Center"/>
+      <Setter Property="LineHeight" Value="16"/>
+      <Setter Property="LineStackingStrategy" Value="BlockLineHeight"/>
+    </Style>
+    <Style x:Key="GoogleLoginProgressStyle" TargetType="TextBlock" BasedOn="{StaticResource LoginSupportTextStyle}">
+      <Setter Property="Foreground" Value="{DynamicResource StatusWarningBrush}"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="HorizontalAlignment" Value="Center"/>
+      <Setter Property="Margin" Value="0,8,0,0"/>
+      <Setter Property="MaxWidth" Value="352"/>
+    </Style>
+    <Style x:Key="SubscriptionStatusPillTextStyle" TargetType="TextBlock">
+      <Setter Property="Margin" Value="10,5"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <Style x:Key="SubscriptionActionLinkStyle" TargetType="Button" BasedOn="{StaticResource LinkActionButtonStyle}">
+      <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="Margin" Value="8,0,8,4"/>
+    </Style>
+    <Style x:Key="CopyAccountLookupKeyLinkStyle" TargetType="Button" BasedOn="{StaticResource SubscriptionActionLinkStyle}">
+      <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
+      <Setter Property="Visibility" Value="Collapsed"/>
+    </Style>
+    <Style x:Key="RequestSpinnerStyle" TargetType="ProgressBar">
+      <Setter Property="Width" Value="16"/>
+      <Setter Property="Height" Value="16"/>
+      <Setter Property="HorizontalAlignment" Value="Center"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+      <Setter Property="IsIndeterminate" Value="True"/>
+      <Setter Property="IsHitTestVisible" Value="False"/>
+      <Setter Property="Visibility" Value="Collapsed"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ProgressBar">
+            <Path x:Name="Arc" Data="M 8,1 A 7,7 0 1 1 1,8" Stretch="Uniform"
+                  Stroke="{TemplateBinding Foreground}" StrokeThickness="2" StrokeStartLineCap="Round"
+                  StrokeEndLineCap="Round" RenderTransformOrigin="0.5,0.5">
+              <Path.RenderTransform>
+                <RotateTransform/>
+              </Path.RenderTransform>
+            </Path>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsVisible" Value="True">
+                <Trigger.EnterActions>
+                  <BeginStoryboard x:Name="Spin">
+                    <Storyboard>
+                      <DoubleAnimation Storyboard.TargetName="Arc"
+                                       Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)"
+                                       From="0" To="360" Duration="0:0:0.9" RepeatBehavior="Forever"/>
+                    </Storyboard>
+                  </BeginStoryboard>
+                </Trigger.EnterActions>
+                <Trigger.ExitActions>
+                  <RemoveStoryboard BeginStoryboardName="Spin"/>
+                </Trigger.ExitActions>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+  </Window.Resources>
+  <Viewbox Stretch="Uniform">
+    <Grid Width="838" Height="490">
+      <Border Margin="12" CornerRadius="12" Background="{DynamicResource WindowSurfaceBrush}"
+              Effect="{StaticResource FloatingWindowShadowEffect}" IsHitTestVisible="False"/>
+      <Border Margin="12" CornerRadius="12" Background="{DynamicResource WindowSurfaceBrush}"
+              BorderBrush="{DynamicResource DialogWindowBorderBrush}" BorderThickness="1">
+        <Grid>
+          <Grid.RowDefinitions>
+            <RowDefinition Height="42"/>
+            <RowDefinition Height="*"/>
+          </Grid.RowDefinitions>
+          <DockPanel Background="Transparent" MouseLeftButtonDown="Header_MouseLeftButtonDown">
+            <controls:WindowTitleButtons x:Name="TitleActions" DockPanel.Dock="Right"/>
+            <StackPanel Orientation="Horizontal" Margin="20,0,0,0" VerticalAlignment="Center">
+              <Image Source="{Binding Icon, RelativeSource={RelativeSource AncestorType=Window}}" Width="22" Height="22" Margin="0,0,9,0"/>
+              <TextBlock Text="FastGoTo" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
+            </StackPanel>
+          </DockPanel>
+          <ScrollViewer Grid.Row="1" Margin="28,0,28,8" VerticalAlignment="Center"
+                        FocusVisualStyle="{x:Null}"
+                        HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+            <StackPanel x:Name="LoginOptions" Margin="18,2,18,4" HorizontalAlignment="Center">
+              <TextBlock x:Name="Heading" Margin="0,0,0,14" TextAlignment="Center" TextWrapping="Wrap"
+                         FontSize="30" FontWeight="SemiBold"/>
+              <TextBlock x:Name="Subtitle" Margin="0,0,0,18" Style="{StaticResource LoginSupportTextStyle}"/>
+
+              <StackPanel x:Name="WeChatLoginPanel" Visibility="Collapsed">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,8">
+                  <Image Source="{StaticResource LoginWeChatIcon}" Width="24" Height="24" Margin="0,0,9,0"/>
+                  <TextBlock x:Name="WeChatLoginTitle" VerticalAlignment="Center" FontSize="18" FontWeight="SemiBold"/>
+                </StackPanel>
+                <Border x:Name="WeChatLoginFrame" Width="170" Height="170" CornerRadius="10" Padding="6"
+                        Background="White" HorizontalAlignment="Center" Visibility="Collapsed">
+                  <Grid>
+                    <ContentControl x:Name="WeChatLoginSurface" ClipToBounds="True"
+                                    HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
+                    <ProgressBar x:Name="WeChatLoadingIndicator" Width="24" Height="24" Style="{StaticResource RequestSpinnerStyle}"/>
+                  </Grid>
+                </Border>
+                <TextBlock x:Name="WeChatLoginInstructions" Margin="0,8,0,0" Style="{StaticResource LoginSupportTextStyle}"/>
+                <StackPanel x:Name="WeChatLoginPlaceholderPanel" HorizontalAlignment="Center" Margin="0,8,0,0">
+                  <ProgressBar x:Name="WeChatConfirmingSpinner" Style="{StaticResource RequestSpinnerStyle}"/>
+                  <TextBlock x:Name="WeChatLoginPlaceholder" Style="{StaticResource LoginSupportTextStyle}"/>
+                  <WrapPanel HorizontalAlignment="Center">
+                    <Button x:Name="OpenWeChatLoginInBrowser" Height="34" Padding="16,0" Margin="0,10,0,0" Visibility="Collapsed"
+                            Style="{StaticResource SecondaryActionButtonStyle}" Click="OpenWeChatLoginInBrowser_Click"/>
+                    <Button x:Name="RetryWeChatLogin" Height="34" Padding="16,0" Margin="0,10,0,0" Visibility="Collapsed"
+                            Style="{StaticResource SecondaryActionButtonStyle}" Click="RetryWeChatLogin_Click"/>
+                    <Button x:Name="CancelWeChatLogin" Height="34" Padding="16,0" Margin="8,10,0,0" Visibility="Collapsed"
+                            Style="{StaticResource SecondaryActionButtonStyle}" Click="CancelWeChatLogin_Click"/>
+                  </WrapPanel>
+                </StackPanel>
+              </StackPanel>
+
+              <Button x:Name="PrimaryLogin" MinWidth="352" MinHeight="50" HorizontalAlignment="Center"
+                      Style="{StaticResource SecondaryActionButtonStyle}" Visibility="Collapsed" Click="Login_Click"
+                      AutomationProperties.Name="{Binding Text, ElementName=PrimaryLoginLabel}">
+                <StackPanel Orientation="Horizontal">
+                  <Border x:Name="PrimaryLoginBadge" Width="24" Height="24" Margin="0,0,11,0" Padding="3">
+                    <Image x:Name="PrimaryLoginIcon"/>
+                  </Border>
+                  <TextBlock x:Name="PrimaryLoginLabel" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                </StackPanel>
+              </Button>
+              <ProgressBar x:Name="PrimaryGoogleLoginSpinner" Margin="0,8,0,0" Style="{StaticResource RequestSpinnerStyle}"/>
+              <TextBlock x:Name="PrimaryGoogleLoginProgress" Style="{StaticResource GoogleLoginProgressStyle}"
+                         Visibility="Collapsed" AutomationProperties.LiveSetting="Polite"/>
+              <Grid x:Name="ProviderDivider" Width="332" Margin="0,12,0,10" HorizontalAlignment="Center" Visibility="Collapsed">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*"/>
+                  <ColumnDefinition Width="Auto"/>
+                  <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Border Height="1" Background="{DynamicResource ControlDividerBrush}" VerticalAlignment="Center"/>
+                <TextBlock x:Name="OtherLoginOptions" Grid.Column="1" Margin="12,0" Style="{StaticResource LoginSupportTextStyle}"/>
+                <Border Grid.Column="2" Height="1" Background="{DynamicResource ControlDividerBrush}" VerticalAlignment="Center"/>
+              </Grid>
+              <Button x:Name="SecondaryLogin" MinWidth="282" MinHeight="36" HorizontalAlignment="Center"
+                      Style="{StaticResource SecondaryActionButtonStyle}" Visibility="Collapsed" Click="Login_Click"
+                      AutomationProperties.Name="{Binding Text, ElementName=SecondaryLoginLabel}">
+                <StackPanel Orientation="Horizontal">
+                  <Border x:Name="SecondaryLoginBadge" Width="22" Height="22" Margin="0,0,9,0" Padding="2">
+                    <Image x:Name="SecondaryLoginIcon"/>
+                  </Border>
+                  <TextBlock x:Name="SecondaryLoginLabel" VerticalAlignment="Center"/>
+                </StackPanel>
+              </Button>
+              <ProgressBar x:Name="SecondaryGoogleLoginSpinner" Margin="0,8,0,0" Style="{StaticResource RequestSpinnerStyle}"/>
+              <TextBlock x:Name="SecondaryGoogleLoginProgress" Style="{StaticResource GoogleLoginProgressStyle}"
+                         Visibility="Collapsed" AutomationProperties.LiveSetting="Polite"/>
+
+              <StackPanel x:Name="LoginStatusPanel" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,12,0,0">
+                <ProgressBar x:Name="LoginStatusSpinner" Style="{StaticResource RequestSpinnerStyle}"/>
+                <Border x:Name="StatusProviderBadge" Width="17" Height="17" Margin="0,0,7,0" Padding="2" Visibility="Collapsed">
+                  <Image x:Name="StatusProviderIcon"/>
+                </Border>
+                <TextBlock x:Name="StatusText" MaxWidth="418" Style="{StaticResource LoginSupportTextStyle}"/>
+              </StackPanel>
+              <Button x:Name="RetryButton" Height="34" Margin="0,10,0,0" HorizontalAlignment="Center" Padding="18,0"
+                      Style="{StaticResource SecondaryActionButtonStyle}" Visibility="Collapsed" Click="Retry_Click"/>
+              <Button x:Name="ReturnFromSubscriptionLogin" Height="34" Margin="0,14,0,0" HorizontalAlignment="Center" Padding="18,0"
+                      Style="{StaticResource SecondaryActionButtonStyle}" Visibility="Collapsed" Click="ReturnFromSubscriptionLogin_Click"/>
+
+              <TextBlock x:Name="FreeUsageText" Margin="0,12,0,0" Style="{StaticResource LoginSupportTextStyle}"/>
+
+              <StackPanel x:Name="ManagedSubscriptionPanel" MinWidth="444" Visibility="Collapsed" Margin="0,9,0,0">
+                <WrapPanel HorizontalAlignment="Center" Margin="0,0,0,21">
+                  <Border x:Name="ManagedProviderBadge" Width="23" Height="23" Margin="0,0,8,0">
+                    <Image x:Name="ManagedProviderIcon"/>
+                  </Border>
+                  <TextBlock x:Name="ManagedSubscriptionAccount" VerticalAlignment="Center"/>
+                  <Border Width="1" Height="16" Margin="16,0" Background="{DynamicResource ControlDividerBrush}"/>
+                  <Button x:Name="ManagedSwitchProvider" Style="{StaticResource LinkActionButtonStyle}" VerticalAlignment="Center"
+                          Foreground="{DynamicResource StatusWarningBrush}" Click="SwitchSubscriptionLogin_Click"
+                          AutomationProperties.Name="{Binding Text, ElementName=ManagedSwitchLabel}">
+                    <StackPanel Orientation="Horizontal">
+                      <TextBlock x:Name="ManagedSwitchIcon" FontFamily="../Resources/#iconfont" FontSize="16"
+                                 Margin="0,0,7,0" VerticalAlignment="Center"/>
+                      <TextBlock x:Name="ManagedSwitchLabel" VerticalAlignment="Center"/>
+                    </StackPanel>
+                  </Button>
+                </WrapPanel>
+                <Border CornerRadius="10" Padding="26,14" Background="{DynamicResource CardSurfaceBrush}"
+                        BorderThickness="1" BorderBrush="{DynamicResource InputSurfaceBorderBrush}">
+                  <Grid>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="*"/>
+                      <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                      <RowDefinition Height="Auto"/>
+                      <RowDefinition Height="Auto"/>
+                      <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock x:Name="ManagedSubscriptionStatusLabel" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,0"/>
+                    <Grid Grid.Column="1" HorizontalAlignment="Right" MinHeight="28">
+                      <Grid x:Name="ManagedSubscriptionStatusBadge">
+                        <Border Background="{Binding Foreground, ElementName=ManagedSubscriptionStatus}" CornerRadius="14" Opacity="0.17"/>
+                        <TextBlock x:Name="ManagedSubscriptionStatus" Style="{StaticResource SubscriptionStatusPillTextStyle}"
+                                   Foreground="{DynamicResource NotificationSuccessBrush}"/>
+                      </Grid>
+                      <ProgressBar x:Name="ManagedSubscriptionSpinner" Margin="8,0" Style="{StaticResource RequestSpinnerStyle}"/>
+                    </Grid>
+                    <Border x:Name="ManagedSubscriptionDivider" Grid.Row="1" Grid.ColumnSpan="2" Height="1" Margin="0,10"
+                            Background="{DynamicResource ControlDividerBrush}"/>
+                    <TextBlock x:Name="ManagedSubscriptionExpiresLabel" Grid.Row="2" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,0"/>
+                    <TextBlock x:Name="ManagedSubscriptionExpires" Grid.Row="2" Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                  </Grid>
+                </Border>
+                <WrapPanel HorizontalAlignment="Center" Margin="0,20,0,0">
+                  <Button x:Name="ManagedSubscriptionRefresh"
+                          Style="{StaticResource SubscriptionActionLinkStyle}" Click="RefreshSubscription_Click"
+                          AutomationProperties.Name="{Binding Text, ElementName=ManagedSubscriptionRefreshLabel}">
+                    <StackPanel Orientation="Horizontal">
+                      <Path Width="16" Height="16" Margin="0,0,8,0" VerticalAlignment="Center" Stretch="Uniform" StrokeThickness="1.5"
+                            Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                            Data="M 15,6 A 6,6 0 1 0 15,12 M 15,2 V 6 H 11"/>
+                      <TextBlock x:Name="ManagedSubscriptionRefreshLabel" VerticalAlignment="Center"/>
+                    </StackPanel>
+                  </Button>
+                  <Button x:Name="ManagedCopyAccountLookupKey"
+                          Style="{StaticResource CopyAccountLookupKeyLinkStyle}" Click="CopyAccountLookupKey_Click"/>
+                  <Button x:Name="ManagedSignOutButton"
+                          Style="{StaticResource SubscriptionActionLinkStyle}" Click="SignOut_Click"/>
+                  <Button x:Name="ManagedCancelButton" Visibility="Collapsed"
+                          Style="{StaticResource SubscriptionActionLinkStyle}" Click="ManagedCancel_Click"/>
+                  <Button x:Name="ManagedRefundButton" Visibility="Collapsed"
+                          Style="{StaticResource SubscriptionActionLinkStyle}" Foreground="{DynamicResource StatusWarningBrush}"
+                          Click="ManagedRefund_Click"/>
+                </WrapPanel>
+                <TextBlock x:Name="ManagedRefundHint" Margin="0,4,0,0" Visibility="Collapsed" Style="{StaticResource LoginSupportTextStyle}"/>
+              </StackPanel>
+
+              <StackPanel x:Name="SubscriptionOffer" Visibility="Collapsed" Margin="0,10,0,0">
+                <StackPanel x:Name="GoogleSubscriptionDetails" MinWidth="400" Visibility="Collapsed">
+                  <WrapPanel x:Name="GoogleSubscriptionIdentity" HorizontalAlignment="Center" Margin="0,0,0,22">
+                    <Image Source="{StaticResource LoginGoogleIcon}" Width="22" Height="22" Margin="0,0,8,0"/>
+                    <TextBlock x:Name="GoogleSubscriptionAccount" VerticalAlignment="Center"/>
+                    <Border Width="1" Height="18" Margin="18,0" Background="{DynamicResource ControlDividerBrush}"/>
+                    <Button x:Name="SwitchGoogleSubscriptionLoginButton"
+                            Foreground="{DynamicResource StatusWarningBrush}" VerticalAlignment="Center"
+                            Click="SwitchSubscriptionLogin_Click" AutomationProperties.Name="{Binding Text, ElementName=SwitchGoogleSubscriptionLoginLabel}">
+                      <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource LinkActionButtonStyle}">
+                          <Style.Triggers>
+                            <Trigger Property="IsEnabled" Value="False">
+                              <Setter Property="Opacity" Value="0.45"/>
+                            </Trigger>
+                          </Style.Triggers>
+                        </Style>
+                      </Button.Style>
+                      <StackPanel Orientation="Horizontal">
+                        <TextBlock x:Name="SwitchGoogleSubscriptionLoginIcon" FontFamily="../Resources/#iconfont" FontSize="16"
+                                   Margin="0,0,7,0" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="SwitchGoogleSubscriptionLoginLabel" VerticalAlignment="Center"/>
+                      </StackPanel>
+                    </Button>
+                  </WrapPanel>
+                  <Border Padding="25,12" CornerRadius="10" Background="{DynamicResource CardSurfaceBrush}"
+                          BorderThickness="1" BorderBrush="{DynamicResource InputSurfaceBorderBrush}">
+                    <Grid>
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                      </Grid.ColumnDefinitions>
+                      <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                      </Grid.RowDefinitions>
+                      <TextBlock x:Name="GoogleSubscriptionStatusLabel" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,0"/>
+                      <Grid Grid.Column="1" HorizontalAlignment="Right" MinHeight="28">
+                        <Grid x:Name="GoogleSubscriptionStatusBadge">
+                          <Border Background="{DynamicResource StatusWarningBrush}" CornerRadius="14" Opacity="0.17"/>
+                          <TextBlock x:Name="GoogleSubscriptionStatus" Style="{StaticResource SubscriptionStatusPillTextStyle}"
+                                     Foreground="{DynamicResource StatusWarningBrush}"/>
+                        </Grid>
+                        <ProgressBar x:Name="GoogleSubscriptionSpinner" Margin="8,0" Style="{StaticResource RequestSpinnerStyle}"/>
+                      </Grid>
+                      <Border Grid.Row="1" Grid.ColumnSpan="2" Height="1" Margin="0,8"
+                              Background="{DynamicResource ControlDividerBrush}"/>
+                      <TextBlock x:Name="GoogleSubscriptionPeriod" Grid.Row="2" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,0"/>
+                      <TextBlock x:Name="GoogleSubscriptionPrice" Grid.Row="2" Grid.Column="1" HorizontalAlignment="Right"
+                                 VerticalAlignment="Center" FontSize="{DynamicResource UiFontSizeDialogTitle}" FontWeight="SemiBold"/>
+                    </Grid>
+                  </Border>
+                  <TextBlock x:Name="GoogleSubscriptionNotice" Margin="0,16,0,17" Style="{StaticResource LoginSupportTextStyle}"/>
+                </StackPanel>
+                <Button x:Name="SubscribeButton" MinWidth="400" MinHeight="46" Background="{DynamicResource AccentBrush}"
+                        Foreground="{DynamicResource AccentForegroundBrush}" FontSize="{DynamicResource UiFontSizeDialogTitle}"
+                        FontWeight="SemiBold" Click="Subscribe_Click">
+                  <Button.Style>
+                    <Style TargetType="Button" BasedOn="{StaticResource PrimaryActionButtonStyle}">
+                      <Style.Triggers>
+                        <Trigger Property="IsEnabled" Value="False">
+                          <Setter Property="Opacity" Value="0.45"/>
+                        </Trigger>
+                      </Style.Triggers>
+                    </Style>
+                  </Button.Style>
+                </Button>
+                <TextBlock x:Name="GoogleCheckoutBrowserHint" Margin="0,9,0,0"
+                           Visibility="{Binding Visibility, ElementName=GoogleSubscriptionIdentity}"
+                           Style="{StaticResource LoginSupportTextStyle}"/>
+                <WrapPanel x:Name="GoogleSubscriptionActions" Visibility="Collapsed"
+                            HorizontalAlignment="Center" Margin="0,14,0,0">
+                  <Button x:Name="GoogleSubscriptionRefresh"
+                          Style="{StaticResource SubscriptionActionLinkStyle}" Click="RefreshSubscription_Click"/>
+                  <Button x:Name="GoogleCopyAccountLookupKey"
+                          Style="{StaticResource CopyAccountLookupKeyLinkStyle}" Click="CopyAccountLookupKey_Click"/>
+                  <Button x:Name="GoogleSubscriptionSignOut"
+                          Style="{StaticResource SubscriptionActionLinkStyle}" Click="SignOut_Click"/>
+                </WrapPanel>
+              </StackPanel>
+              <StackPanel x:Name="WeChatSubscriptionPanel" MinWidth="444" Visibility="Collapsed" Margin="0,9,0,0">
+                <WrapPanel HorizontalAlignment="Center" Margin="0,0,0,21">
+                  <Image Source="{StaticResource LoginWeChatIcon}" Width="23" Height="23" Margin="0,0,8,0"/>
+                  <TextBlock x:Name="WeChatSubscriptionAccount" VerticalAlignment="Center"/>
+                  <Border Width="1" Height="16" Margin="16,0" Background="{DynamicResource ControlDividerBrush}"/>
+                  <Button x:Name="SwitchSubscriptionLoginButton" Style="{StaticResource LinkActionButtonStyle}" VerticalAlignment="Center"
+                          Foreground="{DynamicResource StatusWarningBrush}" Click="SwitchSubscriptionLogin_Click"
+                          AutomationProperties.Name="{Binding Text, ElementName=SwitchSubscriptionLoginLabel}">
+                    <StackPanel Orientation="Horizontal">
+                      <TextBlock x:Name="SwitchSubscriptionLoginIcon" FontFamily="../Resources/#iconfont" FontSize="16"
+                                 Margin="0,0,7,0" VerticalAlignment="Center"/>
+                      <TextBlock x:Name="SwitchSubscriptionLoginLabel" VerticalAlignment="Center"/>
+                    </StackPanel>
+                  </Button>
+                </WrapPanel>
+                <Border CornerRadius="10" Padding="26,14" Background="{DynamicResource CardSurfaceBrush}"
+                        BorderThickness="1" BorderBrush="{DynamicResource InputSurfaceBorderBrush}">
+                  <Grid>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="*"/>
+                      <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                      <RowDefinition Height="Auto"/>
+                      <RowDefinition Height="Auto"/>
+                      <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock x:Name="WeChatSubscriptionStatusLabel" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,0"/>
+                    <Grid Grid.Column="1" HorizontalAlignment="Right" MinHeight="28">
+                      <Grid x:Name="WeChatSubscriptionStatusBadge">
+                        <Border Background="{DynamicResource StatusWarningBrush}" CornerRadius="14" Opacity="0.17"/>
+                        <TextBlock x:Name="WeChatSubscriptionStatus" Style="{StaticResource SubscriptionStatusPillTextStyle}"
+                                   Foreground="{DynamicResource StatusWarningBrush}"/>
+                      </Grid>
+                      <ProgressBar x:Name="WeChatSubscriptionSpinner" Margin="8,0" Style="{StaticResource RequestSpinnerStyle}"/>
+                    </Grid>
+                    <Border Grid.Row="1" Grid.ColumnSpan="2" Height="1" Margin="0,10" Background="{DynamicResource ControlDividerBrush}"/>
+                    <TextBlock x:Name="WeChatSubscriptionPeriod" Grid.Row="2" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,0"/>
+                    <TextBlock x:Name="WeChatSubscriptionPrice" Grid.Row="2" Grid.Column="1" HorizontalAlignment="Right"
+                               FontSize="{DynamicResource UiFontSizeDialogTitle}" FontWeight="SemiBold"/>
+                  </Grid>
+                </Border>
+                <Button x:Name="WeChatSubscriptionPayButton" Height="50" Margin="0,20,0,0"
+                        Style="{StaticResource PrimaryActionButtonStyle}" Click="WeChatPay_Click"
+                        AutomationProperties.Name="{Binding Text, ElementName=WeChatSubscriptionPayLabel}">
+                  <StackPanel Orientation="Horizontal">
+                    <TextBlock x:Name="WeChatSubscriptionPayIcon" FontFamily="../Resources/#iconfont" FontSize="22"
+                               Margin="0,0,12,0" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="WeChatSubscriptionPayLabel" VerticalAlignment="Center"
+                               FontSize="{DynamicResource UiFontSizeDialogTitle}" FontWeight="SemiBold"/>
+                  </StackPanel>
+                </Button>
+                <TextBlock x:Name="WeChatSubscriptionNotice" Margin="0,14,0,0" Visibility="Collapsed"
+                           Style="{StaticResource LoginSupportTextStyle}"/>
+                <WrapPanel HorizontalAlignment="Center" Margin="0,20,0,0">
+                  <Button x:Name="WeChatSubscriptionRefresh"
+                          Style="{StaticResource SubscriptionActionLinkStyle}" Click="RefreshSubscription_Click"
+                          AutomationProperties.Name="{Binding Text, ElementName=WeChatSubscriptionRefreshLabel}">
+                    <StackPanel Orientation="Horizontal">
+                      <Path Width="16" Height="16" Margin="0,0,8,0" VerticalAlignment="Center" Stretch="Uniform" StrokeThickness="1.5"
+                            Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                            Data="M 15,6 A 6,6 0 1 0 15,12 M 15,2 V 6 H 11"/>
+                      <TextBlock x:Name="WeChatSubscriptionRefreshLabel" VerticalAlignment="Center"/>
+                    </StackPanel>
+                  </Button>
+                  <Button x:Name="WeChatCopyAccountLookupKey"
+                          Style="{StaticResource CopyAccountLookupKeyLinkStyle}" Click="CopyAccountLookupKey_Click"/>
+                </WrapPanel>
+              </StackPanel>
+              <ProgressBar x:Name="WeChatRefundSpinner" Margin="0,18,0,8" Style="{StaticResource RequestSpinnerStyle}"/>
+              <TextBlock x:Name="WeChatRefundText" Margin="0,18,0,8" Visibility="Collapsed"
+                         Style="{StaticResource LoginSupportTextStyle}"/>
+              <TextBlock x:Name="PurchaseUnavailableText" Margin="0,12,0,0" Visibility="Collapsed" Style="{StaticResource LoginSupportTextStyle}"/>
+              <StackPanel x:Name="WeChatCheckoutPanel" Visibility="Collapsed">
+                <TextBlock x:Name="WeChatCheckoutHeading" Margin="0,0,0,10" TextAlignment="Center" TextWrapping="Wrap"
+                           FontSize="30" FontWeight="SemiBold"/>
+                <TextBlock x:Name="WeChatCheckoutSubtitle" Margin="0,0,0,14" TextAlignment="Center" TextWrapping="Wrap"
+                           Foreground="{DynamicResource TextSecondaryBrush}"/>
+                <Grid HorizontalAlignment="Center" Margin="0,0,0,16">
+                  <Border Background="{DynamicResource AccentBrush}" CornerRadius="18" Opacity="0.10"/>
+                  <Border BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1.5" CornerRadius="18" Opacity="0.65"/>
+                  <StackPanel Orientation="Horizontal" Margin="18,6" VerticalAlignment="Center">
+                    <TextBlock Text="&#xe661;" FontFamily="../Resources/#iconfont" FontSize="20" Margin="0,0,8,0"
+                               VerticalAlignment="Center" Foreground="{DynamicResource StatusWarningBrush}"/>
+                    <TextBlock x:Name="WeChatCheckoutPrice" FontSize="18" FontWeight="SemiBold"
+                               VerticalAlignment="Center" Foreground="{DynamicResource StatusWarningBrush}"/>
+                  </StackPanel>
+                </Grid>
+                <Border x:Name="WeChatQrFrame" Background="White" CornerRadius="8" Padding="2"
+                        HorizontalAlignment="Center" Margin="0,0,0,10" Visibility="Collapsed">
+                  <Image x:Name="WeChatQrImage" Width="148" Height="148" Stretch="Uniform" RenderOptions.BitmapScalingMode="NearestNeighbor"/>
+                </Border>
+                <TextBlock x:Name="WeChatCheckoutText" Style="{StaticResource LoginSupportTextStyle}"
+                           Foreground="{DynamicResource TextSecondaryBrush}" LineHeight="20"/>
+                <ProgressBar x:Name="WeChatCheckoutSpinner" Width="24" Height="24" Style="{StaticResource RequestSpinnerStyle}"/>
+                <Button x:Name="ReturnFromWeChatPay" MinWidth="82" Height="36" HorizontalAlignment="Center" Margin="0,13,0,0" Padding="18,0"
+                        Style="{StaticResource SecondaryActionButtonStyle}" Click="ReturnFromWeChatPay_Click"/>
+              </StackPanel>
+            </StackPanel>
+          </ScrollViewer>
+        </Grid>
+      </Border>
+    </Grid>
+  </Viewbox>
+</Window>

@@ -1,0 +1,19 @@
+<Application x:Class="fast.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Startup="App_Startup">
+  <Application.Resources>
+    <ResourceDictionary>
+      <FontFamily x:Key="AppFontFamily">./Resources/#iconfont,./Resources/#fast,./Resources/#fast2,Consolas,Global User Interface</FontFamily>
+      <FontFamily x:Key="CodeFontFamily">./Resources/#iconfont,./Resources/#fast,./Resources/#fast2,Consolas,Global User Interface</FontFamily>
+      <Style TargetType="{x:Type Window}">
+        <Setter Property="FontFamily" Value="{DynamicResource AppFontFamily}"/>
+      </Style>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="themes/Theme.Dark.xaml"/>
+        <ResourceDictionary Source="themes/Controls.xaml"/>
+        <ResourceDictionary Source="pack://application:,,,/XamlFlair.WPF;component/DefaultAnimations.xaml"/>
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </Application.Resources>
+</Application>

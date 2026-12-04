@@ -1,0 +1,23 @@
+{
+  "selectionPolicy": "primary-speed",
+  "minimumBytesPerSecond": 1000000,
+  "probeBytes": 1048576,
+  "probeTimeoutSeconds": 6,
+  "sources": [
+    {
+      "name": "GitHub",
+      "assetBaseUrl": "https://github.com/mmsan/fastgoto-releases/releases/download/current-user-{version}/",
+      "manifestUrl": "https://github.com/mmsan/fastgoto-releases/raw/refs/heads/current-user-stable/manifest-envelope.json"
+    },
+    {
+      "name": "DogeCloud",
+      "assetBaseUrl": "https://download.fastgoto.com/current-user/releases/{version}/",
+      "manifestUrl": "https://download.fastgoto.com/current-user/stable/manifest-envelope.json"
+    },
+    {
+      "name": "Tencent",
+      "assetBaseUrl": "https://download-backup.fastgoto.com/current-user/releases/{version}/",
+      "manifestUrl": "https://download-backup.fastgoto.com/current-user/stable/manifest-envelope.json"
+    }
+  ]
+}

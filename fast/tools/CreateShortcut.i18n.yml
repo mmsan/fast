@@ -1,0 +1,18 @@
+defaultLocale: zh-CN
+cmd:
+  创建:
+    ko: "바로 가기 생성"
+    en: "Create shortcut"
+    zh-TW: "建立 快捷"
+    ja: "ショートカット 作成"
+    es: "Crear acceso directo"
+    de: "Schnelleingabe erstellen"
+    fr: "Créer une saisie rapide"
+    "@tip":
+      ko: "현재 프로그램의 자동 입력 명령"
+      en: "Automatic input commands for the current program"
+      zh-TW: "目前程式的自動輸入命令"
+      es: "Comandos de entrada automática para el programa actual"
+      ja: "現在のプログラム用の自動入力コマンド"
+      de: "Automatische Eingabebefehle für das aktuelle Programm"
+      fr: "Commandes de saisie automatique pour le programme actuel"

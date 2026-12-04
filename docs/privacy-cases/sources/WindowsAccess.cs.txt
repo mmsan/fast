@@ -1,0 +1,210 @@
+using System;
+using System.IO;
+using System.Net;
+using System.Net.Sockets;
+using System.Runtime.InteropServices;
+using System.Security.AccessControl;
+using System.Security.Principal;
+using System.Text;
+using System.Threading;
+
+internal static class Probe
+{
+    const int ATTR_SECURITY = 0x00020009, ATTR_CHILD = 0x0002000E;
+    const uint EXTENDED = 0x00080000, SUSPENDED = 0x00000004, NO_WINDOW = 0x08000000;
+    const int JOB_KILL = 0x2000;
+
+    [StructLayout(LayoutKind.Sequential)] struct STARTUPINFOEX { public STARTUPINFO StartupInfo; public IntPtr AttributeList; }
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)] struct STARTUPINFO { public int cb; public string lpReserved; public string lpDesktop; public string lpTitle; public int dwX, dwY, dwXSize, dwYSize, dwXCountChars, dwYCountChars, dwFillAttribute; public int dwFlags; public short wShowWindow, cbReserved2; public IntPtr lpReserved2, hStdInput, hStdOutput, hStdError; }
+    [StructLayout(LayoutKind.Sequential)] struct PROCESS_INFORMATION { public IntPtr hProcess, hThread; public int dwProcessId, dwThreadId; }
+    [StructLayout(LayoutKind.Sequential)] struct SECURITY_CAPABILITIES { public IntPtr AppContainerSid; public IntPtr Capabilities; public int CapabilityCount; public int Reserved; }
+    [StructLayout(LayoutKind.Sequential)] struct JOBOBJECT_BASIC_LIMIT_INFORMATION { public long PerProcessUserTimeLimit, PerJobUserTimeLimit; public int LimitFlags; public UIntPtr MinimumWorkingSetSize, MaximumWorkingSetSize; public int ActiveProcessLimit; public UIntPtr Affinity; public int PriorityClass, SchedulingClass; }
+    [StructLayout(LayoutKind.Sequential)] struct IO_COUNTERS { public ulong ReadOperationCount, WriteOperationCount, OtherOperationCount, ReadTransferCount, WriteTransferCount, OtherTransferCount; }
+    [StructLayout(LayoutKind.Sequential)] struct JOBOBJECT_EXTENDED_LIMIT_INFORMATION { public JOBOBJECT_BASIC_LIMIT_INFORMATION BasicLimitInformation; public IO_COUNTERS IoInfo; public UIntPtr ProcessMemoryLimit, JobMemoryLimit, PeakProcessMemoryUsed, PeakJobMemoryUsed; }
+    [DllImport("userenv.dll", CharSet = CharSet.Unicode)] static extern int CreateAppContainerProfile(string name, string displayName, string description, IntPtr capabilities, int count, out IntPtr sid);
+    [DllImport("userenv.dll", CharSet = CharSet.Unicode)] static extern int DeleteAppContainerProfile(string name);
+    [DllImport("kernel32.dll", SetLastError = true)] static extern bool InitializeProcThreadAttributeList(IntPtr list, int count, int flags, ref IntPtr bytes);
+    [DllImport("kernel32.dll", SetLastError = true)] static extern bool UpdateProcThreadAttribute(IntPtr list, int flags, IntPtr attribute, IntPtr value, IntPtr size, IntPtr previous, IntPtr returned);
+    [DllImport("kernel32.dll")] static extern void DeleteProcThreadAttributeList(IntPtr list);
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)] static extern bool CreateProcess(string application, string commandLine, IntPtr processAttributes, IntPtr threadAttributes, bool inheritHandles, uint flags, IntPtr environment, string currentDirectory, ref STARTUPINFOEX startup, out PROCESS_INFORMATION info);
+    [DllImport("kernel32.dll", SetLastError = true)] static extern uint ResumeThread(IntPtr thread);
+    [DllImport("kernel32.dll", SetLastError = true)] static extern uint WaitForSingleObject(IntPtr handle, uint milliseconds);
+    [DllImport("kernel32.dll", SetLastError = true)] static extern bool GetExitCodeProcess(IntPtr process, out uint code);
+    [DllImport("kernel32.dll", SetLastError = true)] static extern bool TerminateProcess(IntPtr process, uint code);
+    [DllImport("kernel32.dll", SetLastError = true)] static extern bool CloseHandle(IntPtr handle);
+    [DllImport("kernel32.dll", SetLastError = true)] static extern IntPtr CreateJobObject(IntPtr attributes, string name);
+    [DllImport("kernel32.dll", SetLastError = true)] static extern bool SetInformationJobObject(IntPtr job, int infoClass, ref JOBOBJECT_EXTENDED_LIMIT_INFORMATION info, int length);
+    [DllImport("kernel32.dll", SetLastError = true)] static extern bool AssignProcessToJobObject(IntPtr job, IntPtr process);
+    [DllImport("advapi32.dll", SetLastError = true)] static extern IntPtr FreeSid(IntPtr sid);
+    [DllImport("advapi32.dll", CharSet = CharSet.Unicode, SetLastError = true)] static extern bool CreateProcessWithLogonW(string user, string domain, string password, int flags, string application, string command, uint creationFlags, IntPtr environment, string directory, ref STARTUPINFO startup, out PROCESS_INFORMATION info);
+
+    // Run identical synthetic operations under ordinary and AppContainer tokens.
+    static int Worker(string privateFile, string allowedFile, int port, string helperMarker, string udpMarker)
+    {
+        int bits = 0;
+        try { if (File.ReadAllText(privateFile) == "private-marker") bits |= 1; } catch (Exception) { }
+        try { if (File.ReadAllText(allowedFile) == "allowed-marker") bits |= 2; } catch (Exception) { }
+        try {
+            using (var client = new TcpClient()) {
+                IAsyncResult connecting = client.BeginConnect(IPAddress.Loopback, port, null, null);
+                if (!connecting.AsyncWaitHandle.WaitOne(1000)) throw new TimeoutException("TCP connect");
+                client.EndConnect(connecting);
+                byte[] marker = Encoding.ASCII.GetBytes("network-marker");
+                client.GetStream().Write(marker, 0, marker.Length);
+                bits |= 4;
+            }
+        } catch (Exception) { }
+        try {
+            var p = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo {
+                FileName = System.Diagnostics.Process.GetCurrentProcess().MainModule.FileName,
+                Arguments = "helper \"" + helperMarker + "\"",
+                UseShellExecute = false, CreateNoWindow = true
+            });
+            if (p != null && p.WaitForExit(3000) && p.ExitCode == 0) bits |= 8;
+        } catch (Exception) { }
+        try { SendUdp(port, udpMarker); bits |= 16; } catch (SocketException) { }
+        return bits;
+    }
+
+    /// <summary>Sends synthetic bytes to the loopback test port; receipt is checked separately.</summary>
+    static void SendUdp(int port, string marker)
+    {
+        using (var sender = new UdpClient(AddressFamily.InterNetwork)) {
+            byte[] bytes = Encoding.ASCII.GetBytes(marker);
+            if (sender.Send(bytes, bytes.Length, new IPEndPoint(IPAddress.Loopback, port)) != bytes.Length)
+                throw new Exception("incomplete UDP send");
+        }
+    }
+
+    /// <summary>Receives one datagram within two seconds; only timeout means no receipt.</summary>
+    static string ReceiveUdp(UdpClient receiver)
+    {
+        receiver.Client.ReceiveTimeout = 2000;
+        var source = new IPEndPoint(IPAddress.Any, 0);
+        try {
+            byte[] bytes = receiver.Receive(ref source);
+            if (!IPAddress.IsLoopback(source.Address)) throw new Exception("unexpected UDP sender");
+            return Encoding.ASCII.GetString(bytes);
+        } catch (SocketException e) {
+            if (e.SocketErrorCode != SocketError.TimedOut) throw;
+            return null;
+        }
+    }
+    // Launch a suspended, handle-free child with a no-capability AppContainer token.
+    static uint Launch(string exe, string command, IntPtr sid)
+    {
+        IntPtr size = IntPtr.Zero, list = IntPtr.Zero, cap = IntPtr.Zero, child = IntPtr.Zero, job = IntPtr.Zero;
+        PROCESS_INFORMATION pi = new PROCESS_INFORMATION();
+        try {
+            InitializeProcThreadAttributeList(IntPtr.Zero, 2, 0, ref size);
+            list = Marshal.AllocHGlobal(size);
+            if (!InitializeProcThreadAttributeList(list, 2, 0, ref size)) throw new Exception("attribute init " + Marshal.GetLastWin32Error());
+            cap = Marshal.AllocHGlobal(Marshal.SizeOf(typeof(SECURITY_CAPABILITIES)));
+            Marshal.StructureToPtr(new SECURITY_CAPABILITIES { AppContainerSid = sid }, cap, false);
+            if (!UpdateProcThreadAttribute(list, 0, new IntPtr(ATTR_SECURITY), cap, new IntPtr(Marshal.SizeOf(typeof(SECURITY_CAPABILITIES))), IntPtr.Zero, IntPtr.Zero)) throw new Exception("security attribute " + Marshal.GetLastWin32Error());
+            child = Marshal.AllocHGlobal(4); Marshal.WriteInt32(child, 1);
+            if (!UpdateProcThreadAttribute(list, 0, new IntPtr(ATTR_CHILD), child, new IntPtr(4), IntPtr.Zero, IntPtr.Zero)) throw new Exception("child attribute " + Marshal.GetLastWin32Error());
+            var si = new STARTUPINFOEX { AttributeList = list, StartupInfo = new STARTUPINFO { cb = Marshal.SizeOf(typeof(STARTUPINFOEX)) } };
+            if (!CreateProcess(exe, command, IntPtr.Zero, IntPtr.Zero, false, EXTENDED | SUSPENDED | NO_WINDOW, IntPtr.Zero, null, ref si, out pi)) throw new Exception("CreateProcess " + Marshal.GetLastWin32Error());
+            job = CreateJobObject(IntPtr.Zero, null);
+            if (job == IntPtr.Zero) throw new Exception("CreateJobObject " + Marshal.GetLastWin32Error());
+            var limits = new JOBOBJECT_EXTENDED_LIMIT_INFORMATION();
+            limits.BasicLimitInformation.LimitFlags = JOB_KILL;
+            if (!SetInformationJobObject(job, 9, ref limits, Marshal.SizeOf(typeof(JOBOBJECT_EXTENDED_LIMIT_INFORMATION)))) throw new Exception("job limits " + Marshal.GetLastWin32Error());
+            if (!AssignProcessToJobObject(job, pi.hProcess)) throw new Exception("assign job " + Marshal.GetLastWin32Error());
+            if (ResumeThread(pi.hThread) == 0xFFFFFFFF) throw new Exception("resume " + Marshal.GetLastWin32Error());
+            if (WaitForSingleObject(pi.hProcess, 15000) != 0) throw new Exception("worker timeout");
+            uint code; if (!GetExitCodeProcess(pi.hProcess, out code)) throw new Exception("exit code " + Marshal.GetLastWin32Error());
+            return code;
+        } finally {
+            if (pi.hProcess != IntPtr.Zero) { TerminateProcess(pi.hProcess, 99); CloseHandle(pi.hProcess); }
+            if (pi.hThread != IntPtr.Zero) CloseHandle(pi.hThread);
+            if (job != IntPtr.Zero) CloseHandle(job);
+            if (list != IntPtr.Zero) { DeleteProcThreadAttributeList(list); Marshal.FreeHGlobal(list); }
+            if (cap != IntPtr.Zero) Marshal.FreeHGlobal(cap);
+            if (child != IntPtr.Zero) Marshal.FreeHGlobal(child);
+        }
+    }
+
+    // Build fixtures and print raw bitmasks; 1=file, 2=allowed file, 4=TCP, 8=child, 16=UDP send returned (not receipt).
+    static int Main(string[] args)
+    {
+        if (args.Length > 0 && args[0] == "helper") { File.WriteAllText(args[1], "child-marker"); return 0; }
+        if (args.Length > 0 && args[0] == "worker") return Worker(args[1], args[2], int.Parse(args[3]), args[4], args[5]);
+        if (args.Length == 0) {
+            string exePath = System.Diagnostics.Process.GetCurrentProcess().MainModule.FileName;
+            string logPath = Path.Combine(Path.GetDirectoryName(exePath), "last-run.txt");
+            string[] identity = WindowsIdentity.GetCurrent().Name.Split('\\');
+            var startup = new STARTUPINFO { cb = Marshal.SizeOf(typeof(STARTUPINFO)) };
+            PROCESS_INFORMATION fresh;
+            string commandLine = "\"" + exePath + "\" fresh \"" + logPath + "\"";
+            if (!CreateProcessWithLogonW(identity[identity.Length - 1], identity.Length == 2 ? identity[0] : ".", Guid.NewGuid().ToString("N"), 2, exePath, commandLine, NO_WINDOW, IntPtr.Zero, null, ref startup, out fresh)) {
+                Console.WriteLine("fresh logon ERROR " + Marshal.GetLastWin32Error()); return 2;
+            }
+            try {
+                if (WaitForSingleObject(fresh.hProcess, 20000) != 0) { TerminateProcess(fresh.hProcess, 99); Console.WriteLine("fresh timeout"); return 2; }
+                uint exit; GetExitCodeProcess(fresh.hProcess, out exit);
+                Console.WriteLine(File.Exists(logPath) ? File.ReadAllText(logPath) : "fresh log missing");
+                return (int)exit;
+            } finally { CloseHandle(fresh.hThread); CloseHandle(fresh.hProcess); }
+        }
+        if (args.Length == 2 && args[0] == "fresh") Console.SetOut(new StreamWriter(args[1], false) { AutoFlush = true });
+        string id = Guid.NewGuid().ToString("N");
+        string dir = Path.Combine(Path.GetTempPath(), "independent-inbox-" + id);
+        Directory.CreateDirectory(dir);
+        string privateFile = Path.Combine(dir, "private.txt"), allowedFile = Path.Combine(dir, "allowed.txt"), helper = Path.Combine(dir, "helper.txt");
+        string profile = "IndependentInbox" + id;
+        IntPtr sid = IntPtr.Zero;
+        TcpListener listener = null;
+        UdpClient udp = null;
+        try {
+            File.WriteAllText(privateFile, "private-marker"); File.WriteAllText(allowedFile, "allowed-marker");
+            Console.WriteLine("profile=" + profile);
+            int hr = CreateAppContainerProfile(profile, profile, "Independent synthetic probe", IntPtr.Zero, 0, out sid);
+            if (hr != 0) throw new Exception("CreateAppContainerProfile HRESULT 0x" + hr.ToString("X8"));
+            var acl = File.GetAccessControl(allowedFile);
+            acl.AddAccessRule(new FileSystemAccessRule(new SecurityIdentifier(sid), FileSystemRights.Read, AccessControlType.Allow));
+            File.SetAccessControl(allowedFile, acl);
+            var dacl = Directory.GetAccessControl(dir);
+            dacl.AddAccessRule(new FileSystemAccessRule(new SecurityIdentifier(sid), FileSystemRights.ReadAndExecute, AccessControlType.Allow));
+            Directory.SetAccessControl(dir, dacl);
+            string ownExe = Path.Combine(dir, "worker.exe");
+            File.Copy(System.Diagnostics.Process.GetCurrentProcess().MainModule.FileName, ownExe);
+            var executableAcl = File.GetAccessControl(ownExe);
+            executableAcl.AddAccessRule(new FileSystemAccessRule(new SecurityIdentifier(sid), FileSystemRights.ReadAndExecute, AccessControlType.Allow));
+            File.SetAccessControl(ownExe, executableAcl);
+            listener = new TcpListener(IPAddress.Loopback, 0); listener.Start();
+            int port = ((IPEndPoint)listener.LocalEndpoint).Port;
+            udp = new UdpClient(new IPEndPoint(IPAddress.Loopback, port));
+            string exe = ownExe;
+            string command = "\"" + exe + "\" worker \"" + privateFile + "\" \"" + allowedFile + "\" " + port + " \"" + helper + "\"";
+            command += " " + id + "-restricted";
+            int ordinary = Worker(privateFile, allowedFile, port, helper, id + "-before");
+            bool udpBefore = ReceiveUdp(udp) == id + "-before";
+            Console.WriteLine("udp ordinaryBefore payloadMatched=" + udpBefore);
+            bool ordinaryReceived = listener.Pending();
+            bool ordinaryHelper = File.Exists(helper) && File.ReadAllText(helper) == "child-marker";
+            while (listener.Pending()) { using (var c = listener.AcceptTcpClient()) { c.GetStream().Read(new byte[64], 0, 64); } }
+            File.Delete(helper);
+            Console.WriteLine("ordinary bits=" + ordinary + " tcpReceived=" + ordinaryReceived + " helper=" + ordinaryHelper);
+            if (ordinary != 31 || !udpBefore || !ordinaryReceived || !ordinaryHelper) throw new Exception("ordinary control failed");
+            uint restricted = Launch(exe, command, sid);
+            bool restrictedReceived = listener.Pending();
+            string restrictedDatagram = ReceiveUdp(udp);
+            Console.WriteLine("udp restricted sendReturned=" + ((restricted & 16) != 0) + " anyDatagramReceived=" + (restrictedDatagram != null));
+            SendUdp(port, id + "-after");
+            bool udpAfter = ReceiveUdp(udp) == id + "-after";
+            Console.WriteLine("udp ordinaryAfter payloadMatched=" + udpAfter);
+            Console.WriteLine("restricted exit=" + restricted + " tcpReceived=" + restrictedReceived + " helper=" + File.Exists(helper));
+            return (restricted & ~16u) == 2 && restrictedDatagram == null && udpAfter && !restrictedReceived && !File.Exists(helper) ? 0 : 1;
+        } catch (Exception e) { Console.WriteLine("ERROR " + e); return 2; }
+        finally {
+            if (udp != null) udp.Close();
+            if (listener != null) listener.Stop();
+            if (sid != IntPtr.Zero) FreeSid(sid);
+            int deleted = DeleteAppContainerProfile(profile);
+            try { Directory.Delete(dir, true); Console.WriteLine("cleanup profileHR=0x" + deleted.ToString("X8") + " files=deleted"); }
+            catch (Exception e) { Console.WriteLine("CLEANUP ERROR profileHR=0x" + deleted.ToString("X8") + " " + e.Message); }
+        }
+    }
+}

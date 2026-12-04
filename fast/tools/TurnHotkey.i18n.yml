@@ -1,0 +1,18 @@
+defaultLocale: zh-CN
+cmd:
+  (开启|关闭)热键:
+    ko: "단축키(켜기|끄기)"
+    en: "(Enable|Disable)hotkeys"
+    zh-TW: "(啟用|停用)快速鍵"
+    ja: "(有効|無効)ホットキー"
+    es: "(Activar|Desactivar)teclas rápidas"
+    de: "(Aktivieren|Deaktivieren)Hotkeys"
+    fr: "(Activer|Désactiver)raccourcis clavier"
+    "@tips":
+      ko: "단축키 상태 전환 [//F9//](단축키)"
+      en: "Toggle hotkey state [//F9//](shortcut)"
+      zh-TW: "切換快速鍵狀態 [//F9//](快速鍵)"
+      es: "Alterna el estado de las teclas rápidas [//F9//](atajo de teclado)"
+      ja: "ホットキーの状態を切り替え [//F9//](ショートカット)"
+      de: "Hotkey-Status umschalten [//F9//](Tastenkürzel)"
+      fr: "Active ou désactive les raccourcis clavier [//F9//](raccourci clavier)"

@@ -1,0 +1,21 @@
+{
+  "MSBuildVersion": "18.9.1.35102",
+  "CompilerVersion": "5.9.0-1.26357.3 (35d9211b841e7613c1d2f8f5af6d628ace696c4c)",
+  "TargetFramework": ".NETFramework,Version=v4.8",
+  "Platform": "x64",
+  "VerifiedConfiguration": "Debug",
+  "CompilerFiles": [
+    {
+      "File": "csc.exe",
+      "SHA256": "3AAFB7B9C54FA31A7092AF35148971EE616965E7F9A0B80FB7FDC4BDD1D1A555"
+    },
+    {
+      "File": "Microsoft.CodeAnalysis.dll",
+      "SHA256": "163529561BC8AA19B22067764A74FBF5432954CE1158D1988A6EF1B0F5A87A94"
+    },
+    {
+      "File": "Microsoft.CodeAnalysis.CSharp.dll",
+      "SHA256": "D3738D2D0D6297F57C986FF985F67C46EFDC02C6B7038355CFC620DB707062A3"
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "defaultLocale": "en",
+  "text": {
+    "Restore legacy Hexo": {
+      "ko": "이전 Hexo 복원",
+      "zh-CN": "恢复旧 Hexo",
+      "zh-TW": "還原舊 Hexo",
+      "es": "Restaurar Hexo anterior",
+      "ja": "従来の Hexo に戻す",
+      "de": "Bisheriges Hexo wiederherstellen",
+      "fr": "Restaurer l’ancien Hexo"
+    },
+    "Apply your current edits before restoring Hexo.": {
+      "ko": "Hexo를 복원하기 전에 현재 편집 내용을 적용하세요.",
+      "zh-CN": "请先保存当前修改，再恢复 Hexo。",
+      "zh-TW": "請先儲存目前修改，再還原 Hexo。",
+      "es": "Guarda los cambios antes de restaurar Hexo.",
+      "ja": "変更を保存してから Hexo を復元してください。",
+      "de": "Änderungen vor der Hexo-Wiederherstellung speichern.",
+      "fr": "Enregistrez les modifications avant de restaurer Hexo."
+    },
+    "First disable and withdraw the private Hexo provider. Restore the retained legacy settings and reload its notes?": {
+      "ko": "먼저 비공개 Hexo 공급자를 비활성화하고 철회하세요. 보관된 이전 설정을 복원하고 노트를 다시 로드할까요?",
+      "zh-CN": "请先禁用并撤回私有 Hexo 来源。恢复保留的旧设置并重新加载笔记？",
+      "zh-TW": "請先停用並撤回私有 Hexo 來源。還原保留的舊設定並重新載入筆記？",
+      "es": "Desactiva y retira primero el proveedor privado de Hexo. ¿Restaurar la configuración anterior conservada y recargar sus notas?",
+      "ja": "先にプライベート Hexo ソースを無効化して登録を解除してください。保持した従来の設定を復元し、ノートを再読込しますか？",
+      "de": "Zuerst die private Hexo-Quelle deaktivieren und zurückziehen. Gespeicherte alte Einstellungen wiederherstellen und Notizen neu laden?",
+      "fr": "Désactivez et retirez d’abord la source Hexo privée. Restaurer les anciens paramètres conservés et recharger les notes ?"
+    },
+    "Legacy Hexo restored. The private provider remains disabled.": {
+      "ko": "이전 Hexo가 복원되었습니다. 비공개 공급자는 비활성화된 상태로 유지됩니다.",
+      "zh-CN": "旧 Hexo 已恢复，私有来源保持禁用。",
+      "zh-TW": "舊 Hexo 已還原，私有來源保持停用。",
+      "es": "Hexo anterior restaurado. El proveedor privado sigue desactivado.",
+      "ja": "従来の Hexo を復元しました。プライベートソースは無効のままです。",
+      "de": "Bisheriges Hexo wiederhergestellt. Die private Quelle bleibt deaktiviert.",
+      "fr": "Ancien Hexo restauré. La source privée reste désactivée."
+    },
+    "Hexo restore did not finish. Keep the provider disabled, reload settings and retry; concurrent changes are preserved.": {
+      "ko": "Hexo 복원이 완료되지 않았습니다. 공급자를 비활성화한 상태로 설정을 다시 로드하고 다시 시도하세요. 동시에 이루어진 변경 사항은 유지됩니다.",
+      "zh-CN": "Hexo 恢复未完成。请保持来源禁用，重新加载设置后重试；并行修改会保留。",
+      "zh-TW": "Hexo 還原未完成。請保持來源停用，重新載入設定後重試；並行修改會保留。",
+      "es": "La restauración no terminó. Mantén el proveedor desactivado, recarga y reintenta; se conservan los cambios simultáneos.",
+      "ja": "Hexo の復元は未完了です。ソースを無効のまま設定を再読込し、再試行してください。同時変更は保持されます。",
+      "de": "Hexo-Wiederherstellung nicht abgeschlossen. Quelle deaktiviert lassen, Einstellungen neu laden und erneut versuchen; parallele Änderungen bleiben erhalten.",
+      "fr": "Restauration inachevée. Gardez la source désactivée, rechargez puis réessayez ; les modifications simultanées sont conservées."
+    },
+    "Hexo recovery": {
+      "ko": "Hexo 복구",
+      "zh-CN": "Hexo 恢复",
+      "zh-TW": "Hexo 還原",
+      "es": "Recuperación de Hexo",
+      "ja": "Hexo の復旧",
+      "de": "Hexo-Wiederherstellung",
+      "fr": "Récupération Hexo"
+    },
+    "Requires a disabled, withdrawn private provider. Existing settings and credentials are preserved.": {
+      "ko": "먼저 비공개 공급자를 비활성화하고 철회해야 합니다. 기존 설정과 자격 증명은 유지됩니다.",
+      "zh-CN": "需要先禁用并撤回私有来源。现有设置与凭据会保留。",
+      "zh-TW": "需要先停用並撤回私有來源。現有設定與憑證會保留。",
+      "es": "Requiere desactivar y retirar el proveedor privado. Se conservan la configuración y las credenciales.",
+      "ja": "プライベートソースの無効化と登録解除が必要です。既存の設定と認証情報は保持されます。",
+      "de": "Private Quelle muss deaktiviert und zurückgezogen sein. Einstellungen und Zugangsdaten bleiben erhalten.",
+      "fr": "La source privée doit être désactivée et retirée. Les paramètres et identifiants sont conservés."
+    }
+  }
+}

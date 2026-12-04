@@ -1,0 +1,41 @@
+.vs/
+.idea/
+**/.vshistory/
+**/bin/
+**/obj/
+/packages/
+/dependencies/
+/\.i18n/
+/artifacts/
+*.user
+*.suo
+*.log
+*.pfx
+*.snk
+local.settings.*
+
+# Publisher-specific configuration remains local and untracked.
+/tools/publisher/release-config.json
+/tools/publisher/release-sources.json
+/tools/publisher/workspace.json
+
+# Local successful build notifications
+/fast.release-ready
+/fast.debug-ready
+
+# Local publication evidence and editor/build artifacts
+/.old/
+/.artifacts/
+/.audit-*/
+/ui-reference/
+*_wpftmp.csproj
+/docs/handoffs/config-framework-*/
+
+# Owner-local maintenance entry point
+/git-backup.bat
+
+# Local history and original font backups are not source files.
+/rtk/history.db
+/rtk/history.db-*
+/fast/Resources/fast2.ttf.bak
+/fast/Resources/fast2.ttf.before-heavy.bak

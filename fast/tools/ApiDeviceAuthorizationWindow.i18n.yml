@@ -1,0 +1,71 @@
+defaultLocale: en
+cmd:
+  API:
+    zh-CN: "API 设备授权 .设备连接"
+    zh-TW: "API 裝置授權 .裝置連線"
+    ja: "API デバイス認証 .デバイス接続"
+    ko: "API 기기 인증 .기기 연결"
+    de: "API-Geräteautorisierung .Geräteverbindung"
+    fr: "Autorisation des appareils API .Connexion appareil"
+    es: "Autorización de dispositivos API .Conexión de dispositivo"
+    "@tips":
+      zh-CN: "管理 HTTPS 加密连接与 API 权限。无参数直接打开设备授权页面\n\nHTTPS API 地址：`https://<局域网 IP 地址>:9073`\n\n`--ca replace` - 替换本机 CA. 需注意设备需重新信任新证书\n`--ca recover` - 修复或恢复原有 CA 连接（适用于中断、丢失等异常恢复）\n\n恢复入口按需提供上一证书或撤销选项. 所有变更操作均需确认"
+      zh-TW: "管理 HTTPS 加密連線與 API 權限。無參數時直接開啟裝置授權頁面\n\nHTTPS API 位址：`https://<區域網路 IP 位址>:9073`\n\n`--ca replace` - 更換本機 CA. 請注意裝置需重新信任新憑證\n`--ca recover` - 修復或還原原有 CA 連線（適用於中斷、遺失等異常復原）\n\n復原入口視需要提供上一憑證或撤銷選項. 所有變更操作均需確認"
+      ja: "HTTPS による暗号化接続と API 権限を管理します。引数なしで実行すると、デバイス認証ページが開きます\n\nHTTPS API のアドレス：`https://<LAN の IP アドレス>:9073`\n\n`--ca replace` - ローカル CA を置き換えます. デバイスで新しい証明書を再度信頼する必要があります\n`--ca recover` - 既存の CA 接続を修復または復元します（中断や紛失などの異常からの復旧用）\n\n復旧では必要に応じて以前の証明書や失効の選択肢を表示します. すべての変更には確認が必要です"
+      ko: "HTTPS 암호화 연결과 API 권한을 관리합니다. 인수 없이 실행하면 기기 인증 페이지가 열립니다\n\nHTTPS API 주소: `https://<로컬 네트워크 IP 주소>:9073`\n\n`--ca replace` - 로컬 CA 교체. 기기에서 새 인증서를 다시 신뢰해야 합니다\n`--ca recover` - 기존 CA 연결 복구 또는 복원 (중단, 손실 등의 문제 복구용)\n\n복구에서 필요에 따라 이전 인증서 또는 취소 옵션을 제공합니다. 모든 변경에는 확인이 필요합니다"
+      de: "Verschlüsselte HTTPS-Verbindungen und API-Berechtigungen verwalten. Ohne Parameter öffnet der Befehl direkt die Seite zur Geräteautorisierung\n\nHTTPS-API-Adresse: `https://<LAN-IP-Adresse>:9073`\n\n`--ca replace` - Lokale CA ersetzen. Die Geräte müssen dem neuen Zertifikat erneut vertrauen\n`--ca recover` - Bestehende CA-Verbindung reparieren oder wiederherstellen (bei Unterbrechungen, Verlust und ähnlichen Problemen)\n\nDie Wiederherstellung bietet bei Bedarf das vorherige Zertifikat oder einen Widerruf an. Alle Änderungen erfordern eine Bestätigung"
+      fr: "Gérer les connexions HTTPS chiffrées et les autorisations API. Sans argument, la commande ouvre directement la page d’autorisation des appareils\n\nAdresse de l’API HTTPS : `https://<adresse IP locale>:9073`\n\n`--ca replace` - Remplacer la CA locale. Les appareils devront à nouveau approuver le nouveau certificat\n`--ca recover` - Réparer ou restaurer la connexion CA existante (en cas d’interruption, de perte ou d’autres anomalies)\n\nLa restauration propose le certificat précédent ou la révocation si nécessaire. Tout changement exige une confirmation"
+      es: "Gestiona las conexiones HTTPS cifradas y los permisos de API. Sin argumentos, el comando abre directamente la página de autorización de dispositivos\n\nDirección de la API HTTPS: `https://<dirección IP local>:9073`\n\n`--ca replace` - Reemplazar la CA local. Los dispositivos deberán volver a confiar en el nuevo certificado\n`--ca recover` - Reparar o restaurar la conexión de la CA existente (para interrupciones, pérdidas y otras anomalías)\n\nLa recuperación ofrece el certificado anterior o la revocación cuando corresponde. Todos los cambios requieren confirmación"
+text:
+  "API device authorization":
+    zh-CN: "API 设备授权"
+    zh-TW: "API 裝置授權"
+    ja: "API デバイス認証"
+    ko: "API 기기 인증"
+    de: "API-Geräteautorisierung"
+    fr: "Autorisation des appareils API"
+    es: "Autorización de dispositivos API"
+
+  "Configuration runtime is unavailable. Reconnect Node and retry.":
+    zh-CN: "配置运行库不可用. 请重新连接 Node 后重试."
+    zh-TW: "設定執行環境無法使用. 請重新連線 Node 後再試."
+    ja: "設定ランタイムを利用できません. Node を再接続して再試行してください."
+    ko: "설정 런타임을 사용할 수 없습니다. Node를 다시 연결한 후 시도하세요."
+    de: "Die Konfigurationslaufzeit ist nicht verfügbar. Verbinden Sie Node erneut und versuchen Sie es noch einmal."
+    fr: "Le moteur de configuration est indisponible. Reconnectez Node et réessayez."
+    es: "El entorno de configuración no está disponible. Vuelva a conectar Node e inténtelo de nuevo."
+  "The API device page is still opening. If it failed, close that page and open API device authorization from FastGoTo again.":
+    zh-CN: "API 设备页面仍在打开. 如果打开失败, 请关闭该页面, 然后从 FastGoTo 重新打开 API 设备授权."
+    zh-TW: "API 裝置頁面仍在開啟. 如果開啟失敗, 請關閉該頁面, 然後從 FastGoTo 重新開啟 API 裝置授權."
+    ja: "API デバイスページを開いています. 開けなかった場合はページを閉じ、FastGoTo から API デバイス認証を開き直してください."
+    ko: "API 기기 페이지를 여는 중입니다. 열리지 않으면 해당 페이지를 닫고 FastGoTo에서 API 기기 인증을 다시 여세요."
+    de: "Die API-Geräteseite wird noch geöffnet. Falls dies fehlschlägt, schließen Sie die Seite und öffnen Sie die API-Geräteautorisierung erneut über FastGoTo."
+    fr: "La page des appareils API est en cours d’ouverture. En cas d’échec, fermez-la puis ouvrez à nouveau l’autorisation des appareils API depuis FastGoTo."
+    es: "La página de dispositivos API se está abriendo. Si falla, cierre la página y vuelva a abrir la autorización de dispositivos API desde FastGoTo."
+
+  "Native authorization expired or changed. Select the API device command again.":
+    zh-CN: "原生授权已过期或发生变化. 请重新选择 API 设备命令."
+    zh-TW: "原生授權已到期或變更. 請重新選擇 API 裝置命令."
+    ja: "ネイティブ認証が期限切れか変更されました. API デバイスコマンドを選び直してください."
+    ko: "기본 인증이 만료되었거나 변경되었습니다. API 기기 명령을 다시 선택하세요."
+    de: "Native Autorisierung abgelaufen oder geändert. API-Gerätebefehl erneut auswählen."
+    fr: "L’autorisation native a expiré ou changé. Sélectionner à nouveau la commande des appareils API."
+    es: "La autorización nativa caducó o cambió. Seleccionar de nuevo el comando de dispositivos API."
+
+  "Use a supported parameter from the command tips and select this command in FastGoTo.":
+    zh-CN: "请使用命令 tips 中支持的参数, 并在 FastGoTo 中选择此命令."
+    zh-TW: "請使用命令 tips 中支援的參數, 並在 FastGoTo 中選擇此命令."
+    ja: "コマンドの tips にある引数を使用し、FastGoTo でこのコマンドを選択してください."
+    ko: "명령 tips의 지원 매개변수를 사용하고 FastGoTo에서 이 명령을 선택하세요."
+    de: "Unterstützten Parameter aus den Befehlstipps verwenden und den Befehl in FastGoTo auswählen."
+    fr: "Utiliser un paramètre des conseils de commande et sélectionner cette commande dans FastGoTo."
+    es: "Usar un parámetro de los consejos del comando y seleccionarlo en FastGoTo."
+
+  "The operation failed. Check current CA, HTTPS and backup status before continuing. Do not repeat replacement or recovery blindly.":
+    zh-CN: "操作失败. 请先检查当前 CA、HTTPS 和备份状态再继续. 不要盲目重复替换或恢复."
+    zh-TW: "操作失敗. 請先檢查目前 CA、HTTPS 和備份狀態再繼續. 不要盲目重複更換或還原."
+    ja: "操作に失敗しました. CA、HTTPS、バックアップの現在の状態を確認してください. 置換や復元をむやみに繰り返さないでください."
+    ko: "작업에 실패했습니다. 계속하기 전에 현재 CA, HTTPS 및 백업 상태를 확인하세요. 교체나 복구를 무작정 반복하지 마세요."
+    de: "Vorgang fehlgeschlagen. Zuerst CA-, HTTPS- und Sicherungsstatus prüfen. Ersetzung oder Wiederherstellung nicht blind wiederholen."
+    fr: "L’opération a échoué. Vérifier l’état de la CA, de HTTPS et des sauvegardes avant de continuer. Ne pas répéter aveuglément le remplacement ou la restauration."
+    es: "La operación falló. Comprobar el estado de CA, HTTPS y copias antes de continuar. No repetir a ciegas el reemplazo o la recuperación."

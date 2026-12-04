@@ -1,0 +1,45 @@
+defaultLocale: zh-CN
+cmd:
+  添加快捷粘贴:
+    zh-CN: "添加快捷粘贴"
+    ko: "빠른 붙여넣기 추가"
+    en: "Add Quick Paste"
+    zh-TW: "新增快捷貼上"
+    ja: "クイック貼り付けを追加"
+    es: "Añadir pegado rápido"
+    de: "Schnelleinfügen hinzufügen"
+    fr: "Ajouter un collage rapide"
+    "@tip":
+      zh-CN: "按名称保存并复用常用文字、图片"
+      ko: "자주 쓰는 텍스트와 이미지를 이름으로 저장하고 다시 사용"
+      en: "Save and reuse text or images by name"
+      zh-TW: "依名稱儲存並重用常用文字、圖片"
+      ja: "よく使う文字や画像を名前で保存・再利用"
+      es: "Guarda y reutiliza texto e imágenes por nombre"
+      de: "Text und Bilder nach Namen speichern und wiederverwenden"
+      fr: "Enregistrer et réutiliser du texte ou des images par nom"
+    "@tips":
+      zh-CN: |-
+        运行后打开编辑器：F24 选区预填正文，名称参数预填标题；`Ctrl+S` 保存，`F2` 编辑。
+        在目标输入框键入标题，按 `Shift+Space` 粘贴；支持图片的应用也可接收图片。
+      ko: |-
+        실행하면 편집기가 열립니다. F24 선택 내용은 본문에, 이름 인수는 제목에 채워집니다. `Ctrl+S` 저장, `F2` 편집.
+        대상 입력창에 제목을 입력하고 `Shift+Space`로 붙여 넣습니다. 이미지를 지원하는 앱에는 이미지도 붙여 넣을 수 있습니다.
+      en: |-
+        Run to open the editor: F24 selection fills the body; a name argument fills the title. Save with `Ctrl+S`, edit with `F2`.
+        Type the title in a target field and press `Shift+Space` to paste; compatible apps also receive saved images.
+      zh-TW: |-
+        執行後開啟編輯器：F24 選取內容預填正文，名稱參數預填標題；`Ctrl+S` 儲存，`F2` 編輯。
+        在目標輸入框鍵入標題，按 `Shift+Space` 貼上；支援圖片的應用也可接收圖片。
+      ja: |-
+        実行すると編集画面が開きます。F24 の選択内容は本文に、名前の引数はタイトルに入ります。`Ctrl+S` で保存、`F2` で編集。
+        入力欄にタイトルを入力して `Shift+Space` で貼り付けます。画像対応アプリでは保存した画像も貼り付けられます。
+      es: |-
+        Abre el editor: la selección F24 rellena el contenido y el nombre rellena el título. Guarda con `Ctrl+S`; edita con `F2`.
+        Escribe el título en un campo y pulsa `Shift+Space` para pegar; las aplicaciones compatibles también reciben imágenes.
+      de: |-
+        Öffnet den Editor: Die F24-Auswahl füllt den Inhalt, ein Namensargument den Titel. `Ctrl+S` speichert, `F2` bearbeitet.
+        Titel im Eingabefeld eingeben und mit `Shift+Space` einfügen; kompatible Apps übernehmen auch Bilder.
+      fr: |-
+        Ouvre l’éditeur : la sélection F24 remplit le contenu, un nom remplit le titre. `Ctrl+S` enregistre, `F2` modifie.
+        Saisissez le titre dans un champ puis `Shift+Space` pour coller ; les applications compatibles reçoivent aussi les images.
