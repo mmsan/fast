@@ -1,0 +1,18 @@
+defaultLocale: zh-CN
+cmd:
+  屏幕网格:
+    ko: "화면 격자 .grid"
+    en: "Screen grid .grid"
+    zh-TW: "螢幕網格 .網格"
+    ja: "画面グリッド .グリッド"
+    es: "Cuadrícula de pantalla .cuadrícula"
+    de: "Bildschirmraster .Raster"
+    fr: "Grille d’écran .grille"
+    "@tip":
+      ko: "마우스로 드래그하여 영역 선택"
+      en: "Drag with the mouse to select a region"
+      zh-TW: "可以用滑鼠框選區域"
+      es: "Arrastra con el ratón para seleccionar una región"
+      ja: "マウスでドラッグして範囲を選択できます"
+      de: "Mit der Maus ziehen, um einen Bereich auszuwählen"
+      fr: "Faites glisser la souris pour sélectionner une zone"

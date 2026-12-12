@@ -1,0 +1,109 @@
+﻿<Window x:Class="fast.OkBox"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:xamlFlair="clr-namespace:XamlFlair;assembly=XamlFlair.WPF"
+        WindowStyle="None" Background="#0003" AllowsTransparency="True" Topmost="True"
+        ShowInTaskbar="False"
+        FontWeight="Medium"
+        FontSize="13" 
+        PreviewMouseDown="MsgBox_OnPreviewMouseDown"
+        FontFamily="{DynamicResource AppFontFamily}"
+        SizeToContent="WidthAndHeight"
+        Title="MsgBox">
+
+    <Window.Resources>
+
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="themes/ScrollViewer.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+
+            <Style x:Key="FIcon" TargetType="Button">
+                <Setter Property="TextBlock.FontFamily" Value="./Resources/#iconfont" />
+                <Setter Property="TextBlock.TextAlignment" Value="Center"></Setter>
+                <Setter Property="TextBlock.FontSize" Value="10"></Setter>
+            </Style>
+
+            <Style TargetType="Button" >
+                <Setter Property="TextBlock.FontFamily" Value="./Resources/#iconfont" />
+                <Setter Property="TextBlock.TextAlignment" Value="Center"></Setter>
+                <Setter Property="TextBlock.FontSize" Value="10"></Setter>
+
+                <!--修改模板属性-->
+                <Setter Property="Template">
+
+                    <Setter.Value>
+                        <!--控件模板-->
+                        <ControlTemplate TargetType="Button">
+                            <!--只有Grid才能装下这么多Child-->
+                            <Grid>
+                                <!--按钮内容-->
+                                <Border>
+                                    <TextBlock Background="#0001" Padding="9" x:Name="content" HorizontalAlignment="Center" VerticalAlignment="Center" Text="{TemplateBinding Content}">
+                                    </TextBlock>
+                                </Border>
+                            </Grid>
+                            <!--触发器-->
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="Button.IsMouseOver" Value="True">
+                                    <!--<Setter TargetName="content" Property="Background" Value="#3555"></Setter>-->
+                                    <Setter TargetName="content" Property="Foreground" Value="{DynamicResource ConsoleHoverTextBrush}"></Setter>
+                                </Trigger>
+
+
+                                <!--<Trigger Property="Button.IsMouseOver" Value="False">-->
+                                <!--<Setter TargetName="back" Property="Visibility" Value="Hidden"></Setter>-->
+                                <!--</Trigger>-->
+
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <!--▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁-->
+
+        </ResourceDictionary>
+    </Window.Resources>
+
+
+
+    <Border Name="MainBorder" Margin="12" Effect="{DynamicResource FloatingWindowShadowEffect}"
+            MaxHeight="1080" 
+            MaxWidth="900" 
+            Background="{DynamicResource WindowSurfaceBrush}"
+            BorderBrush="{DynamicResource ConsoleWindowBorderBrush}"
+            CornerRadius="8"
+            BorderThickness="1">
+        <Grid>
+            <ContentControl Name="ContentControl" Margin="8">
+                <ContentControl.Template>
+                    <ControlTemplate TargetType="{x:Type ContentControl}">
+                        <ScrollViewer Style="{StaticResource ForScrollViewer}">
+                            <ContentPresenter/>
+                        </ScrollViewer>
+                    </ControlTemplate>
+                </ContentControl.Template>
+                <StackPanel>
+                    <TextBox IsReadOnly="True" 
+                             BorderThickness="0"
+                             HorizontalAlignment="Left" 
+                             Margin="0,0,7,0" 
+                             TextWrapping="Wrap" 
+                             Foreground="{DynamicResource ConsoleSuccessBrush}"
+                             SelectionChanged="MsgText_OnSelectionChanged"
+                             VerticalAlignment="Top" 
+                             MinHeight="22" 
+                             FontSize="30"
+                             MinWidth="60" 
+                             Name="MsgText" 
+                             Background="#0000"/>
+
+                </StackPanel>
+            </ContentControl>
+
+           
+        </Grid>
+
+    </Border>
+
+</Window>

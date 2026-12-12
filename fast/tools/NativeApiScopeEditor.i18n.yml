@@ -1,0 +1,145 @@
+defaultLocale: en
+text:
+  "Authorized devices":
+    zh-CN: "已授权设备"
+    zh-TW: "已授權裝置"
+    ja: "認証済みデバイス"
+    ko: "인증된 기기"
+    de: "Autorisierte Geräte"
+    fr: "Appareils autorisés"
+    es: "Dispositivos autorizados"
+
+  "Allowed APIs":
+    zh-CN: "允许的 API"
+    zh-TW: "允許的 API"
+    ja: "許可する API"
+    ko: "허용된 API"
+    de: "Erlaubte APIs"
+    fr: "API autorisées"
+    es: "API permitidas"
+
+  "Save permissions":
+    zh-CN: "保存权限"
+    zh-TW: "儲存權限"
+    ja: "権限を保存"
+    ko: "권한 저장"
+    de: "Berechtigungen speichern"
+    fr: "Enregistrer les autorisations"
+    es: "Guardar permisos"
+
+  "Refresh devices":
+    zh-CN: "刷新设备列表"
+    zh-TW: "重新整理裝置清單"
+    ja: "デバイス一覧を更新"
+    ko: "기기 목록 새로 고침"
+    de: "Geräteliste aktualisieren"
+    fr: "Actualiser la liste"
+    es: "Actualizar lista de dispositivos"
+
+  "Pairing and connection tools":
+    zh-CN: "配对和连接工具"
+    zh-TW: "配對與連線工具"
+    ja: "ペアリングと接続のツール"
+    ko: "페어링 및 연결 도구"
+    de: "Kopplung und Verbindung"
+    fr: "Outils d’appairage et de connexion"
+    es: "Herramientas de vinculación y conexión"
+
+  "Loading devices":
+    zh-CN: "正在读取设备"
+    zh-TW: "正在讀取裝置"
+    ja: "デバイスを読み込み中"
+    ko: "기기를 불러오는 중"
+    de: "Geräte werden geladen"
+    fr: "Chargement des appareils"
+    es: "Cargando dispositivos"
+
+  "No authorized devices":
+    zh-CN: "暂无已授权设备"
+    zh-TW: "尚無已授權裝置"
+    ja: "認証済みデバイスはありません"
+    ko: "인증된 기기가 없습니다"
+    de: "Keine autorisierten Geräte"
+    fr: "Aucun appareil autorisé"
+    es: "No hay dispositivos autorizados"
+
+  "Permissions saved":
+    zh-CN: "权限已保存"
+    zh-TW: "權限已儲存"
+    ja: "権限を保存しました"
+    ko: "권한을 저장했습니다"
+    de: "Berechtigungen gespeichert"
+    fr: "Autorisations enregistrées"
+    es: "Permisos guardados"
+
+  "Unavailable APIs will be removed if you save.":
+    zh-CN: "保存时将移除不可用的 API。"
+    zh-TW: "儲存時將移除無法使用的 API。"
+    ja: "保存すると利用できない API は削除されます。"
+    ko: "저장하면 사용할 수 없는 API가 제거됩니다."
+    de: "Beim Speichern werden nicht verfügbare APIs entfernt."
+    fr: "L’enregistrement retirera les API indisponibles."
+    es: "Al guardar se quitarán las API no disponibles."
+
+  "Review the current permissions before saving again.":
+    zh-CN: "请先查看当前权限，再决定是否保存。"
+    zh-TW: "請先查看目前的權限，再決定是否儲存。"
+    ja: "もう一度保存する前に、現在の権限を確認してください。"
+    ko: "다시 저장하기 전에 현재 권한을 확인하세요."
+    de: "Prüfen Sie vor dem erneuten Speichern die aktuellen Berechtigungen."
+    fr: "Vérifiez les autorisations actuelles avant d’enregistrer à nouveau."
+    es: "Revisa los permisos actuales antes de volver a guardar."
+  "Reopen API device authorization to refresh permissions.":
+    zh-CN: "请重新打开 API 设备授权以读取当前权限。"
+    zh-TW: "請重新開啟 API 裝置授權以讀取目前權限。"
+    ja: "API デバイス認証を開き直し、現在の権限を読み込んでください。"
+    ko: "API 기기 인증을 다시 열어 현재 권한을 불러오세요."
+    de: "Öffnen Sie die API-Geräteautorisierung erneut, um die Berechtigungen zu laden."
+    fr: "Rouvrez l’autorisation des appareils API pour lire les autorisations."
+    es: "Vuelve a abrir la autorización de dispositivos API para leer los permisos."
+
+
+  "Active":
+    zh-CN: "已启用"
+    zh-TW: "已啟用"
+    ja: "有効"
+    ko: "활성"
+    de: "Aktiv"
+    fr: "Actif"
+    es: "Activo"
+
+  "Paused":
+    zh-CN: "已暂停"
+    zh-TW: "已暫停"
+    ja: "一時停止中"
+    ko: "일시 중지됨"
+    de: "Pausiert"
+    fr: "En pause"
+    es: "En pausa"
+
+  "Unknown device":
+    zh-CN: "未知设备"
+    zh-TW: "未知裝置"
+    ja: "不明なデバイス"
+    ko: "알 수 없는 기기"
+    de: "Dispositivo desconocido"
+    fr: "Unbekanntes Gerät"
+    es: "Appareil inconnu"
+
+  "Device permissions":
+    zh-CN: "设备权限"
+    zh-TW: "裝置權限"
+    ja: "デバイスの権限"
+    ko: "기기 권한"
+    de: "Geräteberechtigungen"
+    fr: "Autorisations de l’appareil"
+    es: "Permisos del dispositivo"
+
+  "Connection tools unavailable. Reopen API device authorization.":
+    zh-CN: "连接工具不可用。请重新打开 API 设备授权。"
+    zh-TW: "連線工具無法使用。請重新開啟 API 裝置授權。"
+    ja: "接続ツールを利用できません。API デバイス認証を開き直してください。"
+    ko: "연결 도구를 사용할 수 없습니다. API 기기 인증을 다시 여세요."
+    de: "Verbindungswerkzeuge sind nicht verfügbar. Öffnen Sie die API-Geräteautorisierung erneut."
+    fr: "Les outils de connexion sont indisponibles. Rouvrez l’autorisation des appareils API."
+    es: "Las herramientas de conexión no están disponibles. Vuelve a abrir la autorización de dispositivos API."

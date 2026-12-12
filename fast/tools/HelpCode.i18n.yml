@@ -1,0 +1,210 @@
+defaultLocale: zh-CN
+cmd:
+  帮助:
+    ko: "도움말 .help 코드 블록"
+    en: "Help .help code blocks"
+    zh-TW: "幫助 .help 程式碼區塊"
+    ja: "ヘルプ .help コードブロック"
+    es: "Ayuda .help bloques de código"
+    de: "Hilfe .help Codeblöcke"
+    fr: "Aide .help blocs de code"
+    "@tips":
+      ko: "\n### • 예제\n'js\n// language=text\nawait f.inputSync(f.surplusNoLastExpression + `\n  xx\n`)\n'\n`.input` 빠른 호출\n### • 위치\n1. [[xx]]  입력 위치 (Tab으로 이동)\n           [[1]]  가장 먼저 이동\n           [[end]]  마지막으로 이동\n           [[xx 1]] [[xx 2]]  \n                └────────┴──── 이동 순서 표시\n           [_[xx]]\n            └─── 이스케이프 (입력 위치가 아님), 자동으로 [[xx]]로 변환\n\n2. [[xx(123)]]\n       └───┴─── 기본값, Tab ➞ 123\n\n3. [[(123)]]\n     └───┴─── 이동 후 123으로 바꾸고 선택\n\n4. [[<enter>]]\n     └─────┴─── 이동 후 입력 스크립트 실행 (Enter)\n                제한: <>는 위치의 맨 끝에 있어야 함\n\n### • 특수 표시\nf.keepSpace //앞뒤 공백 유지//\nf.emptyRemove|__emptyRemove__ //현재 줄에 공백만 있으면 삭제//\n__indent__ //초기 코드 들여쓰기//\n"
+      en: |2+
+        
+        ### • Example
+        'js
+        // language=text
+        await f.inputSync(f.surplusNoLastExpression + `
+          xx
+        `)
+        '
+        `.input` quick call
+        ### • Positions
+        1. [[xx]]  input position (tab to jump)
+                   [[1]]  jump first
+                   [[end]]  jump last
+                   [[xx 1]] [[xx 2]]  
+                        └────────┴──── mark the jump order
+                   [_[xx]]
+                    └─── escape(not an input position), automatically replace with [[xx]]
+        
+        2. [[xx(123)]]
+               └───┴─── default value tab ➞ 123
+        
+        3. [[(123)]]
+             └───┴─── after jumping replace with 123 and select it
+        
+        4. [[<enter>]]
+             └─────┴─── after jumping run the input script(Enter)
+                        Limit: <> must be at the end of the position
+        
+        ### • Special markers
+        f.keepSpace //preserve spaces before or after//
+        f.emptyRemove|__emptyRemove__ //when the current line contains only whitespace, delete it//
+        __indent__ //initial code indentation//
+      zh-TW: |2+
+        
+        ### • 範例
+        'js
+        // language=text
+        await f.inputSync(f.surplusNoLastExpression + `
+          xx
+        `)
+        '
+        `.input`快速呼叫
+        ### • 位置
+        1. [[xx]]  輸入位置 (tab 跳轉)
+                   [[1]]  最先跳轉
+                   [[end]]  最後跳轉
+                   [[xx 1]] [[xx 2]]  
+                        └────────┴──── 標示跳轉順序
+                   [_[xx]]
+                    └─── 跳脫(非輸入位置), 自動替換為 [[xx]]
+        
+        2. [[xx(123)]]
+               └───┴─── 預設值 tab ➞ 123
+        
+        3. [[(123)]]
+             └───┴─── 跳轉後 替換為 123 並選取
+        
+        4. [[<enter>]]
+             └─────┴─── 跳轉後 執行輸入指令碼(Enter)
+                        限制: <> 須放在位置尾部
+        
+        ### • 特殊標記
+        f.keepSpace //保留之前或之後的空格//
+        f.emptyRemove|__emptyRemove__ //目前行僅有空白時, 刪除目前行//
+        __indent__ //程式碼初始縮排//
+      es: |2+
+        
+        ### • Ejemplo
+        'js
+        // language=text
+        await f.inputSync(f.surplusNoLastExpression + `
+          xx
+        `)
+        '
+        `.input` llamada rápida
+        ### • Posiciones
+        1. [[xx]]  posición de entrada (tab para saltar)
+                   [[1]]  primer salto
+                   [[end]]  último salto
+                   [[xx 1]] [[xx 2]]  
+                        └────────┴──── indicar el orden de los saltos
+                   [_[xx]]
+                    └─── escape(no es una posición de entrada), reemplazar automáticamente por [[xx]]
+        
+        2. [[xx(123)]]
+               └───┴─── valor predeterminado tab ➞ 123
+        
+        3. [[(123)]]
+             └───┴─── después del salto reemplazar por 123 y seleccionarlo
+        
+        4. [[<enter>]]
+             └─────┴─── después del salto ejecutar el script de entrada(Enter)
+                        Límite: <> debe estar al final de la posición
+        
+        ### • Marcadores especiales
+        f.keepSpace //conservar los espacios anteriores o posteriores//
+        f.emptyRemove|__emptyRemove__ //si la línea actual solo contiene espacios en blanco, eliminarla//
+        __indent__ //sangría inicial del código//
+      ja: |2+
+        
+        ### • 例
+        'js
+        // language=text
+        await f.inputSync(f.surplusNoLastExpression + `
+          xx
+        `)
+        '
+        `.input`簡易呼び出し
+        ### • 位置
+        1. [[xx]]  入力位置 (tab で移動)
+                   [[1]]  最初に移動
+                   [[end]]  最後に移動
+                   [[xx 1]] [[xx 2]]  
+                        └────────┴──── 移動順序を指定
+                   [_[xx]]
+                    └─── エスケープ(入力位置ではない), 自動的に置換 [[xx]]
+        
+        2. [[xx(123)]]
+               └───┴─── 既定値 tab ➞ 123
+        
+        3. [[(123)]]
+             └───┴─── 移動後 123 に置換して選択
+        
+        4. [[<enter>]]
+             └─────┴─── 移動後 入力スクリプトを実行(Enter)
+                        制限: <> は位置の末尾に配置
+        
+        ### • 特殊マーカー
+        f.keepSpace //前後の空白を保持//
+        f.emptyRemove|__emptyRemove__ //現在の行が空白のみの場合, その行を削除//
+        __indent__ //コードの初期インデント//
+      de: |2+
+        
+        ### • Beispiel
+        'js
+        // language=text
+        await f.inputSync(f.surplusNoLastExpression + `
+          xx
+        `)
+        '
+        `.input` Schnellaufruf
+        ### • Positionen
+        1. [[xx]]  Eingabeposition (tab zum Springen)
+                   [[1]]  zuerst anspringen
+                   [[end]]  zuletzt anspringen
+                   [[xx 1]] [[xx 2]]  
+                        └────────┴──── Sprungreihenfolge kennzeichnen
+                   [_[xx]]
+                    └─── Escape(keine Eingabeposition), automatisch ersetzen durch [[xx]]
+        
+        2. [[xx(123)]]
+               └───┴─── Standardwert tab ➞ 123
+        
+        3. [[(123)]]
+             └───┴─── nach dem Sprung durch 123 ersetzen und auswählen
+        
+        4. [[<enter>]]
+             └─────┴─── nach dem Sprung Eingabeskript ausführen(Enter)
+                        Einschränkung: <> muss am Ende der Position stehen
+        
+        ### • Besondere Markierungen
+        f.keepSpace //Leerzeichen davor oder danach beibehalten//
+        f.emptyRemove|__emptyRemove__ //wenn die aktuelle Zeile nur Leerraum enthält, diese Zeile löschen//
+        __indent__ //anfängliche Codeeinrückung//
+      fr: |2+
+        
+        ### • Exemple
+        'js
+        // language=text
+        await f.inputSync(f.surplusNoLastExpression + `
+          xx
+        `)
+        '
+        `.input` appel rapide
+        ### • Positions
+        1. [[xx]]  position de saisie (tab pour passer)
+                   [[1]]  passer en premier
+                   [[end]]  passer en dernier
+                   [[xx 1]] [[xx 2]]  
+                        └────────┴──── indiquer l’ordre de passage
+                   [_[xx]]
+                    └─── échappement(pas une position de saisie), remplacer automatiquement par [[xx]]
+        
+        2. [[xx(123)]]
+               └───┴─── valeur par défaut tab ➞ 123
+        
+        3. [[(123)]]
+             └───┴─── après le passage remplacer par 123 et sélectionner
+        
+        4. [[<enter>]]
+             └─────┴─── après le passage exécuter le script de saisie(Entrée)
+                        Limite: <> doit être à la fin de la position
+        
+        ### • Marqueurs spéciaux
+        f.keepSpace //conserver les espaces avant ou après//
+        f.emptyRemove|__emptyRemove__ //si la ligne actuelle ne contient que des espaces, la supprimer//
+        __indent__ //indentation initiale du code//

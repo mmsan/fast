@@ -1,0 +1,360 @@
+defaultLocale: zh-CN
+cmd:
+  帮助:
+    ko: "도움말 .help 단축키"
+    en: "Help .help shortcuts"
+    zh-TW: "幫助 .help 快速鍵"
+    ja: "ヘルプ .help ショートカット"
+    es: "Ayuda .help atajos de teclado"
+    de: "Hilfe .help Tastenkürzel"
+    fr: "Aide .help raccourcis clavier"
+    "@tips":
+      ko: "\n`Ctrl`              명령 창 표시 | 선택한 명령 실행\n`Ctrl 두 번 누르기` 이전 명령 실행\n`Enter`             입력한 명령 실행 (선택한 명령이 아님) | 입력이 없으면 창 닫기\n`Ctrl + Enter`      빠른 웹 검색\n\n| `F2`   명령 편집!!|!!명령 위치로 이동 │ 키 매핑:              |\n| `F3`   소리 재생 (단어 발음)    | `F24`  `CapsLock`     | 선택 항목 자동 처리 (텍스트/파일)\n| `F4`   타이머로 명령 실행 (임시)    | `F21`  `RightAlt`     | 개발자 도구 리소스 창\n| `F5`   캐시 새로 고침, 명령 다시 로드     | `F22`  `RightCtrl`    | `Ctrl+W`\n| `F11`  더 보기 (창 확대)    | `F20`  `Apps` (메뉴 키) | 변수 추출\n| `F12`  앱 상태             | `F19`  `RightWin`     | 메서드 추출\n\n`F24`       선택한 텍스트 또는 파일에 일치하는 명령 실행 | 선택한 명령 실행\n`Shift`     1. 브라우저에서 버튼 | 링크 찾기\n            2. **집중 모드**를 일시적으로 활성화 (5초간 조작하지 않으면 자동 종료)\n            3. 선택한 명령 실행\n            4. 기본적으로 꺼져 있음. 설정에서 활성화 (입력기와 충돌할 수 있음)\n      \n            \n`Ctrl`을 누른 상태로 위치 정보가 있는 메시지 클릭 ➞ 메시지의 원본으로 이동\n\n`Ctrl + F24`             빠른 검색 | 링크 열기 | 경로로 이동\n`Alt + F24`              앱 창 전환\n`Ctrl + 3~6`             순서에 해당하는 코드로 이동. 3은 가장 최근 항목\n`Ctrl + Shift + Delete`  삭제 \n`Shift + F24`            **집중 모드** 활성화\n`Ctrl + F23(RightAlt)`   프로그램 다시 시작\n=\n=\n\n| ! !                     |//╭// ` Y  ` | ! !        ` I  `         | `   P     `|   \n| `[**F**](300ms 이상 길게 누르기)` + |//╰// ` H  ` | ! ! ` J  ` ` K  ` `  L  ` | `   ;     `|\n| ! !//위 조합에 해당하는 키 ➞ //  |//╭// `Home` | ! !        ` Up `         | `Page Up  `|\n| ! !                     |//╰// `End ` | ! ! `Left` `Down` `Right` | `Page Down`|\n\n\n| ! !                      | ! !     `E`     |    | \n| `[**J**](300ms 이상 길게 누르기)` +  | ! ! `S` `D` `F` | ➞ | 키 조합 **집중 모드**\n\n### • **집중 모드**\n       `E`\n   `S` `D` `F`\n    │   └──── `S` `F` 왼쪽|오른쪽 단어 선택\n    └──────── `E` `D` 위|아래 줄 선택 (선택 영역 확장)\n                      다음 내용이 선택되어 있으면 아래 작업을 먼저 수행\n                       1. 숫자 증가 또는 감소 //길게 누르면 증감 단위*10//\n                       2. 자주 사용하는 열거 값 순환\n                          ///\n                          `一` `二` `三` ... `十二`\n                          `周一` `周二` ... `周日`\n                          `one` `two` ... `twelve`\n                          `Jan` `Feb` ... `Dec`\n                          `Mon` `Tue` ... `Sun`\n                          ///\n"
+      en: |2
+        
+        `Ctrl`              Show the command window | Execute the selected command
+        `Double-press Ctrl` Execute the previous command
+        `Enter`             Execute the typed command(not selected) | Close the window when there is no input
+        `Ctrl + Enter`      Quick web search
+        
+        | `F2`   Edit command!!|!!Locate command │ Keyboard mappings:              |
+        | `F3`   Play sound(word pronunciation)    | `F24`  `CapsLock`     | Automatically process the selection(text/files)
+        | `F4`   Run command on a timer(temporary)    | `F21`  `RightAlt`     | Developer tools resource window
+        | `F5`   Refresh cache Reload commands     | `F22`  `RightCtrl`    | `Ctrl+W`
+        | `F11`  Show more(enlarge window)    | `F20`  `Apps` (menu key) | Extract variable
+        | `F12`  Application status             | `F19`  `RightWin`     | Extract method
+        
+        `F24`       Run the matching command for the selected text or file | Execute the selected command
+        `Shift`     1. Find buttons in a browser | links
+                    2. Temporarily enable **Zen mode**(closes automatically after 5 seconds of inactivity)
+                    3. Execute the selected command
+                    4. Disabled by default; enable it in settings(may conflict with the input method)
+              
+                    
+        Hold `Ctrl` and click a message(with a location) ➞ Jump to the message's source
+        
+        `Ctrl + F24`             Quick search | Open link | Locate path
+        `Alt + F24`              Switch application windows
+        `Ctrl + 3~6`             Jump to the corresponding code in sequence 3 is the most recent
+        `Ctrl + Shift + Delete`  Delete 
+        `Shift + F24`            Enable **Zen mode**
+        `Ctrl + F23(RightAlt)`   Restart the program
+        =
+        =
+        
+        | ! !                     |//╭// ` Y  ` | ! !        ` I  `         | `   P     `|   
+        | `[**F**](hold for 300ms+)` + |//╰// ` H  ` | ! ! ` J  ` ` K  ` `  L  ` | `   ;     `|
+        | ! !//The combinations above are equivalent to ➞ //  |//╭// `Home` | ! !        ` Up `         | `Page Up  `|
+        | ! !                     |//╰// `End ` | ! ! `Left` `Down` `Right` | `Page Down`|
+        
+        
+        | ! !                      | ! !     `E`     |    | 
+        | `[**J**](hold for 300ms+)` +  | ! ! `S` `D` `F` | ➞ | Key combinations **Zen mode**
+        
+        ### • **Zen mode**
+               `E`
+           `S` `D` `F`
+            │   └──── `S` `F` Select the word to the left|right
+            └──────── `E` `D` Select the line above|below(extend selection)
+                              When the following content is selected, perform these actions first
+                               1. Increase or decrease numbers //hold for step*10//
+                               2. Cycle through common enums
+                                  ///
+                                  `一` `二` `三` ... `十二`
+                                  `周一` `周二` ... `周日`
+                                  `one` `two` ... `twelve`
+                                  `Jan` `Feb` ... `Dec`
+                                  `Mon` `Tue` ... `Sun`
+                                  ///
+      zh-TW: |2
+        
+        `Ctrl`          顯示命令視窗 | 執行選取的命令
+        `按兩次 Ctrl`　　　執行上一次命令
+        `Enter`         執行輸入的命令(非選取) | 無輸入時關閉視窗
+        `Ctrl + Enter`  快速網頁搜尋
+        
+        | `F2`   編輯命令!!|!!定位命令 │ 鍵盤對應:              |
+        | `F3`   播放聲音(單字發音)    | `F24`  `CapsLock`     | 自動處理選取內容(文字/檔案)
+        | `F4`   定時執行命令(臨時)    | `F21`  `RightAlt`     | 開發工具資源視窗
+        | `F5`   重新整理快取 重載命令     | `F22`  `RightCtrl`    | `Ctrl+W`
+        | `F11`  顯示更多(放大視窗)    | `F20`  `Apps` (選單鍵) | 擷取變數
+        | `F12`  程式狀態             | `F19`  `RightWin`     | 擷取方法
+        
+        `F24`       根據選取的文字或檔案執行相符的命令 | 執行選取命令
+        `Shift`     1. 在瀏覽器中查詢 按鈕 | 連結
+                    2. 臨時開啟**禪模式**(5秒無操作時自動關閉)
+                    3. 執行選取命令
+                    4. 預設關閉, 需在設定中開啟(可能會與輸入法衝突)
+              
+                    
+        按住 `Ctrl` 點擊訊息(有位置) ➞ 跳轉到訊息來源
+        
+        `Ctrl + F24`             快速搜尋 | 開啟連結 | 定位路徑
+        `Alt + F24`              切換應用程式視窗
+        `Ctrl + 3~6`             依序跳轉到對應程式碼 3為最近一次
+        `Ctrl + Shift + Delete`  刪除 
+        `Shift + F24`            開啟**禪模式**
+        `Ctrl + F23(RightAlt)`   重新啟動程式
+        =
+        =
+        
+        | ! !      　　　　           |//╭// ` Y  ` | ! !        ` I  `         | `   P     `| 　 
+        | `[**F**](按住持續300ms+)` + |//╰// ` H  ` | ! ! ` J  ` ` K  ` `  L  ` | `   ;     `|
+        | ! !//以上組合等同於 ➞ //  |//╭// `Home` | ! !        ` Up `         | `Page Up  `|
+        | ! !      　　　　           |//╰// `End ` | ! ! `Left` `Down` `Right` | `Page Down`|
+        
+        
+        | ! !      　　　　            | ! !     `E`     |    | 
+        | `[**J**](按住持續300ms+)` +  | ! ! `S` `D` `F` | ➞ | 組合鍵**禪模式**
+        
+        ### • **禪模式**
+               `E`
+           `S` `D` `F`
+            │   └──── `S` `F` 向左|右 選取單字
+            └──────── `E` `D` 向上|下 選取行(累加)
+                              當選取以下內容時, 優先執行以下操作
+                               1. 數值 增減 //長按步進*10//
+                               2. 切換常用列舉值
+                                  ///
+                                  `一` `二` `三` ... `十二`
+                                  `周一` `周二` ... `周日`
+                                  `one` `two` ... `twelve`
+                                  `Jan` `Feb` ... `Dec`
+                                  `Mon` `Tue` ... `Sun`
+                                  ///
+      es: |2
+        
+        `Ctrl`                  Mostrar la ventana de comandos | Ejecutar el comando seleccionado
+        `Pulsar Ctrl dos veces` Ejecutar el comando anterior
+        `Enter`                 Ejecutar el comando escrito(no el seleccionado) | Cerrar la ventana si no hay entrada
+        `Ctrl + Enter`          Búsqueda web rápida
+        
+        | `F2`   Editar comando!!|!!Localizar comando │ Asignaciones de teclado:              |
+        | `F3`   Reproducir sonido(pronunciación de | `F24`  `CapsLock` | Procesar automáticamente la |
+          |   palabras) |  |   selección(texto/archivos) |
+        | `F4`   Ejecutar comando con | `F21`  `RightAlt` | Ventana de recursos de las herramientas de |
+          |   temporizador(temporal) |  |   desarrollo |
+        | `F5`   Actualizar caché Recargar comandos     | `F22`  `RightCtrl`    | `Ctrl+W`
+        | `F11`  Mostrar más(ampliar ventana) | `F20`  `Apps` (tecla de | Extraer variable |
+          |  |   menú) |  |
+        | `F12`  Estado del programa             | `F19`  `RightWin`     | Extraer método
+        
+        `F24`       Ejecutar el comando coincidente para el texto o archivo seleccionado | Ejecutar el comando seleccionado
+        `Shift`     1. Buscar botones en el navegador | enlaces
+                    2. Activar temporalmente **Modo Zen**(se cierra automáticamente tras 5 segundos sin actividad)
+                    3. Ejecutar el comando seleccionado
+                    4. Desactivado por defecto; actívelo en la configuración(puede entrar en conflicto con el método de entrada)
+              
+                    
+        Mantener pulsado `Ctrl` y hacer clic en un mensaje(con ubicación) ➞ Ir al origen del mensaje
+        
+        `Ctrl + F24`             Búsqueda rápida | Abrir enlace | Localizar ruta
+        `Alt + F24`              Cambiar entre ventanas de aplicaciones
+        `Ctrl + 3~6`             Ir al código correspondiente en secuencia 3 es el más reciente
+        `Ctrl + Shift + Delete`  Eliminar 
+        `Shift + F24`            Activar **Modo Zen**
+        `Ctrl + F23(RightAlt)`   Reiniciar el programa
+        =
+        =
+        
+        | ! !                     |//╭// ` Y  ` | ! !        ` I  `         | `   P     `|   
+        | `[**F**](mantener pulsado durante 300ms+)` + |//╰// ` H  ` | ! ! ` J  ` ` K  ` `  L  ` | `   ;     `|
+        | ! !//Las combinaciones anteriores equivalen a ➞ //  |//╭// `Home` | ! !        ` Up `         | `Page Up  `|
+        | ! !                     |//╰// `End ` | ! ! `Left` `Down` `Right` | `Page Down`|
+        
+        
+        | ! !                      | ! !     `E`     |    | 
+        | `[**J**](mantener pulsado durante 300ms+)` +  | ! ! `S` `D` `F` | ➞ | Combinaciones de teclas **Modo Zen**
+        
+        ### • **Modo Zen**
+               `E`
+           `S` `D` `F`
+            │   └──── `S` `F` Seleccionar la palabra a la izquierda|derecha
+            └──────── `E` `D` Seleccionar la línea de arriba|abajo(ampliar selección)
+                              Al seleccionar el siguiente contenido, realizar primero estas acciones
+                               1. Aumentar o reducir números //mantener pulsado para paso*10//
+                               2. Alternar valores de enumeración habituales
+                                  ///
+                                  `一` `二` `三` ... `十二`
+                                  `周一` `周二` ... `周日`
+                                  `one` `two` ... `twelve`
+                                  `Jan` `Feb` ... `Dec`
+                                  `Mon` `Tue` ... `Sun`
+                                  ///
+      ja: |2
+        
+        `Ctrl`          コマンドウィンドウを表示 | 選択したコマンドを実行
+        `Ctrl を2回押す`　　　前回のコマンドを実行
+        `Enter`         入力したコマンドを実行(選択したものではない) | 入力がなければウィンドウを閉じる
+        `Ctrl + Enter`  クイックWeb検索
+        
+        | `F2`   コマンドを編集!!|!!コマンドの場所へ移動 │ キーの割り当て:              |
+        | `F3`   音声を再生(単語の発音)    | `F24`  `CapsLock`     | 選択内容を自動処理(テキスト/ファイル)
+        | `F4`   コマンドをタイマー実行(一時的)    | `F21`  `RightAlt`     | 開発ツールのリソースウィンドウ
+        | `F5`   キャッシュを更新 コマンドを再読み込み     | `F22`  `RightCtrl`    | `Ctrl+W`
+        | `F11`  詳細を表示(ウィンドウを拡大)    | `F20`  `Apps` (メニューキー) | 変数を抽出
+        | `F12`  プログラムの状態             | `F19`  `RightWin`     | メソッドを抽出
+        
+        `F24`       選択したテキストやファイルに一致するコマンドを実行 | 選択したコマンドを実行
+        `Shift`     1. ブラウザーでボタンを検索 | リンク
+                    2. 一時的に**禅モード**を有効にする(5秒間操作がないと自動終了)
+                    3. 選択したコマンドを実行
+                    4. 既定では無効です。設定で有効にしてください(入力メソッドと競合する可能性があります)
+              
+                    
+        `Ctrl` を押しながらメッセージをクリック(位置情報がある場合) ➞ メッセージの元の場所へ移動
+        
+        `Ctrl + F24`             クイック検索 | リンクを開く | パスの場所へ移動
+        `Alt + F24`              アプリケーションウィンドウを切り替える
+        `Ctrl + 3~6`             対応するコードへ順番に移動 3が最新
+        `Ctrl + Shift + Delete`  削除 
+        `Shift + F24`            **禅モード**を有効にする
+        `Ctrl + F23(RightAlt)`   プログラムを再起動
+        =
+        =
+        
+        | ! !      　　　　           |//╭// ` Y  ` | ! !        ` I  `         | `   P     `| 　 
+        | `[**F**](300ms+の間押し続ける)` + |//╰// ` H  ` | ! ! ` J  ` ` K  ` `  L  ` | `   ;     `|
+        | ! !//上記の組み合わせは次と同じ ➞ //  |//╭// `Home` | ! !        ` Up `         | `Page Up  `|
+        | ! !      　　　　           |//╰// `End ` | ! ! `Left` `Down` `Right` | `Page Down`|
+        
+        
+        | ! !      　　　　            | ! !     `E`     |    | 
+        | `[**J**](300ms+の間押し続ける)` +  | ! ! `S` `D` `F` | ➞ | キーの組み合わせ**禅モード**
+        
+        ### • **禅モード**
+               `E`
+           `S` `D` `F`
+            │   └──── `S` `F` 左|右の単語を選択
+            └──────── `E` `D` 上|下の行を選択(選択範囲を追加)
+                              以下の内容が選択されている場合, 次の操作を優先して実行
+                               1. 数値を増減 //長押しでステップ*10//
+                               2. よく使う列挙値を切り替える
+                                  ///
+                                  `一` `二` `三` ... `十二`
+                                  `周一` `周二` ... `周日`
+                                  `one` `two` ... `twelve`
+                                  `Jan` `Feb` ... `Dec`
+                                  `Mon` `Tue` ... `Sun`
+                                  ///
+      de: |2
+        
+        `Ctrl`                 Befehlsfenster anzeigen | Ausgewählten Befehl ausführen
+        `Ctrl zweimal drücken` Letzten Befehl ausführen
+        `Enter`                Eingegebenen Befehl ausführen(nicht den ausgewählten) | Fenster schließen, wenn keine Eingabe vorhanden
+          ist
+        `Ctrl + Enter`         Schnelle Websuche
+        
+        | `F2`   Befehl bearbeiten!!|!!Befehl lokalisieren │ Tastaturbelegung:              |
+        | `F3`   Ton abspielen(Wortaussprache) | `F24`  `CapsLock` | Auswahl automatisch |
+          |  |  |   verarbeiten(Text/Dateien) |
+        | `F4`   Befehl zeitgesteuert | `F21`  `RightAlt` | Ressourcenfenster der Entwicklungstools |
+          |   ausführen(vorübergehend) |  |  |
+        | `F5`   Cache aktualisieren Befehle neu laden     | `F22`  `RightCtrl`    | `Ctrl+W`
+        | `F11`  Mehr anzeigen(Fenster vergrößern) | `F20`  `Apps` | Variable extrahieren |
+          |  |   (Menütaste) |  |
+        | `F12`  Programmstatus             | `F19`  `RightWin`     | Methode extrahieren
+        
+        `F24`       Den zum ausgewählten Text oder zur Datei passenden Befehl ausführen | Ausgewählten Befehl ausführen
+        `Shift`     1. Schaltflächen im Browser suchen | Links
+                    2. **Zen-Modus** vorübergehend aktivieren(wird nach 5 Sekunden Inaktivität automatisch beendet)
+                    3. Ausgewählten Befehl ausführen
+                    4. Standardmäßig deaktiviert; in den Einstellungen aktivieren(kann mit der Eingabemethode kollidieren)
+              
+                    
+        `Ctrl` gedrückt halten und auf eine Nachricht klicken(mit Positionsangabe) ➞ Zum Ursprung der Nachricht springen
+        
+        `Ctrl + F24`             Schnellsuche | Link öffnen | Pfad lokalisieren
+        `Alt + F24`              Zwischen Anwendungsfenstern wechseln
+        `Ctrl + 3~6`             Der Reihe nach zum zugehörigen Code springen 3 ist der neueste
+        `Ctrl + Shift + Delete`  Löschen 
+        `Shift + F24`            **Zen-Modus** aktivieren
+        `Ctrl + F23(RightAlt)`   Programm neu starten
+        =
+        =
+        
+        | ! !                     |//╭// ` Y  ` | ! !        ` I  `         | `   P     `|   
+        | `[**F**](300ms+ gedrückt halten)` + |//╰// ` H  ` | ! ! ` J  ` ` K  ` `  L  ` | `   ;     `|
+        | ! !//Die obigen Kombinationen entsprechen ➞ //  |//╭// `Home` | ! !        ` Up `         | `Page Up  `|
+        | ! !                     |//╰// `End ` | ! ! `Left` `Down` `Right` | `Page Down`|
+        
+        
+        | ! !                      | ! !     `E`     |    | 
+        | `[**J**](300ms+ gedrückt halten)` +  | ! ! `S` `D` `F` | ➞ | Tastenkombinationen **Zen-Modus**
+        
+        ### • **Zen-Modus**
+               `E`
+           `S` `D` `F`
+            │   └──── `S` `F` Wort links|rechts auswählen
+            └──────── `E` `D` Zeile darüber|darunter auswählen(Auswahl erweitern)
+                              Wenn folgender Inhalt ausgewählt ist, diese Aktionen zuerst ausführen
+                               1. Zahlen erhöhen oder verringern //lang drücken für Schritt*10//
+                               2. Häufige Aufzählungswerte wechseln
+                                  ///
+                                  `一` `二` `三` ... `十二`
+                                  `周一` `周二` ... `周日`
+                                  `one` `two` ... `twelve`
+                                  `Jan` `Feb` ... `Dec`
+                                  `Mon` `Tue` ... `Sun`
+                                  ///
+      fr: |2
+        
+        `Ctrl`                       Afficher la fenêtre des commandes | Exécuter la commande sélectionnée
+        `Appuyer deux fois sur Ctrl` Exécuter la commande précédente
+        `Enter`                      Exécuter la commande saisie(non sélectionnée) | Fermer la fenêtre si aucune saisie
+        `Ctrl + Enter`               Recherche web rapide
+        
+        | `F2`   Modifier la commande!!|!!Localiser la | Mappage du clavier: |  |
+          |   commande |  |  |
+        | `F3`   Lire un son(prononciation d'un mot) | `F24`  `CapsLock` | Traiter automatiquement la |
+          |  |  |   sélection(texte/fichiers) |
+        | `F4`   Exécuter la commande avec un | `F21`  `RightAlt` | Fenêtre de ressources des outils de |
+          |   minuteur(temporaire) |  |   développement |
+        | `F5`   Actualiser le cache Recharger les | `F22`  `RightCtrl` | `Ctrl+W` |
+          |   commandes |  |  |
+        | `F11`  Afficher plus(agrandir la fenêtre) | `F20`  `Apps` (touche | Extraire une variable |
+          |  |   menu) |  |
+        | `F12`  État du programme             | `F19`  `RightWin`     | Extraire une méthode
+        
+        `F24`       Exécuter la commande correspondant au texte ou au fichier sélectionné | Exécuter la commande sélectionnée
+        `Shift`     1. Rechercher des boutons dans le navigateur | liens
+                    2. Activer temporairement le **Mode Zen**(se ferme automatiquement après 5 secondes d'inactivité)
+                    3. Exécuter la commande sélectionnée
+                    4. Désactivé par défaut; à activer dans les paramètres(peut entrer en conflit avec la méthode de saisie)
+              
+                    
+        Maintenir `Ctrl` enfoncé et cliquer sur un message(avec une position) ➞ Aller à l'origine du message
+        
+        `Ctrl + F24`             Recherche rapide | Ouvrir un lien | Localiser un chemin
+        `Alt + F24`              Basculer entre les fenêtres des applications
+        `Ctrl + 3~6`             Parcourir le code correspondant dans l'ordre 3 est le plus récent
+        `Ctrl + Shift + Delete`  Supprimer 
+        `Shift + F24`            Activer le **Mode Zen**
+        `Ctrl + F23(RightAlt)`   Redémarrer le programme
+        =
+        =
+        
+        | ! !                     |//╭// ` Y  ` | ! !        ` I  `         | `   P     `|   
+        | `[**F**](maintenir pendant 300ms+)` + |//╰// ` H  ` | ! ! ` J  ` ` K  ` `  L  ` | `   ;     `|
+        | ! !//Les combinaisons ci-dessus équivalent à ➞ //  |//╭// `Home` | ! !        ` Up `         | `Page Up  `|
+        | ! !                     |//╰// `End ` | ! ! `Left` `Down` `Right` | `Page Down`|
+        
+        
+        | ! !                      | ! !     `E`     |    | 
+        | `[**J**](maintenir pendant 300ms+)` +  | ! ! `S` `D` `F` | ➞ | Combinaisons de touches **Mode Zen**
+        
+        ### • **Mode Zen**
+               `E`
+           `S` `D` `F`
+            │   └──── `S` `F` Sélectionner le mot à gauche|droite
+            └──────── `E` `D` Sélectionner la ligne au-dessus|au-dessous(étendre la sélection)
+                              Lorsque le contenu suivant est sélectionné, effectuer d'abord ces actions
+                               1. Augmenter ou diminuer les valeurs //maintenir pour un pas*10//
+                               2. Parcourir les valeurs d'énumération courantes
+                                  ///
+                                  `一` `二` `三` ... `十二`
+                                  `周一` `周二` ... `周日`
+                                  `one` `two` ... `twelve`
+                                  `Jan` `Feb` ... `Dec`
+                                  `Mon` `Tue` ... `Sun`
+                                  ///

@@ -1,0 +1,192 @@
+defaultLocale: zh-CN
+cmd:
+  帮助:
+    ko: "한 글자 명령 도움말"
+    en: "Help single-letter commands"
+    zh-TW: "幫助 單字母命令"
+    ja: "ヘルプ 単一文字コマンド"
+    es: "Ayuda comandos de una letra"
+    de: "Hilfe Einbuchstabenbefehle"
+    fr: "Aide commandes à une lettre"
+    "@tips":
+      ko: "\n최우선 순위의 한 글자 명령 고정. 인수 앞에 공백 하나 사용\n`[r] DB` //로컬 DB 도구//\n └──── 한 글자 키워드 `r //키//`\n\n입력 예:\n**a** `&&` `arguments//(js)//` `and//(python)//` `+=`\n**b** `break`\n**c** `continue`\n**d** \"xx\"`.d` //➞// 'xx'\n**e** `==`\n**f** `false`\n**g** //변수 정의를 코드 블록 밖으로 추출//\n**i** `if(xx){}`\n**j** `${} //문자열 연결//`\n**l** `log()`\n**m** `arr.map() -> newArr`\n**n** `null` `None`\n**o** `||` `or//(python)//` `x = x || y//(js)//` \n**p** `[[xx]]//(fast)//`\n**r** `return`\n**s** `show()//(fast)//` `log()`\n**t** `true`\n**u** `undefined//(js)//` `unwrap//(rust)//` `unsafe//(rust)//`\n**v** 1`.v` //➞// var xx=1\n**w** `while(){}`\n**y** xx`.y` //➞// 'xx'\n**z** xx `.z aa` yy //➞// xx yy\n        └─── aa\n"
+      en: |2+
+        
+        Highest priority Single-letter command lock Single space before arguments
+        `[r] DB` //local DB tool//
+         └──── single-letter keyword `r //key//`
+        
+        input examples:
+        **a** `&&` `arguments//(js)//` `and//(python)//` `+=`
+        **b** `break`
+        **c** `continue`
+        **d** "xx"`.d` //➞// 'xx'
+        **e** `==`
+        **f** `false`
+        **g** //extract variable definitions outside the code block//
+        **i** `if(xx){}`
+        **j** `${} //string concatenation//`
+        **l** `log()`
+        **m** `arr.map() -> newArr`
+        **n** `null` `None`
+        **o** `||` `or//(python)//` `x = x || y//(js)//` 
+        **p** `[[xx]]//(fast)//`
+        **r** `return`
+        **s** `show()//(fast)//` `log()`
+        **t** `true`
+        **u** `undefined//(js)//` `unwrap//(rust)//` `unsafe//(rust)//`
+        **v** 1`.v` //➞// var xx=1
+        **w** `while(){}`
+        **y** xx`.y` //➞// 'xx'
+        **z** xx `.z aa` yy //➞// xx yy
+                └─── aa
+      zh-TW: |2+
+        
+        優先級最高 單字母鎖定命令 單空格接參數
+        `[r] DB` //本機 DB 工具//
+         └──── 單字母關鍵字 `r //key//`
+        
+        input 範例:
+        **a** `&&` `arguments//(js)//` `and//(python)//` `+=`
+        **b** `break`
+        **c** `continue`
+        **d** "xx"`.d` //➞// 'xx'
+        **e** `==`
+        **f** `false`
+        **g** //將變數定義提取到程式碼區塊外//
+        **i** `if(xx){}`
+        **j** `${} //字串串接//`
+        **l** `log()`
+        **m** `arr.map() -> newArr`
+        **n** `null` `None`
+        **o** `||` `or//(python)//` `x = x || y//(js)//` 
+        **p** `[[xx]]//(fast)//`
+        **r** `return`
+        **s** `show()//(fast)//` `log()`
+        **t** `true`
+        **u** `undefined//(js)//` `unwrap//(rust)//` `unsafe//(rust)//`
+        **v** 1`.v` //➞// var xx=1
+        **w** `while(){}`
+        **y** xx`.y` //➞// 'xx'
+        **z** xx `.z aa` yy //➞// xx yy
+                └─── aa
+      es: |2+
+        
+        Prioridad máxima Comando bloqueado por una sola letra Un solo espacio antes de los argumentos
+        `[r] DB` //herramienta DB local//
+         └──── palabra clave de una letra `r //key//`
+        
+        Ejemplos de input:
+        **a** `&&` `arguments//(js)//` `and//(python)//` `+=`
+        **b** `break`
+        **c** `continue`
+        **d** "xx"`.d` //➞// 'xx'
+        **e** `==`
+        **f** `false`
+        **g** //extraer las definiciones de variables fuera del bloque de código//
+        **i** `if(xx){}`
+        **j** `${} //concatenación de cadenas//`
+        **l** `log()`
+        **m** `arr.map() -> newArr`
+        **n** `null` `None`
+        **o** `||` `or//(python)//` `x = x || y//(js)//` 
+        **p** `[[xx]]//(fast)//`
+        **r** `return`
+        **s** `show()//(fast)//` `log()`
+        **t** `true`
+        **u** `undefined//(js)//` `unwrap//(rust)//` `unsafe//(rust)//`
+        **v** 1`.v` //➞// var xx=1
+        **w** `while(){}`
+        **y** xx`.y` //➞// 'xx'
+        **z** xx `.z aa` yy //➞// xx yy
+                └─── aa
+      ja: |2+
+        
+        最優先 1文字でコマンドを固定 1つの空白の後に引数
+        `[r] DB` //ローカル DB ツール//
+         └──── 1文字のキーワード `r //key//`
+        
+        input の例:
+        **a** `&&` `arguments//(js)//` `and//(python)//` `+=`
+        **b** `break`
+        **c** `continue`
+        **d** "xx"`.d` //➞// 'xx'
+        **e** `==`
+        **f** `false`
+        **g** //変数定義をコードブロックの外に抽出//
+        **i** `if(xx){}`
+        **j** `${} //文字列連結//`
+        **l** `log()`
+        **m** `arr.map() -> newArr`
+        **n** `null` `None`
+        **o** `||` `or//(python)//` `x = x || y//(js)//` 
+        **p** `[[xx]]//(fast)//`
+        **r** `return`
+        **s** `show()//(fast)//` `log()`
+        **t** `true`
+        **u** `undefined//(js)//` `unwrap//(rust)//` `unsafe//(rust)//`
+        **v** 1`.v` //➞// var xx=1
+        **w** `while(){}`
+        **y** xx`.y` //➞// 'xx'
+        **z** xx `.z aa` yy //➞// xx yy
+                └─── aa
+      de: |2+
+        
+        Höchste Priorität Befehl mit einem Buchstaben festlegen Ein Leerzeichen vor Argumenten
+        `[r] DB` //lokales DB-Werkzeug//
+         └──── Schlüsselwort mit einem Buchstaben `r //key//`
+        
+        input-Beispiele:
+        **a** `&&` `arguments//(js)//` `and//(python)//` `+=`
+        **b** `break`
+        **c** `continue`
+        **d** "xx"`.d` //➞// 'xx'
+        **e** `==`
+        **f** `false`
+        **g** //Variablendefinitionen aus dem Codeblock herausziehen//
+        **i** `if(xx){}`
+        **j** `${} //Zeichenfolgenverkettung//`
+        **l** `log()`
+        **m** `arr.map() -> newArr`
+        **n** `null` `None`
+        **o** `||` `or//(python)//` `x = x || y//(js)//` 
+        **p** `[[xx]]//(fast)//`
+        **r** `return`
+        **s** `show()//(fast)//` `log()`
+        **t** `true`
+        **u** `undefined//(js)//` `unwrap//(rust)//` `unsafe//(rust)//`
+        **v** 1`.v` //➞// var xx=1
+        **w** `while(){}`
+        **y** xx`.y` //➞// 'xx'
+        **z** xx `.z aa` yy //➞// xx yy
+                └─── aa
+      fr: |2+
+        
+        Priorité maximale Commande verrouillée par une seule lettre Un seul espace avant les arguments
+        `[r] DB` //outil DB local//
+         └──── mot-clé d’une seule lettre `r //key//`
+        
+        Exemples de input:
+        **a** `&&` `arguments//(js)//` `and//(python)//` `+=`
+        **b** `break`
+        **c** `continue`
+        **d** "xx"`.d` //➞// 'xx'
+        **e** `==`
+        **f** `false`
+        **g** //extraire les définitions de variables hors du bloc de code//
+        **i** `if(xx){}`
+        **j** `${} //concaténation de chaînes//`
+        **l** `log()`
+        **m** `arr.map() -> newArr`
+        **n** `null` `None`
+        **o** `||` `or//(python)//` `x = x || y//(js)//` 
+        **p** `[[xx]]//(fast)//`
+        **r** `return`
+        **s** `show()//(fast)//` `log()`
+        **t** `true`
+        **u** `undefined//(js)//` `unwrap//(rust)//` `unsafe//(rust)//`
+        **v** 1`.v` //➞// var xx=1
+        **w** `while(){}`
+        **y** xx`.y` //➞// 'xx'
+        **z** xx `.z aa` yy //➞// xx yy
+                └─── aa

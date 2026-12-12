@@ -1,0 +1,56 @@
+<Project ToolsVersion="15.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" />
+  <PropertyGroup>
+    <Configuration Condition="'$(Configuration)' == ''">Debug</Configuration>
+    <Platform Condition="'$(Platform)' == ''">AnyCPU</Platform>
+    <ProjectGuid>{A1D47AE2-8011-4FD9-8336-D260DE3FCA11}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <RootNamespace>FastContracts</RootNamespace>
+    <AssemblyName>FastContracts</AssemblyName>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <PlatformTarget>x64</PlatformTarget>
+    <LangVersion>latest</LangVersion>
+    <OutputPath>bin\$(Configuration)\</OutputPath>
+    <DebugSymbols Condition="'$(Configuration)' == 'Debug'">true</DebugSymbols>
+    <DebugType>pdbonly</DebugType>
+    <Optimize Condition="'$(Configuration)' != 'Debug'">true</Optimize>
+  </PropertyGroup>
+  <Target Name="ValidateFreeQuota" BeforeTargets="PrepareForBuild;CoreCompile;ClCompile">
+    <Error Condition="'$(FastLicenseAcceptanceTestQuota)' != '' and '$(FastLicenseAcceptanceTestQuota)' != 'false'" Text="Only the production free quota of 100 uses is supported." />
+  </Target>
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Numerics" />
+    <Reference Include="System.Runtime.Serialization" />
+    <Reference Include="System.Xml" />
+
+    <Compile Include="CommandCatalogContract.cs" />
+    <Compile Include="CommandModelContract.cs" />
+    <Compile Include="CommandTemplateContract.cs" />
+    <Compile Include="ContractJson.cs" />
+    <Compile Include="CoreDiagnostic.cs" />
+    <Compile Include="ExecutionPreparationContract.cs" />
+    <Compile Include="FeatureIdentity.cs" />
+    <Compile Include="HotkeyContracts.cs" />
+    <Compile Include="ImageBuffer.cs" />
+    <Compile Include="ImageRecognitionContract.cs" />
+    <Compile Include="InputPositionContract.cs" />
+    <Compile Include="InputStepContract.cs" />
+    <Compile Include="LayoutContract.cs" />
+    <Compile Include="LicenseAuthorizationContract.cs" />
+    <Compile Include="LicenseSessionContract.cs" />
+    <Compile Include="MarkdownContract.cs" />
+    <Compile Include="MarkdownDocument.cs" />
+    <Compile Include="OcrContract.cs" />
+    <Compile Include="PinyinContract.cs" />
+    <Compile Include="ProtocolFrame.cs" />
+    <Compile Include="VisionContract.cs" />
+    <Compile Include="ProtectedDataContracts.cs" />
+    <Compile Include="ScriptGroupContract.cs" />
+    <Compile Include="ScriptAuthorizationContract.cs" />
+    <Compile Include="SearchContract.cs" />
+    <Compile Include="TemplateSelectionContract.cs" />
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>

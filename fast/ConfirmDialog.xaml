@@ -1,0 +1,29 @@
+<Window x:Class="fast.ConfirmDialog" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" WindowStyle="None" AllowsTransparency="True"
+        Background="Transparent" ShowInTaskbar="False" SizeToContent="WidthAndHeight"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+        FontFamily="{DynamicResource AppFontFamily}"
+        FontSize="{StaticResource UiFontSizeNormal}" Foreground="{DynamicResource TextSecondaryBrush}">
+    <Window.Resources>
+        <ResourceDictionary Source="themes/ScrollViewer.xaml"/>
+    </Window.Resources>
+    <Border Margin="12" Padding="24" MinWidth="420" MaxWidth="600"
+            Background="{DynamicResource WindowSurfaceBrush}"
+            BorderBrush="{DynamicResource DialogWindowBorderBrush}" BorderThickness="1" CornerRadius="10"
+            Effect="{StaticResource FloatingWindowShadowEffect}">
+        <Grid>
+            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="18"/><RowDefinition Height="Auto"/><RowDefinition Height="26"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+            <TextBlock x:Name="TitleText" FontSize="{StaticResource UiFontSizeDialogTitle}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+            <ScrollViewer x:Name="MessageScroll" Grid.Row="2" Focusable="False" Style="{StaticResource ForScrollViewer}"
+                          HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                <TextBlock x:Name="MessageText" LineHeight="22" TextWrapping="Wrap"/>
+            </ScrollViewer>
+            <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button x:Name="CancelButton" Style="{StaticResource SecondaryActionButtonStyle}"
+                        Height="38" MinWidth="96" Padding="18,0" Margin="0,0,10,0" IsCancel="True" Click="CancelButton_OnClick"/>
+                <Button x:Name="ConfirmButton" Style="{StaticResource PrimaryActionButtonStyle}"
+                        Height="38" MinWidth="96" Padding="18,0" IsDefault="True" Click="ConfirmButton_OnClick"/>
+            </StackPanel>
+        </Grid>
+    </Border>
+</Window>

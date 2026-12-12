@@ -1,0 +1,809 @@
+defaultLocale: zh-CN
+cmd:
+  帮助:
+    ko: "도움말 .help input cmd"
+    en: "Help .help input cmd"
+    zh-TW: "幫助 .help input cmd"
+    ja: "ヘルプ .help input cmd"
+    es: "Ayuda .help input cmd"
+    de: "Hilfe .help input cmd"
+    fr: "Aide .help input cmd"
+    "@tips":
+      ko: "\n### • **cmd 호출** //명령 창에 입력//\n//파일 디렉터리: fast/cmd//\n명령 구조:\n[키워드.인수 ]\n        │        │\n        │        └────── 끝의 공백으로 추가 버전 전환 (공백이 많을수록 더 복잡한 버전)\n        └─────────────── 점 또는 공백 두 개로 구분\n예: `idea.fast` ➞ idea로 fast 프로젝트 열기\n`ctrl` 실행\n\n### • **input 호출** //입력할 수 있는 모든 창//\n//파일 디렉터리: fast/input//\n명령 구조:\n[인수. 키워드  검색 인수 ]  //예: xxx.if  ➞ if(xxx){...}//\n         ││       │                 │\n         ││       │                 └──────── 끝의 공백으로 추가 버전 전환 (공백이 많을수록 더 복잡한 버전)\n         ││       │                             //예: a//`//.if//` //➞ if(a)//\n         ││       │                                      //a//`//.if //` //➞ if(!a)//\n         ││       │                                      //a//`//.if  //` //➞ if(a){...}else{...}//\n         ││       │ \n         ││       └────────────────────────── 공백 두 개 (한 글자 키워드는 하나만 필요)\n         │└────────────────────────────────── 공백으로 일치 범위를 확장 ➞ 표현식\n         │                                      //a+b//`//.int//`// ➞ a+int(b)//\n         │                                      //a+b//`//. int//`// ➞ int(a+b)//\n         │ \n         └─────────────────────────────────── `.`   명령 구분자. 기본값은 점이며 다음 경우에는 생략할 수 있음\n                                                (점이 자동으로 추가됨):\n                                                  //1. 연속되지 않은 입력. 예: 마우스 클릭 또는 방향키 사용 후//\n                                                    //입력//\n                                                  //2. 대부분의 문장 부호 뒤에서 생략 가능. 예: }e ➞ }.e//\n                                              `..`  줄 끝으로 이동하여 실행: `.`\n                                              `,`   입력 보조 \n                                                  ///\n                                                  예: arr`,i` ➞ arr[i]\n                                                           has`,f ` ➞ let has = false\n                                                           ls`,,1 2 3 ` ➞ ls = [1, 2, 3]\n                                                           (xx`,str`) ➞ (xx, 'str')\n                                                           ls = [`,,abc`]  ➞ ls = ['a', 'b', 'c']\n                                                  ///\n                                              `;`   빠른 이동|선택|바꾸기\n                                                  ///\n                                                  예: `;if` ➞ if의 조건 선택\n                                                           xx(a, 'b')`; c` ➞ xx(a, 'c')\n                                                                      └──── 공백: 바꾸기\n                                                           xx(a, 1)`; b` ➞ xx(a, b)\n                                                  ///\n\n예: `100.str` ➞ 100자 입력\n`shift+space`  코드 입력 실행\n`tab`          다음 입력 위치로 이동 \n\n### • **속성** 맨 위에 `//` 주석 추가\n@noArg     인수가 없을 때만 명령 일치\n!!>>!!         프로세스 일치, 정규식 지원\n!!>>>|!>>>!!   제목 일치, 정규식 지원 //!:제외//\n@cron      crontab 예약 실행 (jsCmd만 해당)\n            //예: @cron 0 1 * * * (매일 01:00)//\n            //형식 [* * * * * 2017]// \n            //                  └──── 연도는 생략 가능//\n@cmd       jsCmd 복사본 생성 (input만 해당)\n@notCmd    위 항목의 반대 (input만 해당)\n<<|!<<     인수 우선 일치, 정규식 지원 (input만 해당) //!:제외//\n            //일치하면 우선순위 상승, 일치하지 않으면 유지//\n<<<|!<<<   엄격한 인수 일치, 정규식 지원 (input만 해당) //!:제외//\n            //일치하면 우선순위 상승, 일치하지 않으면 하락//\n@canArgOld 명령에 인수가 없으면 이전 인수 사용\n            //ls.ad ➞ ls.add()//\n            //ad ➞ ls.add()//\n'js\n/// 명령 이름\n// >> cmd          ╮\n// @cron 0 1 * * * ├─ 명령 속성\n// @noArg          ╯\n// xx ➞ 속성이 아닌 주석 ➞ 명령 힌트\n  \nfunction main ({argStr, child}) {\n  switch (child) {\n    case '子命令1':\n    case '子命令2':\n      // >>> .*\\.js\\b     ╮\n      // @cmd             ├─ 하위 명령 속성 (子命令1과 子命令2가 이 속성을 공유)\n      // << Regexp        ╯\n      // a.b ➞ c   [input 전용 입력 힌트]\n      // xx ➞ 속성이 아닌 주석 ➞ 명령 힌트\n      ...\n      break\n  }\n}\n'\n'\n요구 사항: js 파일은 서식이 지정되어 있어야 함\ninput 전용 입력 힌트: //입력 후 명령 창에서 확인// \n|//!!//!!// //a//**.**//b// **➞** //c// │ a`.b` ➞ c │ 캡슐형 라벨 자동 적용\n|//!!//!!// //a//**[.**//b// **] ➞** //c// | a`.b ` ➞ c | 끝에 공백이 있으면 대괄호 추가\n'\n\n\n### • **cmd 인수**\nidea.fast         \n│  │││  │\n│  ││└──┴──── f.argStr=`fast`\n│  │└──────── 인수 구분자 `.` 또는 `공백 두 개`\n└──┴───────── f.search=`idea` **명령**\n\n\n### • **input 인수**\na + b`.len`+ c\n│   │ │ ││ │\n│   │ │ │└─┴── f.argStrEnd=`+ c`\n│   │ └─┴───── f.search=`len` **명령**\n└───┴───────── f.argStr=`a + b`\n\nf.argStr 세부 구성:\n'\nf.lastExpression=`b`\nf.surplusNoLastExpression=`a + `\n'\n\na + b`. len`\n      └──── 공백 ➞ f.lastExpression=`a + b`\n\n\na b`.switch`\n └─────────── f.args=[`a`, `b`] //공백 또는 쉼표로 구분//\n\n\n### • **cmd와 명령 창의 상호 작용**\n**onInput**({argStr, child, cmdStr}){} 입력 시 발생하는 이벤트 //main()과 동일한 매개변수//\n**onSelected**({argStr, child, cmdStr}){} 명령 선택 시 발생하는 이벤트 //main()과 동일한 매개변수//\n**f.tip**('xx') 명령 입력 힌트 //f.tip('example') 앞서 ex를 입력했다면 다음 키를 눌러//`//tab//`//완성//\n**f.msg**('xxx', isError=true) 메시지 표시\n"
+      en: |2
+
+        ### • **Invoke cmd** //type in the command window//
+        //File directory: fast/cmd//
+        Command structure:
+        [keyword.argument ]
+                │        │
+                │        └────── Trailing spaces switch to an additional version (more spaces ➞ more complex)
+                └─────────────── Separate with a dot or two spaces
+        Example: `idea.fast` ➞ open the fast project with idea
+        `ctrl` Execute
+
+        ### • **Invoke input** //any window that accepts input//
+        //File directory: fast/input//
+        Command structure:
+        [argument. keyword  search arguments ]  //Example: xxx.if  ➞ if(xxx){...}//
+                 ││       │                 │
+                 ││       │                 └──────── Trailing spaces switch to an additional version (more spaces ➞ more complex)
+                 ││       │                             //Example: a//`//.if//` //➞ if(a)//
+                 ││       │                                      //a//`//.if //` //➞ if(!a)//
+                 ││       │                                      //a//`//.if  //` //➞ if(a){...}else{...}//
+                 ││       │ 
+                 ││       └────────────────────────── Two spaces (only one is needed for a single-character keyword)
+                 │└────────────────────────────────── A space broadens the match scope ➞ expression
+                 │                                      //a+b//`//.int//`// ➞ a+int(b)//
+                 │                                      //a+b//`//. int//`// ➞ int(a+b)//
+                 │ 
+                 └─────────────────────────────────── `.`   Command separator, a dot by default; it can be omitted in the following
+                                                        cases (a dot is added automatically):
+                                                          //1. Non-continuous input, e.g.: typing after a mouse click or after using the//
+                                                            //arrow keys//
+                                                          //2. It can be omitted after most punctuation, e.g.: }e ➞ }.e//
+                                                      `..`  Move to the end of the line and execute `.`
+                                                      `,`   Input assistance 
+                                                          ///
+                                                          Example: arr`,i` ➞ arr[i]
+                                                                   has`,f ` ➞ let has = false
+                                                                   ls`,,1 2 3 ` ➞ ls = [1, 2, 3]
+                                                                   (xx`,str`) ➞ (xx, 'str')
+                                                                   ls = [`,,abc`]  ➞ ls = ['a', 'b', 'c']
+                                                          ///
+                                                      `;`   Quick jump|select|replace
+                                                          ///
+                                                          Example: `;if` ➞ select the condition of if
+                                                                   xx(a, 'b')`; c` ➞ xx(a, 'c')
+                                                                              └──── Space: replace
+                                                                   xx(a, 1)`; b` ➞ xx(a, b)
+                                                          ///
+
+        Example: `100.str` ➞ enter 100 characters
+        `shift+space`  Execute code input
+        `tab`          Jump to the next input position 
+
+        ### • **Attributes** Add `//` comments at the top
+        @noArg     Match the command only when it has no arguments
+        !!>>!!         Process matching, supports regular expressions
+        !!>>>|!>>>!!   Title matching, supports regular expressions //!:exclude//
+        @cron      Scheduled execution with crontab (jsCmd only)
+                    //Example: @cron 0 1 * * * (daily at 01:00)//
+                    //Format [* * * * * 2017]// 
+                    //                  └──── The year can be omitted//
+        @cmd       Create a jsCmd copy (input only)
+        @notCmd    The opposite of the above  (input only)
+        <<|!<<     Prioritized argument matching, supports regular expressions (input only) //!:exclude//
+                    //A match raises priority; no match leaves priority unchanged//
+        <<<|!<<<   Strict argument matching, supports regular expressions (input only) //!:exclude//
+                    //A match raises priority; no match lowers priority//
+        @canArgOld Use the previous arguments when the command has none
+                    //ls.ad ➞ ls.add()//
+                    //ad ➞ ls.add()//
+        'js
+        /// Command name
+        // >> cmd          ╮
+        // @cron 0 1 * * * ├─ Command attributes
+        // @noArg          ╯
+        // xx ➞ Non-attribute comment ➞ Command hint
+          
+        function main ({argStr, child}) {
+          switch (child) {
+            case '子命令1':
+            case '子命令2':
+              // >>> .*\.js\b     ╮
+              // @cmd             ├─ Subcommand attributes (子命令1 and 子命令2 share these attributes)
+              // << Regexp        ╯
+              // a.b ➞ c   [input-only hint]
+              // xx ➞ Non-attribute comment ➞ Command hint
+              ...
+              break
+          }
+        }
+        '
+        '
+        Requirement: js files must be formatted
+        input-only hint: //After typing, check the command window// 
+        |//!!//!!// //a//**.**//b// **➞** //c// │ a`.b` ➞ c │ Automatically applies pill styling
+        |//!!//!!// //a//**[.**//b// **] ➞** //c// | a`.b ` ➞ c | Brackets indicate a trailing space
+        '
+
+
+        ### • **cmd arguments**
+        idea.fast         
+        │  │││  │
+        │  ││└──┴──── f.argStr=`fast`
+        │  │└──────── Argument separator `.` or `two spaces`
+        └──┴───────── f.search=`idea` **Command**
+
+
+        ### • **input arguments**
+        a + b`.len`+ c
+        │   │ │ ││ │
+        │   │ │ │└─┴── f.argStrEnd=`+ c`
+        │   │ └─┴───── f.search=`len` **Command**
+        └───┴───────── f.argStr=`a + b`
+
+        f.argStr breakdown:
+        '
+        f.lastExpression=`b`
+        f.surplusNoLastExpression=`a + `
+        '
+
+        a + b`. len`
+              └──── Space ➞ f.lastExpression=`a + b`
+
+
+        a b`.switch`
+         └─────────── f.args=[`a`, `b`] //Separate with spaces or commas//
+
+
+        ### • **cmd interaction with the command window**
+        **onInput**({argStr, child, cmdStr}){} This event fires on input //Same parameters as main()//
+        **onSelected**({argStr, child, cmdStr}){} This event fires when a command is selected //Same parameters as main()//
+        **f.tip**('xx') Command input hint //f.tip('example') If ex was entered earlier, press//`//tab//`//to complete it//
+        **f.msg**('xxx', isError=true) Show a message
+      zh-TW: |2
+
+        ### • **呼叫 cmd** //命令視窗輸入//
+        //檔案目錄: fast/cmd//
+        命令結構: [關鍵字.參數 ]
+        　　　　　　　   │　　│
+        　　　　　　　   │　　└────── 尾部空格 切換額外版本(空格多 ➞ 複雜)
+        　　　　　　　   └ㅡㅡ─────── 點分隔 或 雙空格
+        如: `idea.fast` ➞ 用 idea 開啟 fast 專案
+        `ctrl` 執行
+
+        ### • **呼叫 input** //任意可輸入視窗//
+        //檔案目錄: fast/input//
+        命令結構: [參數. 關鍵字  查詢參數 ]  //如: xxx.if  ➞ if(xxx){...}//
+        　　　　　　   ││　　　│　　　　 │
+        　　　　　　   ││　　　│　　　　 └──────── 尾部空格 切換額外版本(空格多 ➞ 複雜)
+        　　　　　　   ││　　　│　　　　　　　　　    //如: a//`//.if//` //➞ if(a)//
+        　　　　　　   ││　　　│　　　　　　　　　　      //a//`//.if //` //➞ if(!a)//
+        　　　　　　   ││　　　│　　　　　　　　　　      //a//`//.if  //` //➞ if(a){...}else{...}//
+        　　　　　　   ││　　　│ 
+        　　　　　　   ││　　　└─ㅡㅡㅡㅡ───────── 雙空格 (關鍵字為單字元時, 只需一個空格)
+        　　　　　　   │└ㅡㅡㅡ──ㅡㅡㅡㅡ───────── 有空格 擴大匹配範圍 ➞ 運算式
+        　　　　　　   │　　　　　　　　　　　　      //a+b//`//.int//`// ➞ a+int(b)//
+        　　　　　　   │　　　　　　　　　　　　      //a+b//`//. int//`// ➞ int(a+b)//
+        　　　　　　   │ 
+        　　　　　　   └─ㅡㅡㅡ──ㅡㅡㅡㅡ───────── `.`   命令分隔符, 預設為點, 以下情況可省略(會自動補點):
+        　　　　　　　　　　　　　　　　　　　　　　　   //1. 非連續輸入, 如: 滑鼠點擊後輸入 使用方向鍵後輸入//
+        　　　　　　　　　　　　　　　　　　　　　　　   //2. 大部分標點後可省略, 如: }e ➞ }.e//
+        　　　　　　　　　　　　　　　　　　        `..`  移到行尾執行 `.`
+        　　　　　　　　　　　　　　　　　　        `,`   輔助輸入 
+        　　　　　　　　　　　　　　　　　　　　　　　   ///
+        　　　　　　　　　　　　　　　　　　　　　　　   如: arr`,i` ➞ arr[i]
+        　　　　　　　　　　　　　　　　　　　　　　　　     has`,f ` ➞ let has = false
+        　　　　　　　　　　　　　　　　　　　　　　　　     ls`,,1 2 3 ` ➞ ls = [1, 2, 3]
+        　　　　　　　　　　　　　　　　　　　　　　　　     (xx`,str`) ➞ (xx, 'str')
+        　　　　　　　　　　　　　　　　　　　　　　　　     ls = [`,,abc`]  ➞ ls = ['a', 'b', 'c']
+        　　　　　　　　　　　　　　　　　　　　　　　   ///
+        　　　　　　　　　　　　　　　　　　        `;`   快速跳轉|選取|取代
+        　　　　　　　　　　　　　　　　　　　　　　　   ///
+        　　　　　　　　　　　　　　　　　　　　　　　   如: `;if` ➞ 選取 if 的條件部分
+        　　　　　　　　　　　　　　　　　　　　　　　　     xx(a, 'b')`; c` ➞ xx(a, 'c')
+        　　　　　　　　　　　　　　　　　　　　　　　　　　　　　       └──── 空格 取代
+        　　　　　　　　　　　　　　　　　　　　　　　　     xx(a, 1)`; b` ➞ xx(a, b)
+        　　　　　　　　　　　　　　　　　　　　　　　   ///
+
+        如: `100.str` ➞ 輸入100個字元
+        `shift+space`  執行程式碼輸入
+        `tab`          跳到下一個輸入位置 
+
+        ### • **屬性** 以`//`註解並置頂
+        @noArg     命令只匹配沒有參數的情況
+        !!>>!!         程序匹配 支援正規表示式
+        !!>>>|!>>>!!   標題匹配 支援正規表示式 //!:排除//
+        @cron      定時執行 crontab (僅 jsCmd)
+                    //如: @cron 0 1 * * * (每天 01:00)//
+                    //格式 [* * * * * 2017]// 
+                    //　　　　　　　   └──── 年份可省略//
+        @cmd       產生一個 jsCmd 副本 (僅 input)
+        @notCmd    與上面相反  (僅 input)
+        <<|!<<     參數優先匹配 支援正規表示式 (僅 input) //!:排除//
+                    //匹配提升優先級, 不匹配不影響優先級//
+        <<<|!<<<   參數嚴格匹配 支援正規表示式 (僅 input) //!:排除//
+                    //匹配提升優先級, 不匹配降低優先級//
+        @canArgOld 命令無參數時使用上一次參數
+                    //ls.ad ➞ ls.add()//
+                    //ad ➞ ls.add()//
+        'js
+        /// 命令名稱
+        // >> cmd          ╮
+        // @cron 0 1 * * * ├─ 命令屬性
+        // @noArg          ╯
+        // xx ➞ 非屬性註解 ➞ 命令提示
+          
+        function main ({argStr, child}) {
+          switch (child) {
+            case '子命令1':
+            case '子命令2':
+              // >>> .*\.js\b     ╮
+              // @cmd             ├─ 子命令屬性 (子命令1和子命令2共用屬性)
+              // << Regexp        ╯
+              // a.b ➞ c   [input 專屬輸入提示]
+              // xx ➞ 非屬性註解 ➞ 命令提示
+              ...
+              break
+          }
+        }
+        '
+        '
+        條件: js 檔案 須格式化
+        input 專屬輸入提示: //輸入後命令視窗查看// 
+        |//!!//!!// //a//**.**//b// **➞** //c// │ a`.b` ➞ c │ 自動套用膠囊標籤
+        |//!!//!!// //a//**[.**//b// **] ➞** //c// | a`.b ` ➞ c | 空格結尾加中括號
+        '
+
+
+        ### • **參數 cmd**
+        idea.fast         
+        │  │││  │
+        │  ││└──┴──── f.argStr=`fast`
+        │  │└──────── 參數分隔符 `.`或`兩個空格`
+        └──┴───────── f.search=`idea` **命令**
+
+
+        ### • **參數 input**
+        a + b`.len`+ c
+        │   │ │ ││ │
+        │   │ │ │└─┴── f.argStrEnd=`+ c`
+        │   │ └─┴───── f.search=`len` **命令**
+        └───┴───────── f.argStr=`a + b`
+
+        f.argStr 分解:
+        '
+        f.lastExpression=`b`
+        f.surplusNoLastExpression=`a + `
+        '
+
+        a + b`. len`
+              └──── 空格 ➞ f.lastExpression=`a + b`
+
+
+        a b`.switch`
+         └─────────── f.args=[`a`, `b`] //空格或逗號分隔//
+
+
+        ### • **cmd 與命令視窗互動**
+        **onInput**({argStr, child, cmdStr}){} 有輸入時觸發此事件 //參數與main()一致//
+        **onSelected**({argStr, child, cmdStr}){} 選取命令時觸發此事件 //參數與main()一致//
+        **f.tip**('xx') 命令輸入提示 //f.tip('example') 如果之前輸入了 ex 按//`//tab//`//可補全//
+        **f.msg**('xxx', isError=true) 顯示訊息
+      es: |2
+
+        ### • **Invocar cmd** //escribir en la ventana de comandos//
+        //Directorio de archivos: fast/cmd//
+        Estructura del comando:
+        [palabra_clave.argumento ]
+                      │         │
+                      │         └────── Los espacios finales cambian a una versión adicional (más espacios ➞ más compleja)
+                      └──────────────── Separar con un punto o dos espacios
+        Ejemplo: `idea.fast` ➞ abrir el proyecto fast con idea
+        `ctrl` Ejecutar
+
+        ### • **Invocar input** //cualquier ventana que acepte texto//
+        //Directorio de archivos: fast/input//
+        Estructura del comando:
+        [argumento. palabra_clave  argumentos de búsqueda ]  //Ejemplo: xxx.if  ➞ if(xxx){...}//
+                  ││             │                       │
+                  ││             │                       └──────── Los espacios finales cambian a una versión adicional (más espacios ➞
+                  ││             │                                   más compleja)
+                  ││             │                                   //Ejemplo: a//`//.if//` //➞ if(a)//
+                  ││             │                                            //a//`//.if //` //➞ if(!a)//
+                  ││             │                                            //a//`//.if  //` //➞ if(a){...}else{...}//
+                  ││             │ 
+                  ││             └──────────────────────────────── Dos espacios (solo uno si la palabra clave tiene un carácter)
+                  │└────────────────────────────────────────────── Un espacio amplía el alcance de la coincidencia ➞ expresión
+                  │                                                  //a+b//`//.int//`// ➞ a+int(b)//
+                  │                                                  //a+b//`//. int//`// ➞ int(a+b)//
+                  │ 
+                  └─────────────────────────────────────────────── `.`   Separador de comandos, un punto por defecto; puede omitirse en
+                                                                     estos casos (el punto se añade automáticamente):
+                                                                       //1. Entrada no continua, p. ej.: escribir tras un clic del ratón o//
+                                                                         //tras usar las teclas de dirección//
+                                                                       //2. Puede omitirse después de la mayoría de los signos de//
+                                                                         //puntuación, p. ej.: }e ➞ }.e//
+                                                                   `..`  Ir al final de la línea y ejecutar `.`
+                                                                   `,`   Ayuda de entrada 
+                                                                       ///
+                                                                       Ejemplo: arr`,i` ➞ arr[i]
+                                                                                has`,f ` ➞ let has = false
+                                                                                ls`,,1 2 3 ` ➞ ls = [1, 2, 3]
+                                                                                (xx`,str`) ➞ (xx, 'str')
+                                                                                ls = [`,,abc`]  ➞ ls = ['a', 'b', 'c']
+                                                                       ///
+                                                                   `;`   Salto rápido|selección|reemplazo
+                                                                       ///
+                                                                       Ejemplo: `;if` ➞ seleccionar la condición de if
+                                                                                xx(a, 'b')`; c` ➞ xx(a, 'c')
+                                                                                           └──── Espacio: reemplazar
+                                                                                xx(a, 1)`; b` ➞ xx(a, b)
+                                                                       ///
+
+        Ejemplo: `100.str` ➞ introducir 100 caracteres
+        `shift+space`  Ejecutar la entrada de código
+        `tab`          Ir a la siguiente posición de entrada 
+
+        ### • **Atributos** Añadir comentarios con `//` al principio
+        @noArg     Coincidir con el comando solo si no tiene argumentos
+        !!>>!!         Coincidencia de proceso, admite expresiones regulares
+        !!>>>|!>>>!!   Coincidencia de título, admite expresiones regulares //!:excluir//
+        @cron      Ejecución programada con crontab (solo jsCmd)
+                    //Ejemplo: @cron 0 1 * * * (cada día a la 01:00)//
+                    //Formato [* * * * * 2017]// 
+                    //                   └──── El año puede omitirse//
+        @cmd       Crear una copia jsCmd (solo input)
+        @notCmd    Lo contrario de lo anterior  (solo input)
+        <<|!<<     Coincidencia prioritaria de argumentos, admite expresiones regulares (solo input) //!:excluir//
+                    //La coincidencia aumenta la prioridad; sin coincidencia, la prioridad no cambia//
+        <<<|!<<<   Coincidencia estricta de argumentos, admite expresiones regulares (solo input) //!:excluir//
+                    //La coincidencia aumenta la prioridad; sin coincidencia, la prioridad disminuye//
+        @canArgOld Usar los argumentos anteriores si el comando no tiene ninguno
+                    //ls.ad ➞ ls.add()//
+                    //ad ➞ ls.add()//
+        'js
+        /// Nombre del comando
+        // >> cmd          ╮
+        // @cron 0 1 * * * ├─ Atributos del comando
+        // @noArg          ╯
+        // xx ➞ Comentario que no es un atributo ➞ Sugerencia del comando
+          
+        function main ({argStr, child}) {
+          switch (child) {
+            case '子命令1':
+            case '子命令2':
+              // >>> .*\.js\b     ╮
+              // @cmd             ├─ Atributos de subcomandos (子命令1 y 子命令2 comparten estos atributos)
+              // << Regexp        ╯
+              // a.b ➞ c   [sugerencia exclusiva de input]
+              // xx ➞ Comentario que no es un atributo ➞ Sugerencia del comando
+              ...
+              break
+          }
+        }
+        '
+        '
+        Requisito: los archivos js deben estar formateados
+        Sugerencia exclusiva de input: //Tras escribir, consulta la ventana de comandos// 
+        |//!!//!!// //a//**.**//b// **➞** //c// │ a`.b` ➞ c │ Aplica automáticamente el estilo de píldora
+        |//!!//!!// //a//**[.**//b// **] ➞** //c// | a`.b ` ➞ c | Los corchetes indican un espacio final
+        '
+
+
+        ### • **Argumentos de cmd**
+        idea.fast         
+        │  │││  │
+        │  ││└──┴──── f.argStr=`fast`
+        │  │└──────── Separador de argumentos `.` o `dos espacios`
+        └──┴───────── f.search=`idea` **Comando**
+
+
+        ### • **Argumentos de input**
+        a + b`.len`+ c
+        │   │ │ ││ │
+        │   │ │ │└─┴── f.argStrEnd=`+ c`
+        │   │ └─┴───── f.search=`len` **Comando**
+        └───┴───────── f.argStr=`a + b`
+
+        Desglose de f.argStr:
+        '
+        f.lastExpression=`b`
+        f.surplusNoLastExpression=`a + `
+        '
+
+        a + b`. len`
+              └──── Espacio ➞ f.lastExpression=`a + b`
+
+
+        a b`.switch`
+         └─────────── f.args=[`a`, `b`] //Separar con espacios o comas//
+
+
+        ### • **Interacción de cmd con la ventana de comandos**
+        **onInput**({argStr, child, cmdStr}){} Este evento se activa al introducir texto //Mismos parámetros que main()//
+        **onSelected**({argStr, child, cmdStr}){} Este evento se activa al seleccionar un comando //Mismos parámetros que main()//
+        **f.tip**('xx') Sugerencia de entrada del comando //f.tip('example') Si ya se escribió ex, pulsar//`//tab//`//para completarlo//
+        **f.msg**('xxx', isError=true) Mostrar un mensaje
+      ja: |2
+
+        ### • **cmd を呼び出す** //コマンドウィンドウに入力//
+        //ファイルディレクトリ: fast/cmd//
+        コマンド構造:
+        [キーワード.引数 ]
+        　　　　　 │　　│
+        　　　　　 │　　└────── 末尾の空白で追加バージョンに切り替え (空白が多いほど ➞ 複雑)
+        　　　　　 └ㅡㅡ─────── ピリオドまたは 2 つの空白で区切る
+        例: `idea.fast` ➞ idea で fast プロジェクトを開く
+        `ctrl` 実行
+
+        ### • **input を呼び出す** //入力可能な任意のウィンドウ//
+        //ファイルディレクトリ: fast/input//
+        コマンド構造:
+        [引数. キーワード  検索引数 ]  //例: xxx.if  ➞ if(xxx){...}//
+        　　 ││　　　　　│　　　　 │
+        　　 ││　　　　　│　　　　 └──────── 末尾の空白で追加バージョンに切り替え (空白が多いほど ➞ 複雑)
+        　　 ││　　　　　│　　　　　　　　　    //例: a//`//.if//` //➞ if(a)//
+        　　 ││　　　　　│　　　　　　　　　　      //a//`//.if //` //➞ if(!a)//
+        　　 ││　　　　　│　　　　　　　　　　      //a//`//.if  //` //➞ if(a){...}else{...}//
+        　　 ││　　　　　│ 
+        　　 ││　　　　　└─ㅡㅡㅡㅡ───────── 2 つの空白 (キーワードが 1 文字の場合は 1 つだけ)
+        　　 │└ㅡㅡㅡ──ㅡㅡㅡㅡ─────────ㅡㅡ 空白で一致範囲を広げる ➞ 式
+        　　 │　　　　　　　　　　　　　　      //a+b//`//.int//`// ➞ a+int(b)//
+        　　 │　　　　　　　　　　　　　　      //a+b//`//. int//`// ➞ int(a+b)//
+        　　 │ 
+        　　 └─ㅡㅡㅡ──ㅡㅡㅡㅡ─────────ㅡㅡ `.`   コマンド区切り文字、既定はピリオド。次の場合は省略可能 (ピリオドを自動補完):
+        　　　　　　　　　　　　　　　　　　　　　 //1. 連続していない入力。例: マウスクリック後の入力、方向キー使用後の入力//
+        　　　　　　　　　　　　　　　　　　　　　 //2. ほとんどの句読点の後では省略可能。例: }e ➞ }.e//
+        　　　　　　　　　　　　　　　　      `..`  行末に移動して `.` を実行
+        　　　　　　　　　　　　　　　　      `,`   入力補助 
+        　　　　　　　　　　　　　　　　　　　　　 ///
+        　　　　　　　　　　　　　　　　　　　　　 例: arr`,i` ➞ arr[i]
+        　　　　　　　　　　　　　　　　　　　　　　   has`,f ` ➞ let has = false
+        　　　　　　　　　　　　　　　　　　　　　　   ls`,,1 2 3 ` ➞ ls = [1, 2, 3]
+        　　　　　　　　　　　　　　　　　　　　　　   (xx`,str`) ➞ (xx, 'str')
+        　　　　　　　　　　　　　　　　　　　　　　   ls = [`,,abc`]  ➞ ls = ['a', 'b', 'c']
+        　　　　　　　　　　　　　　　　　　　　　 ///
+        　　　　　　　　　　　　　　　　      `;`   クイック移動|選択|置換
+        　　　　　　　　　　　　　　　　　　　　　 ///
+        　　　　　　　　　　　　　　　　　　　　　 例: `;if` ➞ if の条件部分を選択
+        　　　　　　　　　　　　　　　　　　　　　　   xx(a, 'b')`; c` ➞ xx(a, 'c')
+        　　　　　　　　　　　　　　　　　　　　　　　　　　　     └──── 空白: 置換
+        　　　　　　　　　　　　　　　　　　　　　　   xx(a, 1)`; b` ➞ xx(a, b)
+        　　　　　　　　　　　　　　　　　　　　　 ///
+
+        例: `100.str` ➞ 100 文字を入力
+        `shift+space`  コード入力を実行
+        `tab`          次の入力位置に移動 
+
+        ### • **属性** `//` コメントとして先頭に置く
+        @noArg     引数がない場合にのみコマンドが一致
+        !!>>!!         プロセスの照合、正規表現に対応
+        !!>>>|!>>>!!   タイトルの照合、正規表現に対応 //!:除外//
+        @cron      crontab による定期実行 (jsCmd のみ)
+                    //例: @cron 0 1 * * * (毎日 01:00)//
+                    //形式 [* * * * * 2017]// 
+                    //　　　　　　　   └──── 年は省略可能//
+        @cmd       jsCmd のコピーを作成 (input のみ)
+        @notCmd    上記の逆  (input のみ)
+        <<|!<<     引数の優先照合、正規表現に対応 (input のみ) //!:除外//
+                    //一致すると優先度が上がり、一致しなくても優先度は変わらない//
+        <<<|!<<<   引数の厳密照合、正規表現に対応 (input のみ) //!:除外//
+                    //一致すると優先度が上がり、一致しないと優先度が下がる//
+        @canArgOld コマンドに引数がない場合は前回の引数を使用
+                    //ls.ad ➞ ls.add()//
+                    //ad ➞ ls.add()//
+        'js
+        /// コマンド名
+        // >> cmd          ╮
+        // @cron 0 1 * * * ├─ コマンド属性
+        // @noArg          ╯
+        // xx ➞ 属性ではないコメント ➞ コマンドヒント
+          
+        function main ({argStr, child}) {
+          switch (child) {
+            case '子命令1':
+            case '子命令2':
+              // >>> .*\.js\b     ╮
+              // @cmd             ├─ サブコマンド属性 (子命令1 と 子命令2 で属性を共有)
+              // << Regexp        ╯
+              // a.b ➞ c   [input 専用の入力ヒント]
+              // xx ➞ 属性ではないコメント ➞ コマンドヒント
+              ...
+              break
+          }
+        }
+        '
+        '
+        条件: js ファイルは整形が必要
+        input 専用の入力ヒント: //入力後にコマンドウィンドウで確認// 
+        |//!!//!!// //a//**.**//b// **➞** //c// │ a`.b` ➞ c │ ピル型ラベルを自動適用
+        |//!!//!!// //a//**[.**//b// **] ➞** //c// | a`.b ` ➞ c | 末尾が空白なら角括弧を付ける
+        '
+
+
+        ### • **cmd の引数**
+        idea.fast         
+        │  │││  │
+        │  ││└──┴──── f.argStr=`fast`
+        │  │└──────── 引数区切り文字 `.`または`2 つの空白`
+        └──┴───────── f.search=`idea` **コマンド**
+
+
+        ### • **input の引数**
+        a + b`.len`+ c
+        │   │ │ ││ │
+        │   │ │ │└─┴── f.argStrEnd=`+ c`
+        │   │ └─┴───── f.search=`len` **コマンド**
+        └───┴───────── f.argStr=`a + b`
+
+        f.argStr の分解:
+        '
+        f.lastExpression=`b`
+        f.surplusNoLastExpression=`a + `
+        '
+
+        a + b`. len`
+              └──── 空白 ➞ f.lastExpression=`a + b`
+
+
+        a b`.switch`
+         └─────────── f.args=[`a`, `b`] //空白またはカンマで区切る//
+
+
+        ### • **cmd とコマンドウィンドウの連携**
+        **onInput**({argStr, child, cmdStr}){} 入力時にこのイベントが発生 //引数は main() と同じ//
+        **onSelected**({argStr, child, cmdStr}){} コマンド選択時にこのイベントが発生 //引数は main() と同じ//
+        **f.tip**('xx') コマンド入力ヒント //f.tip('example') 先に ex を入力していた場合、//`//tab//`//を押して補完//
+        **f.msg**('xxx', isError=true) メッセージを表示
+      de: |2
+
+        ### • **cmd aufrufen** //im Befehlsfenster eingeben//
+        //Dateiverzeichnis: fast/cmd//
+        Befehlsstruktur:
+        [Schlüsselwort.Argument ]
+                      │        │
+                      │        └────── Nachgestellte Leerzeichen wechseln zu einer zusätzlichen Version (mehr Leerzeichen ➞ komplexer)
+                      └─────────────── Durch einen Punkt oder zwei Leerzeichen trennen
+        Beispiel: `idea.fast` ➞ das fast-Projekt mit idea öffnen
+        `ctrl` Ausführen
+
+        ### • **input aufrufen** //jedes Fenster, das Eingaben erlaubt//
+        //Dateiverzeichnis: fast/input//
+        Befehlsstruktur:
+        [Argument. Schlüsselwort  Suchargumente ]  //Beispiel: xxx.if  ➞ if(xxx){...}//
+                 ││             │              │
+                 ││             │              └──────── Nachgestellte Leerzeichen wechseln zu einer zusätzlichen Version (mehr
+                 ││             │                          Leerzeichen ➞ komplexer)
+                 ││             │                          //Beispiel: a//`//.if//` //➞ if(a)//
+                 ││             │                                    //a//`//.if //` //➞ if(!a)//
+                 ││             │                                    //a//`//.if  //` //➞ if(a){...}else{...}//
+                 ││             │ 
+                 ││             └─────────────────────── Zwei Leerzeichen (bei einem Schlüsselwort mit einem Zeichen genügt eines)
+                 │└───────────────────────────────────── Ein Leerzeichen erweitert den Abgleichbereich ➞ Ausdruck
+                 │                                         //a+b//`//.int//`// ➞ a+int(b)//
+                 │                                         //a+b//`//. int//`// ➞ int(a+b)//
+                 │ 
+                 └────────────────────────────────────── `.`   Befehlstrennzeichen, standardmäßig ein Punkt; in folgenden Fällen
+                                                           auslassbar (der Punkt wird automatisch ergänzt):
+                                                             //1. Unterbrochene Eingabe, z. B.: nach einem Mausklick oder nach Verwendung//
+                                                               //der Pfeiltasten//
+                                                             //2. Nach den meisten Satzzeichen auslassbar, z. B.: }e ➞ }.e//
+                                                         `..`  Zum Zeilenende wechseln und `.` ausführen
+                                                         `,`   Eingabehilfe 
+                                                             ///
+                                                             Beispiel: arr`,i` ➞ arr[i]
+                                                                       has`,f ` ➞ let has = false
+                                                                       ls`,,1 2 3 ` ➞ ls = [1, 2, 3]
+                                                                       (xx`,str`) ➞ (xx, 'str')
+                                                                       ls = [`,,abc`]  ➞ ls = ['a', 'b', 'c']
+                                                             ///
+                                                         `;`   Schnellsprung|Auswahl|Ersetzen
+                                                             ///
+                                                             Beispiel: `;if` ➞ die Bedingung von if auswählen
+                                                                       xx(a, 'b')`; c` ➞ xx(a, 'c')
+                                                                                  └──── Leerzeichen: ersetzen
+                                                                       xx(a, 1)`; b` ➞ xx(a, b)
+                                                             ///
+
+        Beispiel: `100.str` ➞ 100 Zeichen eingeben
+        `shift+space`  Codeeingabe ausführen
+        `tab`          Zur nächsten Eingabeposition springen 
+
+        ### • **Attribute** Als `//`-Kommentare an den Anfang setzen
+        @noArg     Den Befehl nur ohne Argumente zuordnen
+        !!>>!!         Prozessabgleich, unterstützt reguläre Ausdrücke
+        !!>>>|!>>>!!   Titelabgleich, unterstützt reguläre Ausdrücke //!:ausschließen//
+        @cron      Zeitgesteuerte Ausführung mit crontab (nur jsCmd)
+                    //Beispiel: @cron 0 1 * * * (täglich um 01:00)//
+                    //Format [* * * * * 2017]// 
+                    //                  └──── Das Jahr kann entfallen//
+        @cmd       Eine jsCmd-Kopie erstellen (nur input)
+        @notCmd    Das Gegenteil des obigen Attributs  (nur input)
+        <<|!<<     Priorisierter Argumentabgleich, unterstützt reguläre Ausdrücke (nur input) //!:ausschließen//
+                    //Ein Treffer erhöht die Priorität; ohne Treffer bleibt sie unverändert//
+        <<<|!<<<   Strikter Argumentabgleich, unterstützt reguläre Ausdrücke (nur input) //!:ausschließen//
+                    //Ein Treffer erhöht die Priorität; ohne Treffer sinkt sie//
+        @canArgOld Ohne Befehlsargumente die vorherigen Argumente verwenden
+                    //ls.ad ➞ ls.add()//
+                    //ad ➞ ls.add()//
+        'js
+        /// Befehlsname
+        // >> cmd          ╮
+        // @cron 0 1 * * * ├─ Befehlsattribute
+        // @noArg          ╯
+        // xx ➞ Kommentar ohne Attribut ➞ Befehlshinweis
+          
+        function main ({argStr, child}) {
+          switch (child) {
+            case '子命令1':
+            case '子命令2':
+              // >>> .*\.js\b     ╮
+              // @cmd             ├─ Unterbefehlsattribute (子命令1 und 子命令2 teilen diese Attribute)
+              // << Regexp        ╯
+              // a.b ➞ c   [Hinweis nur für input]
+              // xx ➞ Kommentar ohne Attribut ➞ Befehlshinweis
+              ...
+              break
+          }
+        }
+        '
+        '
+        Voraussetzung: js-Dateien müssen formatiert sein
+        Hinweis nur für input: //Nach der Eingabe im Befehlsfenster nachsehen// 
+        |//!!//!!// //a//**.**//b// **➞** //c// │ a`.b` ➞ c │ Verwendet automatisch die Kapselform
+        |//!!//!!// //a//**[.**//b// **] ➞** //c// | a`.b ` ➞ c | Eckige Klammern markieren ein Leerzeichen am Ende
+        '
+
+
+        ### • **cmd-Argumente**
+        idea.fast         
+        │  │││  │
+        │  ││└──┴──── f.argStr=`fast`
+        │  │└──────── Argumenttrennzeichen `.` oder `zwei Leerzeichen`
+        └──┴───────── f.search=`idea` **Befehl**
+
+
+        ### • **input-Argumente**
+        a + b`.len`+ c
+        │   │ │ ││ │
+        │   │ │ │└─┴── f.argStrEnd=`+ c`
+        │   │ └─┴───── f.search=`len` **Befehl**
+        └───┴───────── f.argStr=`a + b`
+
+        Aufschlüsselung von f.argStr:
+        '
+        f.lastExpression=`b`
+        f.surplusNoLastExpression=`a + `
+        '
+
+        a + b`. len`
+              └──── Leerzeichen ➞ f.lastExpression=`a + b`
+
+
+        a b`.switch`
+         └─────────── f.args=[`a`, `b`] //Durch Leerzeichen oder Kommas trennen//
+
+
+        ### • **Interaktion von cmd mit dem Befehlsfenster**
+        **onInput**({argStr, child, cmdStr}){} Dieses Ereignis wird bei Eingaben ausgelöst //Dieselben Parameter wie main()//
+        **onSelected**({argStr, child, cmdStr}){} Dieses Ereignis wird bei der Befehlsauswahl ausgelöst //Dieselben Parameter wie main()//
+        **f.tip**('xx') Befehlseingabehinweis //f.tip('example') Wenn zuvor ex eingegeben wurde, mit//`//tab//`//vervollständigen//
+        **f.msg**('xxx', isError=true) Eine Nachricht anzeigen
+      fr: |2
+
+        ### • **Appeler cmd** //saisir dans la fenêtre de commande//
+        //Répertoire des fichiers: fast/cmd//
+        Structure de commande:
+        [mot-clé.argument ]
+                │        │
+                │        └────── Les espaces finales passent à une version supplémentaire (plus d’espaces ➞ plus complexe)
+                └─────────────── Séparer par un point ou deux espaces
+        Exemple: `idea.fast` ➞ ouvrir le projet fast avec idea
+        `ctrl` Exécuter
+
+        ### • **Appeler input** //toute fenêtre acceptant une saisie//
+        //Répertoire des fichiers: fast/input//
+        Structure de commande:
+        [argument. mot-clé  arguments de recherche ]  //Exemple: xxx.if  ➞ if(xxx){...}//
+                 ││       │                       │
+                 ││       │                       └──────── Les espaces finales passent à une version supplémentaire (plus d’espaces ➞
+                 ││       │                                   plus complexe)
+                 ││       │                                   //Exemple: a//`//.if//` //➞ if(a)//
+                 ││       │                                            //a//`//.if //` //➞ if(!a)//
+                 ││       │                                            //a//`//.if  //` //➞ if(a){...}else{...}//
+                 ││       │ 
+                 ││       └──────────────────────────────── Deux espaces (une seule suffit pour un mot-clé d’un caractère)
+                 │└──────────────────────────────────────── Une espace élargit la portée de la correspondance ➞ expression
+                 │                                            //a+b//`//.int//`// ➞ a+int(b)//
+                 │                                            //a+b//`//. int//`// ➞ int(a+b)//
+                 │ 
+                 └───────────────────────────────────────── `.`   Séparateur de commandes, un point par défaut; omissible dans les cas
+                                                              suivants (le point est ajouté automatiquement):
+                                                                //1. Saisie discontinue, par ex.: après un clic de souris ou après//
+                                                                  //l’utilisation des touches fléchées//
+                                                                //2. Omissible après la plupart des signes de ponctuation, par ex.: }e ➞//
+                                                                  //}.e//
+                                                            `..`  Aller en fin de ligne et exécuter `.`
+                                                            `,`   Aide à la saisie 
+                                                                ///
+                                                                Exemple: arr`,i` ➞ arr[i]
+                                                                         has`,f ` ➞ let has = false
+                                                                         ls`,,1 2 3 ` ➞ ls = [1, 2, 3]
+                                                                         (xx`,str`) ➞ (xx, 'str')
+                                                                         ls = [`,,abc`]  ➞ ls = ['a', 'b', 'c']
+                                                                ///
+                                                            `;`   Saut rapide|sélection|remplacement
+                                                                ///
+                                                                Exemple: `;if` ➞ sélectionner la condition de if
+                                                                         xx(a, 'b')`; c` ➞ xx(a, 'c')
+                                                                                    └──── Espace: remplacer
+                                                                         xx(a, 1)`; b` ➞ xx(a, b)
+                                                                ///
+
+        Exemple: `100.str` ➞ saisir 100 caractères
+        `shift+space`  Exécuter la saisie de code
+        `tab`          Aller à la position de saisie suivante 
+
+        ### • **Attributs** Placer des commentaires `//` en tête
+        @noArg     Faire correspondre la commande uniquement sans argument
+        !!>>!!         Correspondance de processus, expressions régulières acceptées
+        !!>>>|!>>>!!   Correspondance de titre, expressions régulières acceptées //!:exclure//
+        @cron      Exécution planifiée avec crontab (jsCmd uniquement)
+                    //Exemple: @cron 0 1 * * * (chaque jour à 01:00)//
+                    //Format [* * * * * 2017]// 
+                    //                  └──── L’année peut être omise//
+        @cmd       Créer une copie jsCmd (input uniquement)
+        @notCmd    L’inverse de ce qui précède  (input uniquement)
+        <<|!<<     Correspondance prioritaire des arguments, expressions régulières acceptées (input uniquement) //!:exclure//
+                    //Une correspondance augmente la priorité; sinon, la priorité reste inchangée//
+        <<<|!<<<   Correspondance stricte des arguments, expressions régulières acceptées (input uniquement) //!:exclure//
+                    //Une correspondance augmente la priorité; sinon, la priorité diminue//
+        @canArgOld Utiliser les arguments précédents si la commande n’en a aucun
+                    //ls.ad ➞ ls.add()//
+                    //ad ➞ ls.add()//
+        'js
+        /// Nom de commande
+        // >> cmd          ╮
+        // @cron 0 1 * * * ├─ Attributs de commande
+        // @noArg          ╯
+        // xx ➞ Commentaire sans attribut ➞ Indication de commande
+          
+        function main ({argStr, child}) {
+          switch (child) {
+            case '子命令1':
+            case '子命令2':
+              // >>> .*\.js\b     ╮
+              // @cmd             ├─ Attributs des sous-commandes (子命令1 et 子命令2 partagent ces attributs)
+              // << Regexp        ╯
+              // a.b ➞ c   [aide à la saisie propre à input]
+              // xx ➞ Commentaire sans attribut ➞ Indication de commande
+              ...
+              break
+          }
+        }
+        '
+        '
+        Condition: les fichiers js doivent être formatés
+        Aide à la saisie propre à input: //Après la saisie, consulter la fenêtre de commandes// 
+        |//!!//!!// //a//**.**//b// **➞** //c// │ a`.b` ➞ c │ Applique automatiquement le style en pastille
+        |//!!//!!// //a//**[.**//b// **] ➞** //c// | a`.b ` ➞ c | Les crochets signalent une espace finale
+        '
+
+
+        ### • **Arguments de cmd**
+        idea.fast         
+        │  │││  │
+        │  ││└──┴──── f.argStr=`fast`
+        │  │└──────── Séparateur d’arguments `.` ou `deux espaces`
+        └──┴───────── f.search=`idea` **Commande**
+
+
+        ### • **Arguments de input**
+        a + b`.len`+ c
+        │   │ │ ││ │
+        │   │ │ │└─┴── f.argStrEnd=`+ c`
+        │   │ └─┴───── f.search=`len` **Commande**
+        └───┴───────── f.argStr=`a + b`
+
+        Décomposition de f.argStr:
+        '
+        f.lastExpression=`b`
+        f.surplusNoLastExpression=`a + `
+        '
+
+        a + b`. len`
+              └──── Espace ➞ f.lastExpression=`a + b`
+
+
+        a b`.switch`
+         └─────────── f.args=[`a`, `b`] //Séparer par des espaces ou des virgules//
+
+
+        ### • **Interaction de cmd avec la fenêtre de commande**
+        **onInput**({argStr, child, cmdStr}){} Cet événement se déclenche lors d’une saisie //Mêmes paramètres que main()//
+        **onSelected**({argStr, child, cmdStr}){} Cet événement se déclenche à la sélection d’une commande //Mêmes paramètres que main()//
+        **f.tip**('xx') Indication de saisie de commande //f.tip('example') Si ex a déjà été saisi, appuyer sur//`//tab//`//pour compléter//
+        **f.msg**('xxx', isError=true) Afficher un message

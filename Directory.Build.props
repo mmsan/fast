@@ -1,0 +1,10 @@
+<Project>
+  <PropertyGroup>
+    <CorePackageDir Condition="'$(CorePackageDir)' == ''">$(MSBuildThisFileDirectory)dependencies\core</CorePackageDir>
+    <InstallerPublicKeyPath Condition="'$(InstallerPublicKeyPath)' == ''">$(MSBuildThisFileDirectory)FastInstaller\public-key.xml</InstallerPublicKeyPath>
+    <InstallerSourceConfigurationPath Condition="'$(InstallerSourceConfigurationPath)' == ''">$(MSBuildThisFileDirectory)FastInstaller\FastGoToSetup.sources.json</InstallerSourceConfigurationPath>
+    <EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries>
+    <EnableSourceLink>false</EnableSourceLink>
+    <EmbedUntrackedSources>false</EmbedUntrackedSources>
+  </PropertyGroup>
+</Project>

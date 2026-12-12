@@ -1,0 +1,168 @@
+defaultLocale: zh-CN
+cmd:
+  参数:
+    ko: "인수"
+    en: "Arguments"
+    zh-TW: "參數"
+    ja: "引数"
+    es: "Argumentos"
+    de: "Argumente"
+    fr: "Arguments"
+    "@tips":
+      ko: "\n### • **cmd | input**\nchild //하위 명령 이름//\nthis //모든 속성의 기본값은 빈 문자열//\nthis.arr //기본값은 빈 배열//\nf.argStr //명령 인수//\nf.search //명령 문자열//\nf.has1 //번호 1의 키워드 일치 여부, 범위 0~29// \nf.lastExpression //마지막 표현식//\nf.surplusNoLastExpression //마지막 표현식을 제거한 나머지//\nf.funName //하위 명령의 첫 번째 영어 단어//\nf.args //인수 표현식 배열//\nf.surplusNoArgs //표현식 배열을 제거한 나머지//\nf.argStrEnd //명령 뒤의 문자열//\nf.searchArgStr //명령 검색 인수//\nf.searchArgs //명령 검색 인수//\nf.dStr //명령의 숫자//\nf.d2Str //명령의 두 번째 숫자//\n\n ### • **clipboard**\ntext //현재 선택된 텍스트//\ntextTrimEnd\nisForCode //코드 완성 여부//\nlines //text의 줄 배열//\n\n"
+      en: |2+
+        
+        ### • **cmd | input**
+        child //subcommand name//
+        this //any of its properties defaults to an empty string//
+        this.arr //defaults to an empty array//
+        f.argStr //command arguments//
+        f.search //command string//
+        f.has1 //whether keyword number 1 matches range 0~29// 
+        f.lastExpression //last expression//
+        f.surplusNoLastExpression //remainder after removing the last expression//
+        f.funName //first English word of the subcommand//
+        f.args //array of argument expressions//
+        f.surplusNoArgs //remainder after removing the expression array//
+        f.argStrEnd //string after the command//
+        f.searchArgStr //command search arguments//
+        f.searchArgs //command search arguments//
+        f.dStr //number in the command//
+        f.d2Str //second number in the command//
+        
+         ### • **clipboard**
+        text //currently selected text//
+        textTrimEnd
+        isForCode //whether this is code completion//
+        lines //array of lines in text//
+        
+      zh-TW: |2+
+        
+        ### • **cmd | input**
+        child //子命令名稱//
+        this //其任意屬性預設為空字串//
+        this.arr //預設為空陣列//
+        f.argStr //命令參數//
+        f.search //命令字串//
+        f.has1 //是否符合編號為1的關鍵字 範圍0~29// 
+        f.lastExpression //最後一個運算式//
+        f.surplusNoLastExpression //移除最後一個運算式後的剩餘內容//
+        f.funName //子命令的第一個英語單字//
+        f.args //參數運算式陣列//
+        f.surplusNoArgs //移除運算式陣列後的剩餘內容//
+        f.argStrEnd //命令之後的字串//
+        f.searchArgStr //命令查詢參數//
+        f.searchArgs //命令查詢參數//
+        f.dStr //命令中的數值//
+        f.d2Str //命令中的第二個數值//
+        
+         ### • **clipboard**
+        text //目前選取的文字//
+        textTrimEnd
+        isForCode //是否為程式碼補全//
+        lines //text的行陣列//
+        
+      es: |2+
+        
+        ### • **cmd | input**
+        child //nombre del subcomando//
+        this //cualquiera de sus propiedades es una cadena vacía de forma predeterminada//
+        this.arr //matriz vacía de forma predeterminada//
+        f.argStr //argumentos del comando//
+        f.search //cadena del comando//
+        f.has1 //si coincide la palabra clave número 1 rango 0~29// 
+        f.lastExpression //última expresión//
+        f.surplusNoLastExpression //resto después de quitar la última expresión//
+        f.funName //primera palabra inglesa del subcomando//
+        f.args //matriz de expresiones de argumentos//
+        f.surplusNoArgs //resto después de quitar la matriz de expresiones//
+        f.argStrEnd //cadena después del comando//
+        f.searchArgStr //argumentos de búsqueda del comando//
+        f.searchArgs //argumentos de búsqueda del comando//
+        f.dStr //número en el comando//
+        f.d2Str //segundo número en el comando//
+        
+         ### • **clipboard**
+        text //texto seleccionado actualmente//
+        textTrimEnd
+        isForCode //si se trata de completar código//
+        lines //matriz de líneas de text//
+        
+      ja: |2+
+        
+        ### • **cmd | input**
+        child //サブコマンド名//
+        this //任意のプロパティの既定値は空文字列//
+        this.arr //既定値は空配列//
+        f.argStr //コマンド引数//
+        f.search //コマンド文字列//
+        f.has1 //番号1のキーワードに一致するか 範囲0~29// 
+        f.lastExpression //最後の式//
+        f.surplusNoLastExpression //最後の式を除いた残り//
+        f.funName //サブコマンドの最初の英単語//
+        f.args //引数式の配列//
+        f.surplusNoArgs //式の配列を除いた残り//
+        f.argStrEnd //コマンドの後の文字列//
+        f.searchArgStr //コマンド検索引数//
+        f.searchArgs //コマンド検索引数//
+        f.dStr //コマンド内の数値//
+        f.d2Str //コマンド内の2つ目の数値//
+        
+         ### • **clipboard**
+        text //現在選択されているテキスト//
+        textTrimEnd
+        isForCode //コード補完かどうか//
+        lines //textの行配列//
+        
+      de: |2+
+        
+        ### • **cmd | input**
+        child //Name des Unterbefehls//
+        this //jede seiner Eigenschaften hat standardmäßig eine leere Zeichenfolge//
+        this.arr //standardmäßig ein leeres Array//
+        f.argStr //Befehlsargumente//
+        f.search //Befehlszeichenfolge//
+        f.has1 //ob Schlüsselwort Nummer 1 übereinstimmt Bereich 0~29// 
+        f.lastExpression //letzter Ausdruck//
+        f.surplusNoLastExpression //Rest nach Entfernen des letzten Ausdrucks//
+        f.funName //erstes englisches Wort des Unterbefehls//
+        f.args //Array der Argumentausdrücke//
+        f.surplusNoArgs //Rest nach Entfernen des Ausdrucksarrays//
+        f.argStrEnd //Zeichenfolge nach dem Befehl//
+        f.searchArgStr //Befehlssuchargumente//
+        f.searchArgs //Befehlssuchargumente//
+        f.dStr //Zahl im Befehl//
+        f.d2Str //zweite Zahl im Befehl//
+        
+         ### • **clipboard**
+        text //aktuell ausgewählter Text//
+        textTrimEnd
+        isForCode //ob es sich um Codevervollständigung handelt//
+        lines //Array der Zeilen von text//
+        
+      fr: |2+
+        
+        ### • **cmd | input**
+        child //nom de la sous-commande//
+        this //chacune de ses propriétés est une chaîne vide par défaut//
+        this.arr //tableau vide par défaut//
+        f.argStr //arguments de commande//
+        f.search //chaîne de commande//
+        f.has1 //si le mot-clé numéro 1 correspond plage 0~29// 
+        f.lastExpression //dernière expression//
+        f.surplusNoLastExpression //reste après suppression de la dernière expression//
+        f.funName //premier mot anglais de la sous-commande//
+        f.args //tableau d’expressions d’arguments//
+        f.surplusNoArgs //reste après suppression du tableau d’expressions//
+        f.argStrEnd //chaîne après la commande//
+        f.searchArgStr //arguments de recherche de commande//
+        f.searchArgs //arguments de recherche de commande//
+        f.dStr //nombre dans la commande//
+        f.d2Str //deuxième nombre dans la commande//
+        
+         ### • **clipboard**
+        text //texte actuellement sélectionné//
+        textTrimEnd
+        isForCode //s’il s’agit de complétion de code//
+        lines //tableau des lignes de text//
+        

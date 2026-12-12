@@ -1,0 +1,494 @@
+﻿<Window
+  x:Class="fast.MainWindow"
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+  xmlns:xf="clr-namespace:XamlFlair;assembly=XamlFlair.WPF"
+  FontFamily="{DynamicResource AppFontFamily}"
+  Foreground="{DynamicResource ConsoleTextBrush}"
+  AutomationProperties.AutomationId="FastGoTo.SearchWindow"
+  AutomationProperties.Name="FastGoTo"
+  ShowInTaskbar="False"
+  AllowDrop="True"
+  xmlns:fast="clr-namespace:fast"
+  FontSize="{x:Static fast:MarkdownRenderer.fontSize}"
+  Cursor="SizeAll"
+  Topmost="True"
+  IsVisibleChanged="MainWindow_OnIsVisibleChanged"
+  mc:Ignorable="d"
+  MouseLeftButtonUp="UIElement_OnPreviewMouseLeftButtonUp"
+  ResizeMode="NoResize"
+  PreviewTextInput="MainWindow_OnPreviewTextInput"
+  PreviewKeyDown="onKeyDown"
+  WindowStyle="None"
+  Background="#00FFFFFF"
+  AllowsTransparency="True"
+  SizeToContent="WidthAndHeight"
+  Activated="MainWindow_OnActivated"
+  PreviewMouseWheel="MainWindow_OnMouseWheel"
+  Deactivated="MainWindow_OnDeactivated"
+  Title="FastGoTo">
+
+
+  <Window.Resources>
+
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="themes/ScrollViewer.xaml" />
+      </ResourceDictionary.MergedDictionaries>
+
+      <Style x:Key="FIcon" TargetType="TextBlock">
+        <Setter Property="TextBlock.FontFamily" Value="./Resources/#iconfont" />
+        <Setter Property="TextBlock.TextAlignment" Value="Center" />
+        <Setter Property="TextBlock.FontSize" Value="15" />
+      </Style>
+    </ResourceDictionary>
+  </Window.Resources>
+
+  <Viewbox Name="Viewbox" FlowDirection="LeftToRight">
+    <Grid Name="MainGrid" SizeChanged="MainGrid_OnSizeChanged" KeyboardNavigation.TabNavigation="None">
+      <Grid Name="WindowSurface" Margin="12" HorizontalAlignment="Left" VerticalAlignment="Bottom">
+        <Border CornerRadius="8" Background="{DynamicResource WindowSurfaceBrush}" IsHitTestVisible="False"
+                Effect="{StaticResource FloatingWindowShadowEffect}" />
+        <Border
+          CornerRadius="8"
+          Background="{DynamicResource WindowSurfaceBrush}"
+          Name="Border4"
+          BorderBrush="{DynamicResource MainWindowBorderBrush}"
+          BorderThickness="1"
+          SnapsToDevicePixels="True"
+          UseLayoutRounding="True"
+          HorizontalAlignment="Left"
+          VerticalAlignment="Bottom">
+          <Grid HorizontalAlignment="Left" VerticalAlignment="Top">
+            <Grid
+              xf:Animations.Primary="{xf:Animate BasedOn={StaticResource FadeIn},Event=Visibility}"
+              Name="TipGlobal"
+              MinHeight="28"
+              SnapsToDevicePixels="True"
+              UseLayoutRounding="True"
+              TextOptions.TextFormattingMode="Display"
+              Visibility="Hidden"
+              HorizontalAlignment="Left"
+              VerticalAlignment="Top"
+              Panel.ZIndex="2">
+              <Border Style="{StaticResource NotificationShadowSurfaceStyle}" IsHitTestVisible="False" />
+              <Border Style="{StaticResource NotificationContentSurfaceStyle}">
+                <TextBlock
+                  Name="TipTextGlobal"
+                  LineHeight="18"
+                  TextWrapping="Wrap"
+                  MaxWidth="450"
+                  Padding="8,7,8,4"
+                  Foreground="{DynamicResource ConsoleTextBrush}" Text="">
+                </TextBlock>
+              </Border>
+            </Grid>
+            <Border
+              xf:Animations.Primary="{xf:Animate BasedOn={StaticResource SlideFromTop},Event=Visibility, OffsetY=-0.5*}"
+              Style="{StaticResource NotificationSurfaceStyle}" Name="MsgGlobal"
+              BorderBrush="{DynamicResource BorderBrush}"
+              BorderThickness="1"
+              Visibility="Hidden"
+              HorizontalAlignment="Left"
+              VerticalAlignment="Top"
+              Margin="26,26,26,5"
+              Panel.ZIndex="1">
+              <TextBox
+                Background="Transparent"
+                IsReadOnly="True"
+                PreviewMouseDown="MsgTextGlobal_OnMouseDown"
+                MouseEnter="MsgTextGlobal_OnMouseEnter"
+                MouseLeave="MsgTextGlobal_OnMouseLeave"
+                Name="MsgTextGlobal"
+                TextWrapping="Wrap"
+                MaxWidth="400"
+                BorderThickness="0"
+                MinWidth="180"
+                Padding="14,6,14,2"
+                Foreground="{DynamicResource NotificationNormalBrush}" Text="">
+              </TextBox>
+            </Border>
+
+            <StackPanel
+              Margin="1,3,1,3"
+              Background="{DynamicResource WindowSurfaceBrush}"
+              Name="MainPanel"
+              MinHeight="53">
+              <StackPanel
+
+                HorizontalAlignment="Left"
+                PreviewMouseLeftButtonUp="UIElement_OnPreviewMouseLeftButtonUp"
+                MinHeight="23">
+                <Button IsDefault="True" Click="EnterButton_OnClick" Width="0" Height="0" />
+
+                <!--命令输入框-->
+                <!-- <Image Stretch="UniformToFill"></Image> -->
+
+                <!-- cmd tip -->
+                <ContentControl
+                  Cursor="Arrow"
+                  Focusable="False">
+                  <ContentControl.Template>
+                    <ControlTemplate TargetType="{x:Type ContentControl}">
+                      <ScrollViewer
+                        Style="{StaticResource ForScrollViewer}">
+                        <ContentPresenter />
+                      </ScrollViewer>
+                    </ControlTemplate>
+                  </ContentControl.Template>
+                  <TextBlock
+                    Focusable="False"
+                    Padding="6,5,20,0"
+                    x:Name="CmdTextBoxTip"
+                    Foreground="{DynamicResource ConsoleTipBrush}"
+                    MinWidth="260"
+                    MaxWidth="875"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Bottom"
+                    Background="#00ffffff"
+                    TextWrapping="Wrap"
+                    Text=""
+                    MinHeight="23"
+                    FontSize="14" />
+                </ContentControl>
+
+                <!-- cmd background -->
+                <TextBlock
+                  Margin="0,-23,0,0"
+                  Padding="6,5,6,0"
+                  x:Name="CmdTextBoxBackgroundClone"
+                  HorizontalAlignment="Left"
+                  VerticalAlignment="Bottom"
+                  TextWrapping="Wrap"
+                  Text=""
+                  MinWidth="0"
+                  Foreground="Transparent"
+                  Background="Transparent"
+                  FontWeight="Bold"
+                  Height="23"
+                  FontSize="14" />
+                <Border
+                  Margin="4,-20,0,1"
+                  Background="{DynamicResource MarkdownCodeSurfaceBrush}"
+                  x:Name="CmdTextBoxBackgroundBorder"
+                  Width="0"
+                  HorizontalAlignment="Left"
+                  BorderThickness="0"
+                  CornerRadius="5">
+                  <TextBlock
+                    Padding="6,3,6,0"
+                    x:Name="CmdTextBoxBackground"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Bottom"
+                    TextWrapping="Wrap"
+                    Text=""
+                    MinWidth="0"
+                    Foreground="Transparent"
+                    Background="Transparent"
+                    FontWeight="Bold"
+                    Height="18"
+                    FontSize="14" />
+                </Border>
+
+
+                <ContentControl
+                  Name="InputControl"
+                  Margin="0,-23,0,0"
+                  Cursor="Arrow"
+                  Focusable="False">
+                  <ContentControl.Template>
+                    <ControlTemplate TargetType="{x:Type ContentControl}">
+                      <ScrollViewer
+                        Style="{StaticResource ForScrollViewer}">
+                        <ContentPresenter />
+                      </ScrollViewer>
+                    </ControlTemplate>
+                  </ContentControl.Template>
+
+                  <TextBox
+                    TextChanged="OnChanged_CmdTextBox"
+                    Padding="6,5,6,0"
+                    PreviewKeyDown="CmdTextBox_OnKeyDown"
+                    GotFocus="CmdTextBox_OnGotFocus"
+                    LostFocus="CmdTextBox_OnLostFocus"
+                    x:Name="CmdTextBox"
+                    AutomationProperties.AutomationId="FastGoTo.SearchInput"
+                    Foreground="{DynamicResource ConsoleTextBrush}"
+                    CaretBrush="{DynamicResource ConsoleTextBrush}"
+                    MinWidth="260"
+                    MaxWidth="875"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Bottom"
+                    Background="#00ffffff"
+                    TextWrapping="Wrap"
+                    Text=""
+                    FontWeight="Bold"
+                    GotKeyboardFocus="CmdTextBox_OnGotKeyboardFocus"
+                    BorderThickness="0"
+                    MinHeight="23"
+                    FontSize="14" />
+
+                </ContentControl>
+              </StackPanel>
+              <TextBlock
+                Name="PlaceholderbTextBlock"
+                Foreground="{DynamicResource TextPrimaryBrush}"
+                Opacity="0.6"
+                FontSize="18"
+                Height="18"
+                Padding="0"
+                Text=""
+                IsHitTestVisible="False"
+                Margin="8,-21,0,0" />
+
+              <!-- cmdTextBox 分割线-->
+              <Border
+                Margin="0,1,0,0"
+                Cursor="Arrow"
+                UseLayoutRounding="True"
+                CornerRadius="0"
+                Background="{DynamicResource MainWindowDividerBrush}"
+                Height="1" />
+              <!--状态栏-->
+              <StackPanel
+                Orientation="Horizontal"
+                Name="StateBar"
+                HorizontalAlignment="Right">
+                <TextBlock
+                  MouseLeftButtonDown="UIElement_OnPreviewMouseLeftButtonUp"
+                  Name="SelectedTip"
+                  MouseMove="SelectedTip_OnMouseMove"
+                  Foreground="{DynamicResource ConsoleStatusTextBrush}"
+                  Background="{DynamicResource WindowSurfaceBrush}"
+                  FontSize="13"
+                  Height="16"
+                  Margin="8,-19,3,6">
+                </TextBlock>
+                <TextBlock
+                  MouseLeftButtonDown="UIElement_OnPreviewMouseLeftButtonUp"
+                  Name="SelectedStatusBarCmdTextBlock"
+                  Foreground="{DynamicResource ConsoleStatusTextBrush}"
+                  FontSize="13"
+                  Margin="8,-19,3,6" />
+                <TextBlock
+                  MouseLeftButtonDown="UIElement_OnPreviewMouseLeftButtonUp"
+                  Name="StateInfo"
+                  Foreground="{DynamicResource ConsoleErrorBrush}"
+                  FontSize="13"
+                  Margin="0,-19,5,6" />
+              </StackPanel>
+
+              <StackPanel
+                Background="#0000"
+                Orientation="Vertical"
+                Cursor="Arrow"
+                Margin="0,-3,0,-1"
+                Name="CmdsPanel" />
+
+              <!--命令布局模板　→　代码调用-->
+              <StackPanel Name="ForCs" Visibility="Collapsed">
+                <!--命令视图-->
+                <Border
+                  Name="CmdView"
+                  Padding="8,4,8,1"
+                  Cursor="Hand"
+                  VerticalAlignment="Center"
+                  BorderThickness="0,0,0,0"
+                  Background="#00000001"
+                  CornerRadius="0">
+                  <StackPanel
+                    Orientation="Horizontal">
+                    <!--<Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"></ColumnDefinition>
+                                                <ColumnDefinition Width="Auto"></ColumnDefinition>
+                                            </Grid.ColumnDefinitions>-->
+
+
+                    <!--图标-->
+                    <TextBlock
+                      Margin="0,0,7,0"
+                      VerticalAlignment="Top"
+                      Foreground="{DynamicResource ConsoleTextBrush}"
+                      FontSize="14"
+                      Text="&#xe602;">
+
+                    </TextBlock>
+                    <!--命令名-->
+                    <TextBlock
+                      LineHeight="17"
+                      FontWeight="Medium"
+                      Foreground="{DynamicResource ConsoleTextBrush}"
+                      VerticalAlignment="Center" />
+
+                    <!-- tip -->
+                    <TextBlock
+                      Foreground="{DynamicResource ConsoleStatusTextBrush}"
+                      FontWeight="Medium"
+                      Margin="10,0,0,0"
+                      VerticalAlignment="Top" />
+                  </StackPanel>
+                </Border>
+
+                <!-- 消息 分割线-->
+                <Border
+                  Name="Line"
+                  Margin="0,1,0,-1"
+                  Height="1"
+                  CornerRadius="5"
+                  Background="{DynamicResource ConsoleResultDividerBrush}"
+                  BorderThickness="0" />
+
+                <!--消息 数量-->
+                <TextBlock
+                  xf:Animations.Primary="{xf:Animate BasedOn={StaticResource SlideFromBottom},Event=Visibility, OffsetY=0.3*}"
+                  Height="23"
+                  Tag="count"
+                  Margin="0,0,0,-23"
+                  Padding="6,4,10,0"
+                  Name="ResultState"
+                  Cursor="Arrow"
+                  LineHeight="12"
+                  VerticalAlignment="Center"
+                  HorizontalAlignment="Right"
+                  Foreground="{DynamicResource ConsoleStatusTextBrush}"
+                  Text="" />
+
+                <!--消息-->
+                <RichTextBox
+                  SnapsToDevicePixels="True"
+                  AcceptsReturn="True"
+                  Padding="0,5,0,5"
+                  BorderThickness="0"
+                  PreviewMouseDoubleClick="RichBox_OnPreviewMouseDoubleClick"
+                  MouseMove="RichBox_OnMouseMove"
+                  HorizontalAlignment="Left"
+                  VerticalAlignment="Top"
+                  AutoWordSelection="False"
+                  SpellCheck.IsEnabled="False"
+                  IsUndoEnabled="False"
+                  IsInactiveSelectionHighlightEnabled="False"
+                  IsReadOnly="True"
+                  Cursor="Arrow"
+                  Name="RichBox"
+                  Background="#0000">
+                  <RichTextBox.Resources>
+                    <Style TargetType="{x:Type Paragraph}">
+                      <Setter Property="Margin" Value="0, 0, 5, 0" />
+                    </Style>
+                    <Style TargetType="{x:Type Span}">
+                      <Setter Property="BaselineAlignment" Value="Center" />
+                    </Style>
+                  </RichTextBox.Resources>
+                </RichTextBox>
+
+              </StackPanel>
+
+
+              <StackPanel Margin="0,0,0,0" Name="ResultPanel" Orientation="Vertical" Cursor="Arrow"
+                          PreviewMouseLeftButtonDown="ResultPanel_OnPreviewMouseLeftButtonDown"
+                          PreviewMouseRightButtonDown="ResultPanel_OnPreviewMouseRightButtonDown">
+                <StackPanel.ContextMenu>
+                  <ContextMenu Background="Transparent" BorderThickness="0" HasDropShadow="False" FontSize="16"
+                               Loaded="ResultContextMenu_OnLoaded" Opened="ResultContextMenu_OnOpened">
+                    <ContextMenu.Template>
+                      <ControlTemplate TargetType="ContextMenu">
+                        <Grid>
+                          <Border Margin="12" CornerRadius="8" Background="{DynamicResource WindowSurfaceBrush}"
+                                  Effect="{StaticResource FloatingWindowShadowEffect}" IsHitTestVisible="False" />
+                          <Border Margin="12" Padding="0,4" CornerRadius="8" Background="{DynamicResource WindowSurfaceBrush}"
+                                  BorderBrush="{DynamicResource MenuBorderBrush}" BorderThickness="1" ClipToBounds="True">
+                            <ItemsPresenter />
+                          </Border>
+                        </Grid>
+                      </ControlTemplate>
+                    </ContextMenu.Template>
+                    <ContextMenu.Resources>
+                      <Style TargetType="MenuItem">
+                        <Setter Property="Padding" Value="16,7.5" />
+                        <Setter Property="Template">
+                          <Setter.Value>
+                            <ControlTemplate TargetType="MenuItem">
+                              <Border x:Name="ItemBorder" Background="Transparent" Padding="{TemplateBinding Padding}">
+                                <Grid>
+                                  <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                  </Grid.ColumnDefinitions>
+                                  <TextBlock Foreground="{DynamicResource MenuTextBrush}" Text="{TemplateBinding Header}" />
+                                  <TextBlock Grid.Column="1" Margin="15,0,0,0"
+                                             Foreground="{DynamicResource MenuGestureTextBrush}"
+                                             Text="{TemplateBinding InputGestureText}" />
+                                </Grid>
+                              </Border>
+                              <ControlTemplate.Triggers>
+                                <Trigger Property="IsHighlighted" Value="True">
+                                  <Setter TargetName="ItemBorder" Property="Background" Value="{DynamicResource ConsoleBorderBrush}" />
+                                </Trigger>
+                                <Trigger Property="IsEnabled" Value="False">
+                                  <Setter TargetName="ItemBorder" Property="Opacity" Value="0.38" />
+                                </Trigger>
+                              </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                          </Setter.Value>
+                        </Setter>
+                      </Style>
+                    </ContextMenu.Resources>
+            <MenuItem Header="Go to code" InputGestureText="Ctrl+left click"
+                              Click="GoToResultCode_OnClick" />
+            <MenuItem Header="Copy selected results" InputGestureText="Shift+left click"
+                              Click="CopySelectedResults_OnClick" />
+                  </ContextMenu>
+                </StackPanel.ContextMenu>
+                <Canvas x:Name="floatingLayer">
+                  <Rectangle
+                    x:Name="RowBg"
+                    Visibility="Collapsed"
+                    Width="100"
+                    RadiusX="4"
+                    RadiusY="4"
+                    Height="60"
+                    Fill="{DynamicResource TableRowHighlightBrush}" />
+                </Canvas>
+                <ContentControl Name="ResultScorllMain" MaxHeight="200"
+                                Margin="0,0,2,0" HorizontalAlignment="Stretch" Focusable="False">
+                  <ContentControl.Template>
+                    <ControlTemplate TargetType="{x:Type ContentControl}">
+                      <ScrollViewer
+                        PreviewMouseUp="ResultScorll_OnPreviewMouseUp"
+                        ScrollChanged="ResultScorll_OnScrollChanged"
+                        Name="ResultScorll"
+                        HorizontalScrollBarVisibility="Disabled"
+                        Style="{StaticResource ForScrollViewer}">
+                        <ContentPresenter />
+                      </ScrollViewer>
+                    </ControlTemplate>
+                  </ContentControl.Template>
+                  <VirtualizingStackPanel Margin="0" Orientation="Vertical" Name="InfoPanel">
+                    <TextBlock
+                      xf:Animations.Primary="{xf:Animate BasedOn={StaticResource SlideFromBottom},Event=Visibility,Duration=1000, OffsetY=0.3*}"
+                      Height="23"
+                      Tag="count"
+                      Margin="0,0,0,-23"
+                      Padding="6,4,10,0"
+                      Name="ResultStateGlobal"
+                      Cursor="Arrow"
+                      LineHeight="12"
+                      Visibility="Collapsed"
+                      VerticalAlignment="Center"
+                      HorizontalAlignment="Right"
+                      Foreground="{DynamicResource ConsoleStatusTextBrush}"
+                      Text="" />
+                  </VirtualizingStackPanel>
+                </ContentControl>
+              </StackPanel>
+            </StackPanel>
+          </Grid>
+        </Border>
+      </Grid>
+
+    </Grid>
+  </Viewbox>
+
+</Window>

@@ -1,0 +1,18 @@
+defaultLocale: zh-CN
+cmd:
+  鼠标:
+    ko: "마우스 좌표 (현재 창 기준) .sb"
+    en: "Mouse coordinates (relative to current window) .sb"
+    zh-TW: "滑鼠 座標 (相對目前視窗) .sb"
+    ja: "マウス 座標 (現在のウィンドウに対して) .sb"
+    es: "Ratón coordenadas (relativas a la ventana actual) .sb"
+    de: "Maus Koordinaten (relativ zum aktuellen Fenster) .sb"
+    fr: "Souris coordonnées (relatives à la fenêtre actuelle) .sb"
+    "@tip":
+      ko: "누른 상태로 드래그하여 영역 선택"
+      en: "Hold and drag to select an area"
+      zh-TW: "按住並拖曳 ➞ 框選區域"
+      es: "Mantén pulsado y arrastra para seleccionar un área"
+      ja: "押したままドラッグして領域を選択"
+      de: "Gedrückt halten und ziehen, um einen Bereich auszuwählen"
+      fr: "Maintenez le bouton enfoncé et faites glisser pour sélectionner une zone"

@@ -1,0 +1,18 @@
+defaultLocale: zh-CN
+cmd:
+  记录:
+    ko: "노트 기록"
+    en: "Record notes"
+    zh-TW: "記錄 筆記"
+    ja: "ノート 記録"
+    es: "Registrar notas"
+    de: "Notizen aufzeichnen"
+    fr: "Consigner des notes"
+    "@tips":
+      ko: "노트 그룹: 제목이 `.xx`로 시작하는 노트는 하나의 그룹을 이룹니다."
+      en: "Group notes: titles beginning with `.xx` form a group."
+      zh-TW: "分組筆記：標題以 `.xx` 開頭。"
+      es: "Agrupa las notas con títulos que comiencen por `.xx`."
+      ja: "タイトルが `.xx` で始まるノートをグループ化します。"
+      de: "Notizen gruppieren: Titel mit `.xx` am Anfang bilden eine Gruppe."
+      fr: "Regroupez les notes dont le titre commence par `.xx`."

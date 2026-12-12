@@ -1,0 +1,44 @@
+﻿<Window x:Class="fast.EyeshieldWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:fast"
+        mc:Ignorable="d"
+        ShowInTaskbar="False"
+        WindowStyle="None"
+        Topmost="True"
+        PreviewKeyDown="Eyeshield_OnPreviewKeyDown"
+        PreviewKeyUp="Eyeshield_OnPreviewKeyUp"
+        Background="#01000000"
+        AllowsTransparency="True"
+        Title="EyeshieldWindow" Height="50" Width="50">
+
+    <Canvas Background="Transparent" Width="50" Height="50"  >
+        <Ellipse   Name="ellipse" Stroke="#007800" Fill="#000"  StrokeThickness="2" Width="50" Height="50" >
+
+
+
+        </Ellipse>
+        <Grid Name="Grid"  Width="50" Height="50" >
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"></RowDefinition>
+            </Grid.RowDefinitions>
+            <StackPanel Grid.Row="0" HorizontalAlignment="Center" >
+                <TextBlock TextAlignment="Center" FontWeight="Bold"   TextWrapping="Wrap" Margin="0,10,0,0"  Width="42">
+            <Span  Foreground="#007800" FontSize="13">
+                <Run Name="TimeTest" Text="23:26"/>
+            </Span>
+                </TextBlock>
+                <TextBlock Name="CountDown" FontWeight="Bold" FontSize="13" Foreground="#007800" TextAlignment="Center" HorizontalAlignment="Center" Text="480"  TextWrapping="Wrap"  Width="38">
+                </TextBlock>
+
+                
+
+            </StackPanel>
+        </Grid>
+
+    </Canvas>
+
+</Window>
+

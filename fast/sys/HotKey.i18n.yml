@@ -1,0 +1,26 @@
+defaultLocale: en
+text:
+  "Cannot register hotkey {0}: Windows reserves this key combination for switching virtual desktops. Choose another hotkey.":
+    ko: "단축키 {0}을(를) 등록할 수 없습니다. Windows가 이 키 조합을 가상 데스크톱 전환용으로 예약했습니다. 다른 단축키를 선택하세요."
+    zh-CN: "无法注册热键 {0}: Windows 已将此组合键保留用于切换虚拟桌面, 请更换热键."
+    zh-TW: "無法註冊快速鍵 {0}: Windows 已將此組合鍵保留用於切換虛擬桌面, 請更換快速鍵."
+    es: "No se puede registrar el atajo {0}: Windows reserva esta combinación para cambiar entre escritorios virtuales. Elija otro atajo."
+    ja: "ホットキー {0} を登録できません。このキーの組み合わせは Windows の仮想デスクトップ切り替え用に予約されています。別のホットキーを選んでください。"
+    de: "Hotkey {0} kann nicht registriert werden: Windows reserviert diese Tastenkombination zum Wechseln virtueller Desktops. Wähle einen anderen Hotkey."
+    fr: "Impossible d'enregistrer le raccourci {0} : Windows réserve cette combinaison au changement de bureau virtuel. Choisissez un autre raccourci."
+  "Cannot register hotkey {0}: this key combination is already in use. Choose another hotkey.":
+    ko: "단축키 {0}을(를) 등록할 수 없습니다. 이 키 조합은 이미 사용 중입니다. 다른 단축키를 선택하세요."
+    zh-CN: "无法注册热键 {0}: 此组合键已被占用, 请更换热键."
+    zh-TW: "無法註冊快速鍵 {0}: 此組合鍵已被佔用, 請更換快速鍵."
+    es: "No se puede registrar el atajo {0}: esta combinación ya está en uso. Elija otro atajo."
+    ja: "ホットキー {0} を登録できません。このキーの組み合わせは既に使用されています。別のホットキーを選んでください。"
+    de: "Hotkey {0} kann nicht registriert werden: Diese Tastenkombination wird bereits verwendet. Wähle einen anderen Hotkey."
+    fr: "Impossible d'enregistrer le raccourci {0} : cette combinaison est déjà utilisée. Choisissez un autre raccourci."
+  "Could not register hotkey {0}":
+    ko: "단축키 {0}을(를) 등록하지 못했습니다"
+    zh-CN: "无法注册热键 {0}"
+    zh-TW: "無法註冊快速鍵 {0}"
+    es: "No se pudo registrar el atajo {0}"
+    ja: "ホットキー {0} を登録できませんでした"
+    de: "Hotkey {0} konnte nicht registriert werden"
+    fr: "Impossible d'enregistrer le raccourci {0}"

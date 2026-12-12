@@ -1,0 +1,252 @@
+defaultLocale: zh-CN
+cmd:
+  帮助:
+    ko: "도움말 .help 단축키 만들기 .단축키"
+    en: "Help .help create hotkeys .Shortcuts"
+    zh-TW: "幫助 .help 建立快速鍵 .快速鍵"
+    ja: "ヘルプ .help ホットキー作成 .ショートカット"
+    es: "Ayuda .help crear teclas rápidas .Atajos"
+    de: "Hilfe .help Hotkeys erstellen .Tastenkürzel"
+    fr: "Aide .help créer des raccourcis clavier .Raccourcis"
+    "@tips":
+      ko: "\n### • 예제\n• ctrl+x.scs\n  '\n  !!///!! Code //프로세스 이름// \n  //...//\n  '\n  '\n  명령 형식 참고: `帮助 快捷输入`\n  `> publishRequest` ➞ 브로드캐스트로 처리됨\n  '\n• ctrl+x.js\n  'js\n  async function main({context, child}) {\n    let {title} = context\n    switch (child) {\n      case 'process':\n        ...\n        break\n    }\n  }\n  '\n\n• demo.js\n  'js\n  async function main({context, child}) {\n    let {title} = context\n    switch (child) {\n      case 'ctrl+x':\n        // >> process|p2\n        ...\n        break\n    }\n  }\n  '\n• 우선순위: //hotkey.//js > //hotkey.//scs\n• 특수 단축키 이름:\n  `mouse-right` 마우스 오른쪽 버튼\n   \n"
+      en: |2+
+        
+        ### • Examples
+        • ctrl+x.scs
+          '
+          !!///!! Code //process name// 
+          //...//
+          '
+          '
+          Command format: see `帮助 快捷输入`
+          `> publishRequest` ➞ handled by broadcast
+          '
+        • ctrl+x.js
+          'js
+          async function main({context, child}) {
+            let {title} = context
+            switch (child) {
+              case 'process':
+                ...
+                break
+            }
+          }
+          '
+        
+        • demo.js
+          'js
+          async function main({context, child}) {
+            let {title} = context
+            switch (child) {
+              case 'ctrl+x':
+                // >> process|p2
+                ...
+                break
+            }
+          }
+          '
+        • Priority: //hotkey.//js > //hotkey.//scs
+        • Special hotkey names:
+          `mouse-right` right mouse button
+           
+      zh-TW: |2+
+        
+        ### • 範例
+        • ctrl+x.scs
+          '
+          !!///!! Code //處理程序名稱// 
+          //...//
+          '
+          '
+          命令格式: 參照`帮助 快捷输入`
+          `> publishRequest` ➞ 由廣播處理
+          '
+        • ctrl+x.js
+          'js
+          async function main({context, child}) {
+            let {title} = context
+            switch (child) {
+              case 'process':
+                ...
+                break
+            }
+          }
+          '
+        
+        • demo.js
+          'js
+          async function main({context, child}) {
+            let {title} = context
+            switch (child) {
+              case 'ctrl+x':
+                // >> process|p2
+                ...
+                break
+            }
+          }
+          '
+        • 優先級: //hotkey.//js > //hotkey.//scs
+        • 特殊快速鍵名稱:
+          `mouse-right`滑鼠右鍵
+           
+      es: |2+
+        
+        ### • Ejemplos
+        • ctrl+x.scs
+          '
+          !!///!! Code //nombre del proceso// 
+          //...//
+          '
+          '
+          Formato del comando: consultar `帮助 快捷输入`
+          `> publishRequest` ➞ procesado mediante difusión
+          '
+        • ctrl+x.js
+          'js
+          async function main({context, child}) {
+            let {title} = context
+            switch (child) {
+              case 'process':
+                ...
+                break
+            }
+          }
+          '
+        
+        • demo.js
+          'js
+          async function main({context, child}) {
+            let {title} = context
+            switch (child) {
+              case 'ctrl+x':
+                // >> process|p2
+                ...
+                break
+            }
+          }
+          '
+        • Prioridad: //hotkey.//js > //hotkey.//scs
+        • Nombres especiales de teclas rápidas:
+          `mouse-right` botón derecho del ratón
+           
+      ja: |2+
+        
+        ### • 例
+        • ctrl+x.scs
+          '
+          !!///!! Code //プロセス名// 
+          //...//
+          '
+          '
+          コマンド形式: 参照`帮助 快捷输入`
+          `> publishRequest` ➞ ブロードキャストで処理
+          '
+        • ctrl+x.js
+          'js
+          async function main({context, child}) {
+            let {title} = context
+            switch (child) {
+              case 'process':
+                ...
+                break
+            }
+          }
+          '
+        
+        • demo.js
+          'js
+          async function main({context, child}) {
+            let {title} = context
+            switch (child) {
+              case 'ctrl+x':
+                // >> process|p2
+                ...
+                break
+            }
+          }
+          '
+        • 優先度: //hotkey.//js > //hotkey.//scs
+        • 特殊なホットキー名:
+          `mouse-right`マウスの右ボタン
+           
+      de: |2+
+        
+        ### • Beispiele
+        • ctrl+x.scs
+          '
+          !!///!! Code //Prozessname// 
+          //...//
+          '
+          '
+          Befehlsformat: siehe `帮助 快捷输入`
+          `> publishRequest` ➞ per Broadcast verarbeitet
+          '
+        • ctrl+x.js
+          'js
+          async function main({context, child}) {
+            let {title} = context
+            switch (child) {
+              case 'process':
+                ...
+                break
+            }
+          }
+          '
+        
+        • demo.js
+          'js
+          async function main({context, child}) {
+            let {title} = context
+            switch (child) {
+              case 'ctrl+x':
+                // >> process|p2
+                ...
+                break
+            }
+          }
+          '
+        • Priorität: //hotkey.//js > //hotkey.//scs
+        • Besondere Hotkey-Namen:
+          `mouse-right` rechte Maustaste
+           
+      fr: |2+
+        
+        ### • Exemples
+        • ctrl+x.scs
+          '
+          !!///!! Code //nom du processus// 
+          //...//
+          '
+          '
+          Format de commande: voir `帮助 快捷输入`
+          `> publishRequest` ➞ traité par diffusion
+          '
+        • ctrl+x.js
+          'js
+          async function main({context, child}) {
+            let {title} = context
+            switch (child) {
+              case 'process':
+                ...
+                break
+            }
+          }
+          '
+        
+        • demo.js
+          'js
+          async function main({context, child}) {
+            let {title} = context
+            switch (child) {
+              case 'ctrl+x':
+                // >> process|p2
+                ...
+                break
+            }
+          }
+          '
+        • Priorité: //hotkey.//js > //hotkey.//scs
+        • Noms de raccourcis spéciaux:
+          `mouse-right` bouton droit de la souris
+           

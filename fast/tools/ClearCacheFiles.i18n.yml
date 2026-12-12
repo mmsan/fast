@@ -1,0 +1,18 @@
+defaultLocale: zh-CN
+cmd:
+  清理-缓存文件:
+    ko: "캐시-파일-정리 .캐시-파일-비우기"
+    en: "Clear-cache-files .Empty-cache-files"
+    zh-TW: "清理-快取檔案 .清空-快取檔案 "
+    ja: "キャッシュファイル-削除 .キャッシュファイル-消去 "
+    es: "Limpiar-archivos-caché .Vaciar-archivos-caché "
+    de: "Cache-Dateien-löschen .Cache-Dateien-bereinigen "
+    fr: "Vider-fichiers-cache .Nettoyer-fichiers-cache "
+    "@tip":
+      ko: "temp/FastGoTo/* 아래의 모든 파일을 삭제합니다."
+      en: "Clear all files under temp/FastGoTo/*."
+      zh-TW: "清除 temp/FastGoTo/* 中的所有檔案。"
+      es: "Borra todos los archivos de temp/FastGoTo/*."
+      ja: "temp/FastGoTo/* 内のファイルをすべて削除します。"
+      de: "Löscht alle Dateien unter temp/FastGoTo/*."
+      fr: "Supprime tous les fichiers sous temp/FastGoTo/*."

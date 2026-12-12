@@ -1,0 +1,9 @@
+Noto Sans SC Regular
+Version: Version 2.004;hotconv 1.0.118;makeotfexe 2.5.65603
+
+© 2014-2021 Adobe (http://www.adobe.com/).
+
+Noto is a trademark of Google Inc.
+
+Redistributed unmodified under the SIL Open Font License, Version 1.1.
+See NotoSansSC-LICENSE.txt for the complete license.

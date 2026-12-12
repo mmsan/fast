@@ -1,0 +1,18 @@
+﻿<Window x:Class="getMousePoint.GetMousePointWindowMsg"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:fast.tools"
+        WindowStyle="None"
+        Width="40" Height="40" 
+        Background="#01FFFFFF" AllowsTransparency="True"
+        mc:Ignorable="d"
+        Topmost="True"
+        MouseLeftButtonUp="_OnMouseLeftButtonUp"
+        Title="GetMousePoint">
+    <Canvas Background="Transparent" Width="40" Height="40"  >
+        <Ellipse Name="ellipse" Stroke="#CC7800"  StrokeThickness="2" Width="40" Height="40" />
+
+    </Canvas>
+</Window>

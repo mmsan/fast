@@ -1,0 +1,1606 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="14.0" DefaultTargets="Build" TreatAsLocalProperty="OutDir;OutputPath" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="..\packages\Microsoft.SourceLink.GitHub.10.0.301\build\Microsoft.SourceLink.GitHub.props" Condition="Exists('..\packages\Microsoft.SourceLink.GitHub.10.0.301\build\Microsoft.SourceLink.GitHub.props')" />
+  <Import Project="..\packages\Microsoft.Build.Tasks.Git.10.0.301\build\Microsoft.Build.Tasks.Git.props" Condition="Exists('..\packages\Microsoft.Build.Tasks.Git.10.0.301\build\Microsoft.Build.Tasks.Git.props')" />
+  <Import Project="..\packages\Microsoft.SourceLink.Common.10.0.301\build\Microsoft.SourceLink.Common.props" Condition="Exists('..\packages\Microsoft.SourceLink.Common.10.0.301\build\Microsoft.SourceLink.Common.props')" />
+  <Import Project="..\packages\Grpc.Tools.2.83.0\build\Grpc.Tools.props" Condition="Exists('..\packages\Grpc.Tools.2.83.0\build\Grpc.Tools.props')" />
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <DisableFastUpToDateCheck>true</DisableFastUpToDateCheck>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{16C7C4D5-FAE1-4A38-BEB2-9A9DEDB4B8F0}</ProjectGuid>
+    <OutputType>WinExe</OutputType>
+    <StartupObject>fast.Program</StartupObject>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>fast</RootNamespace>
+    <AssemblyName>FastGoTo</AssemblyName>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <ProjectTypeGuids>{60dc8134-eba5-43b8-bcc9-bb4bc16c2548};{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}</ProjectTypeGuids>
+    <WarningLevel>4</WarningLevel>
+    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
+    <TargetFrameworkProfile />
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <IsWebBootstrapper>false</IsWebBootstrapper>
+    <NuGetPackageImportStamp>
+    </NuGetPackageImportStamp>
+    <PublishUrl>publish\</PublishUrl>
+    <Install>true</Install>
+    <InstallFrom>Disk</InstallFrom>
+    <UpdateEnabled>false</UpdateEnabled>
+    <UpdateMode>Foreground</UpdateMode>
+    <UpdateInterval>7</UpdateInterval>
+    <UpdateIntervalUnits>Days</UpdateIntervalUnits>
+    <UpdatePeriodically>false</UpdatePeriodically>
+    <UpdateRequired>false</UpdateRequired>
+    <MapFileExtensions>false</MapFileExtensions>
+    <OpenBrowserOnPublish>false</OpenBrowserOnPublish>
+    <ApplicationRevision>3</ApplicationRevision>
+    <ApplicationVersion>1.0.0.%2a</ApplicationVersion>
+    <UseApplicationTrust>false</UseApplicationTrust>
+    <CreateDesktopShortcut>true</CreateDesktopShortcut>
+    <ExcludeDeploymentUrl>true</ExcludeDeploymentUrl>
+    <PublishWizardCompleted>true</PublishWizardCompleted>
+    <BootstrapperEnabled>true</BootstrapperEnabled>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <PlatformTarget>x64</PlatformTarget>
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <OutDir>$(OutputPath)</OutDir>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+    <Prefer32Bit>false</Prefer32Bit>
+    <LangVersion>11</LangVersion>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <PlatformTarget>x64</PlatformTarget>
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <OutDir>$(OutputPath)</OutDir>
+    <DefineConstants>RELEASE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+    <Prefer32Bit>false</Prefer32Bit>
+    <LangVersion>11</LangVersion>
+  </PropertyGroup>
+  <PropertyGroup>
+    <ApplicationIcon>ico.ico</ApplicationIcon>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|x86'">
+    <DebugSymbols>true</DebugSymbols>
+    <OutputPath>bin\x86\Debug\</OutputPath>
+    <OutDir>$(OutputPath)</OutDir>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <DebugType>full</DebugType>
+    <PlatformTarget>x86</PlatformTarget>
+    <ErrorReport>prompt</ErrorReport>
+    <CodeAnalysisRuleSet>MinimumRecommendedRules.ruleset</CodeAnalysisRuleSet>
+    <Prefer32Bit>false</Prefer32Bit>
+    <LangVersion>11</LangVersion>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|x86'">
+    <OutputPath>bin\x86\Release\</OutputPath>
+    <OutDir>$(OutputPath)</OutDir>
+    <DefineConstants>TRACE;RELEASE</DefineConstants>
+    <Optimize>true</Optimize>
+    <DebugType>pdbonly</DebugType>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <ErrorReport>prompt</ErrorReport>
+    <CodeAnalysisRuleSet>MinimumRecommendedRules.ruleset</CodeAnalysisRuleSet>
+    <Prefer32Bit>false</Prefer32Bit>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <LangVersion>11</LangVersion>
+  </PropertyGroup>
+  <PropertyGroup>
+    <TargetZone>LocalIntranet</TargetZone>
+  </PropertyGroup>
+  <PropertyGroup>
+    <GenerateManifests>true</GenerateManifests>
+  </PropertyGroup>
+  <PropertyGroup />
+  <PropertyGroup />
+  <PropertyGroup />
+  <PropertyGroup />
+  <PropertyGroup>
+    <ManifestCertificateThumbprint>CF9DA1A0FCAE027D4F93C5CC08AF986CF1746390</ManifestCertificateThumbprint>
+  </PropertyGroup>
+  <PropertyGroup>
+  </PropertyGroup>
+  <PropertyGroup>
+    <SignManifests>false</SignManifests>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|x64'">
+    <PlatformTarget>x64</PlatformTarget>
+    <OutputPath>bin\x64\Debug\</OutputPath>
+    <OutDir>$(OutputPath)</OutDir>
+    <LangVersion>11</LangVersion>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|x64'">
+    <PlatformTarget>x64</PlatformTarget>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\x64\Release\</OutputPath>
+    <OutDir>$(OutputPath)</OutDir>
+    <DebugType>pdbonly</DebugType>
+    <LangVersion>11</LangVersion>
+    <DefineConstants>RELEASE</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|Win32'">
+    <LangVersion>11</LangVersion>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|Win32'">
+    <LangVersion>11</LangVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="AxInterop.WMPLib, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\WMPLib.1.0.0\lib\AxInterop.WMPLib.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="ChnCharInfo, Version=1.0.0.0, Culture=neutral, PublicKeyToken=18f031bd02e5e291, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\packages\XTSoft.Util.1.0.25\lib\ChnCharInfo.dll</HintPath>
+    </Reference>
+    <!-- QRCoder 1.8.1 is MIT licensed; package hash is pinned in nuget-packages.sha256.json. -->
+    <Reference Include="QRCoder">
+      <HintPath>..\packages\QRCoder.1.8.1\lib\net40\QRCoder.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="Emgu.CV.Bitmap, Version=4.5.5.4823, Culture=neutral, PublicKeyToken=7281126722ab4438, processorArchitecture=MSIL">
+      <HintPath>..\packages\Emgu.CV.Bitmap.4.5.5.4823\lib\netstandard2.0\Emgu.CV.Bitmap.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="Emgu.CV.Platform.NetStandard, Version=4.5.5.4823, Culture=neutral, PublicKeyToken=7281126722ab4438, processorArchitecture=MSIL">
+      <HintPath>..\packages\Emgu.CV.4.5.5.4823\lib\netstandard2.0\Emgu.CV.Platform.NetStandard.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="ExCSS, Version=4.3.0.0, Culture=neutral, PublicKeyToken=bdbe16be9b936b9a, processorArchitecture=MSIL">
+      <HintPath>..\packages\ExCSS.4.3.0\lib\net48\ExCSS.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="Google.Protobuf, Version=3.35.1.0, Culture=neutral, PublicKeyToken=a7d26565bac4d604, processorArchitecture=MSIL">
+      <HintPath>..\packages\Google.Protobuf.3.35.1\lib\net45\Google.Protobuf.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="Grpc.Core, Version=2.0.0.0, Culture=neutral, PublicKeyToken=d754f35622e28bad, processorArchitecture=MSIL">
+      <HintPath>..\packages\Grpc.Core.2.46.6\lib\net45\Grpc.Core.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="Grpc.Core.Api, Version=2.0.0.0, Culture=neutral, PublicKeyToken=d754f35622e28bad, processorArchitecture=MSIL">
+      <HintPath>..\packages\Grpc.Core.Api.2.46.6\lib\net45\Grpc.Core.Api.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="Grpc.Reflection, Version=2.0.0.0, Culture=neutral, PublicKeyToken=d754f35622e28bad, processorArchitecture=MSIL">
+      <HintPath>..\packages\Grpc.Reflection.2.46.6\lib\net45\Grpc.Reflection.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="Interop.WMPLib, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\WMPLib.1.0.0\lib\Interop.WMPLib.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="JiebaNet.Segmenter, Version=0.42.2.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\jieba.NET.0.42.2\lib\net45\JiebaNet.Segmenter.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="log4net, Version=3.4.0.0, Culture=neutral, PublicKeyToken=669e0ddf0bb1aa2a, processorArchitecture=MSIL">
+      <HintPath>..\packages\log4net.3.4.0\lib\net462\log4net.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="Microsoft.Extensions.Logging.Abstractions, Version=3.1.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Extensions.Logging.Abstractions.3.1.0\lib\netstandard2.0\Microsoft.Extensions.Logging.Abstractions.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="Microsoft.Win32.Primitives, Version=4.0.2.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Win32.Primitives.4.3.0\lib\net46\Microsoft.Win32.Primitives.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="Microsoft.WindowsAPICodePack, Version=1.1.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.WindowsAPICodePack-Core.1.1.0.2\lib\Microsoft.WindowsAPICodePack.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="Microsoft.WindowsAPICodePack.Shell, Version=1.1.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.WindowsAPICodePack-Shell.1.1.0.0\lib\Microsoft.WindowsAPICodePack.Shell.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="NCrontab, Version=3.2.20120.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\ncrontab.3.3.0\lib\net35\NCrontab.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
+      <HintPath>..\packages\Newtonsoft.Json.13.0.3\lib\net45\Newtonsoft.Json.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="ServiceStack.Common, Version=3.9.71.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\ServiceStack.Common.3.9.71\lib\net35\ServiceStack.Common.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="ServiceStack.Interfaces, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\ServiceStack.Common.3.9.71\lib\net35\ServiceStack.Interfaces.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="ServiceStack.Text, Version=3.9.71.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\ServiceStack.Text.3.9.71\lib\net35\ServiceStack.Text.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.Data.SQLite, Version=1.0.119.0, Culture=neutral, PublicKeyToken=db937bc2d44ff139, processorArchitecture=MSIL">
+      <HintPath>..\packages\Stub.System.Data.SQLite.Core.NetFramework.1.0.119.0\lib\net46\System.Data.SQLite.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="Microsoft.ML.OnnxRuntime, Version=1.23.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.ML.OnnxRuntime.Managed.1.23.0\lib\netstandard2.0\Microsoft.ML.OnnxRuntime.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="ShimSkiaSharp, Version=3.0.4.0, Culture=neutral, PublicKeyToken=dafe96fe6c845a74, processorArchitecture=MSIL">
+      <HintPath>..\packages\ShimSkiaSharp.3.0.4\lib\net461\ShimSkiaSharp.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="SkiaSharp, Version=3.119.0.0, Culture=neutral, PublicKeyToken=0738eb9f132ed756, processorArchitecture=MSIL">
+      <HintPath>..\packages\SkiaSharp.3.119.0\lib\net462\SkiaSharp.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="SkiaSharp.Views.Desktop.Common, Version=3.119.0.0, Culture=neutral, PublicKeyToken=0738eb9f132ed756, processorArchitecture=MSIL">
+      <HintPath>..\packages\SkiaSharp.Views.Desktop.Common.3.119.0\lib\net462\SkiaSharp.Views.Desktop.Common.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="slf4net, Version=0.1.14.1, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\slf4net.0.1.14.1\lib\net35\slf4net.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="slf4net.log4net, Version=0.1.32.1, Culture=neutral, PublicKeyToken=592edb3b6b36b5ba, processorArchitecture=MSIL">
+      <HintPath>..\packages\slf4net.log4net.0.1.32.1\lib\net35\slf4net.log4net.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="Svg.Custom, Version=3.0.3.0, Culture=neutral, PublicKeyToken=dafe96fe6c845a74, processorArchitecture=MSIL">
+      <HintPath>..\packages\Svg.Custom.3.0.3\lib\netstandard2.0\Svg.Custom.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="Svg.Model, Version=3.0.3.0, Culture=neutral, PublicKeyToken=dafe96fe6c845a74, processorArchitecture=MSIL">
+      <HintPath>..\packages\Svg.Model.3.0.3\lib\net461\Svg.Model.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="Svg.Skia, Version=3.0.3.0, Culture=neutral, PublicKeyToken=dafe96fe6c845a74, processorArchitecture=MSIL">
+      <HintPath>..\packages\Svg.Skia.3.0.3\lib\net461\Svg.Skia.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System" />
+    <Reference Include="System.AppContext, Version=4.1.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.AppContext.4.3.0\lib\net463\System.AppContext.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.Buffers, Version=4.0.5.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Buffers.4.6.1\lib\net462\System.Buffers.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.ComponentModel.Composition" />
+    <Reference Include="System.Configuration" />
+    <Reference Include="System.Console, Version=4.0.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Console.4.3.0\lib\net46\System.Console.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.Data" />
+    <Reference Include="System.Diagnostics.Tracing, Version=4.1.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Diagnostics.Tracing.4.3.0\lib\net462\System.Diagnostics.Tracing.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Drawing.Common, Version=6.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Drawing.Common.6.0.0\lib\net461\System.Drawing.Common.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.Drawing.Primitives, Version=4.0.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Drawing.Primitives.4.3.0\lib\net45\System.Drawing.Primitives.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.Globalization.Calendars, Version=4.0.2.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Globalization.Calendars.4.3.0\lib\net46\System.Globalization.Calendars.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.IO, Version=4.1.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.IO.4.3.0\lib\net462\System.IO.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.IO.Compression, Version=4.1.2.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.IO.Compression.4.3.0\lib\net46\System.IO.Compression.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.IO.Compression.FileSystem" />
+    <Reference Include="System.IO.Compression.ZipFile, Version=4.0.2.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.IO.Compression.ZipFile.4.3.0\lib\net46\System.IO.Compression.ZipFile.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.IO.FileSystem, Version=4.0.2.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.IO.FileSystem.4.3.0\lib\net46\System.IO.FileSystem.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.IO.FileSystem.Primitives, Version=4.0.2.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.IO.FileSystem.Primitives.4.3.0\lib\net46\System.IO.FileSystem.Primitives.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.Linq, Version=4.1.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Linq.4.3.0\lib\net463\System.Linq.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.Linq.Expressions, Version=4.1.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Linq.Expressions.4.3.0\lib\net463\System.Linq.Expressions.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.Management" />
+    <Reference Include="System.Memory, Version=4.0.5.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Memory.4.6.3\lib\net462\System.Memory.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.Net.Http" />
+    <Reference Include="System.Net.Sockets, Version=4.1.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Net.Sockets.4.3.0\lib\net46\System.Net.Sockets.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.Numerics" />
+    <Reference Include="System.Numerics.Vectors, Version=4.1.6.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Numerics.Vectors.4.6.1\lib\net462\System.Numerics.Vectors.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.Reactive, Version=5.0.0.0, Culture=neutral, PublicKeyToken=94bc3704cddfc263, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Reactive.5.0.0\lib\net472\System.Reactive.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.Reflection, Version=4.1.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Reflection.4.3.0\lib\net462\System.Reflection.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.Runtime, Version=4.1.1.1, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Runtime.4.3.1\lib\net462\System.Runtime.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.Runtime.Caching" />
+    <Reference Include="System.Runtime.CompilerServices.Unsafe, Version=6.0.3.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Runtime.CompilerServices.Unsafe.6.1.2\lib\net462\System.Runtime.CompilerServices.Unsafe.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.Runtime.Extensions, Version=4.1.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Runtime.Extensions.4.3.0\lib\net462\System.Runtime.Extensions.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.Runtime.InteropServices, Version=4.1.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Runtime.InteropServices.4.3.0\lib\net463\System.Runtime.InteropServices.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.Runtime.InteropServices.RuntimeInformation, Version=4.0.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Runtime.InteropServices.RuntimeInformation.4.3.0\lib\net45\System.Runtime.InteropServices.RuntimeInformation.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.Runtime.Serialization" />
+    <Reference Include="System.Security" />
+    <Reference Include="System.Security.Cryptography.Algorithms, Version=4.2.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Security.Cryptography.Algorithms.4.3.0\lib\net463\System.Security.Cryptography.Algorithms.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.Security.Cryptography.Encoding, Version=4.0.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Security.Cryptography.Encoding.4.3.0\lib\net46\System.Security.Cryptography.Encoding.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.Security.Cryptography.Primitives, Version=4.0.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Security.Cryptography.Primitives.4.3.0\lib\net46\System.Security.Cryptography.Primitives.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.Security.Cryptography.X509Certificates, Version=4.1.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Security.Cryptography.X509Certificates.4.3.0\lib\net461\System.Security.Cryptography.X509Certificates.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.Text.Encodings.Web, Version=6.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Text.Encodings.Web.6.0.0\lib\net461\System.Text.Encodings.Web.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.Threading.Tasks.Extensions, Version=4.2.0.1, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Threading.Tasks.Extensions.4.5.4\lib\net461\System.Threading.Tasks.Extensions.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.Web" />
+    <Reference Include="System.Web.Extensions" />
+    <Reference Include="System.Windows" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Xml" />
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="System.Xaml">
+      <RequiredTargetFramework>4.0</RequiredTargetFramework>
+    </Reference>
+    <Reference Include="System.Xml.ReaderWriter, Version=4.1.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Xml.ReaderWriter.4.3.0\lib\net46\System.Xml.ReaderWriter.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="UIAutomationClient" />
+    <Reference Include="UIAutomationTypes" />
+    <Reference Include="Microsoft.Web.WebView2.Core">
+      <HintPath>..\packages\Microsoft.Web.WebView2.1.0.4314.35\lib\net462\Microsoft.Web.WebView2.Core.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="Microsoft.Web.WebView2.Wpf">
+      <HintPath>..\packages\Microsoft.Web.WebView2.1.0.4314.35\lib\net462\Microsoft.Web.WebView2.Wpf.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="WindowsBase" />
+    <Reference Include="PresentationCore" />
+    <Reference Include="PresentationFramework" />
+    <Reference Include="WindowsFormsIntegration" />
+    <Reference Include="WpfMath, Version=2.1.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\WpfMath.2.1.0\lib\net462\WpfMath.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="XamlFlair.WPF, Version=1.2.13.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\XamlFlair.WPF.1.2.13\lib\net48\XamlFlair.WPF.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="XamlMath.Shared, Version=2.1.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\XamlMath.Shared.2.1.0\lib\net462\XamlMath.Shared.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="XTSoft.Util, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\XTSoft.Util.1.0.25\lib\XTSoft.Util.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="YamlDotNet, Version=16.0.0.0, Culture=neutral, PublicKeyToken=ec19458f3c15af5e, processorArchitecture=MSIL">
+      <HintPath>..\packages\YamlDotNet.16.3.0\lib\net47\YamlDotNet.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <ApplicationDefinition Include="App.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </ApplicationDefinition>
+    <Compile Include="common\CredentialVault.cs" />
+    <Compile Include="common\ManualClipboard.cs" />
+    <Compile Include="common\ClipPastePayload.cs" />
+    <Compile Include="common\AppUpdates.cs" />
+    <Compile Include="common\NativeDomainCrypto.cs" />
+    <Compile Include="common\HostDataProtection.cs" />
+    <Compile Include="common\LocalContentEncryption.cs" />
+    <Compile Include="common\NodeServiceSession.cs" />
+    <Compile Include="common\NodeProcessIdentity.cs" />
+    <Compile Include="common\LocalBridgeBootstrap.cs" />
+    <Compile Include="common\LocalBridgeProcess.cs" />
+    <Compile Include="..\FastHelper\LocalBridgePipe.cs">
+      <Link>common\LocalBridgePipe.cs</Link>
+    </Compile>
+    <Compile Include="common\ProtectedSettingsStore.cs" />
+    <Compile Include="common\GoogleSubscriptionCache.cs" />
+    <Compile Include="common\LicenseServiceClient.cs" />
+    <Compile Include="common\LicenseRuntime.cs" />
+    <Compile Include="common\LicenseRuntime.Account.cs" />
+    <Compile Include="common\AccountDeviceKey.cs" />
+    <Compile Include="common\ForegroundStatusPoll.cs" />
+    <Compile Include="common\LicenseRuntime.WeChatPayment.cs" />
+    <Compile Include="common\LicenseRuntime.Recovery.cs" />
+    <Compile Include="common\LicensePaidRecovery.cs" />
+    <Compile Include="common\LicenseTransportCodec.cs" />
+    <Compile Include="common\LicenseTransportStore.cs" />
+    <Compile Include="controls\SettingsFormControls.cs" />
+    <Compile Include="controls\ColorSpectrumPicker.cs" />
+    <Compile Include="controls\GroupedValuesEditor.cs" />
+    <Compile Include="controls\NativePathPicker.cs" />
+    <Compile Include="controls\WindowTitleButtons.xaml.cs">
+      <DependentUpon>WindowTitleButtons.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="controls\FontChainPicker.xaml.cs">
+      <DependentUpon>FontChainPicker.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="common\utils\Container.cs" />
+    <Compile Include="sys\HotKey.cs" />
+    <Compile Include="common\utils\KeyValue.cs" />
+    <Compile Include="common\utils\MD5Code.cs" />
+    <Compile Include="common\utils\OcrService.cs" />
+    <Compile Include="common\utils\EncodingType.cs" />
+    <Compile Include="common\utils\InputCheck.cs" />
+    <Compile Include="loader\Copy.cs" />
+    <Compile Include="sys\MouseHook.cs" />
+    <Compile Include="sys\AutoRun.cs" />
+    <Compile Include="MarkdownRenderer.cs" />
+    <Compile Include="FormulaSvg.cs" />
+    <Compile Include="FormulaRuntimeManager.cs" />
+    <Compile Include="Pinyin.cs" />
+    <Compile Include="common\EmitHandler.cs" />
+    <Compile Include="common\ScriptFeatureMetadata.cs" />
+    <Compile Include="common\ScriptYamlConfiguration.cs" />
+    <Compile Include="common\ScriptOriginMetadata.cs" />
+    <Compile Include="common\ScriptPackageService.cs" />
+    <Compile Include="common\ScriptPackageUtilities.cs" />
+    <Compile Include="common\ScriptPackageData.cs" />
+    <Compile Include="common\ScriptPackageDependencies.cs" />
+    <Compile Include="common\ScriptPackageInstaller.cs" />
+    <Compile Include="common\ScriptPackageFileTransaction.cs" />
+    <Compile Include="common\ScriptPackageHostBarrier.cs" />
+    <Compile Include="common\ScriptPackageReceipts.cs" />
+    <Compile Include="common\ScriptPackageRuntime.cs" />
+    <Compile Include="common\ConfigurationPackageReceipts.cs" />
+    <Compile Include="common\ScriptPackageOpenRequest.cs" />
+    <Compile Include="common\ScriptPackageStartup.cs" />
+    <Compile Include="tools\ScriptPackageWindow.cs">
+      <DependentUpon>ScriptPackageWindow.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="common\ScriptConfigurationService.cs" />
+    <Compile Include="common\ConfigurationRuntimeBridge.cs" />
+    <Compile Include="common\NativeApiScopeEditorSession.cs" />
+    <Compile Include="common\EmbeddedApiDeviceLease.cs" />
+    <Compile Include="common\NodeContentSources.cs" />
+    <Compile Include="common\NodeContentSources.Work.cs" />
+    <Compile Include="common\ConfigurationBrowserSessions.cs" />
+    <Compile Include="common\ConfigurationBrowserSessionStore.cs" />
+    <Compile Include="common\ConfigurationBrowserSessionBridge.cs" />
+    <Compile Include="common\ConfigurationBackupBridge.cs" />
+    <Compile Include="common\ConfigurationUnifiedBackupPublisher.cs" />
+    <Compile Include="common\ConfigurationUnifiedRecovery.cs" />
+    <Compile Include="common\ConfigurationBackupRetainedSecrets.cs" />
+    <Compile Include="common\ConfigurationBackupCustody.cs" />
+    <Compile Include="common\ConfigurationVaultRecovery.cs" />
+    <Compile Include="common\ConfigurationBackupFiles.cs" />
+    <Compile Include="common\ConfigurationBackupMetadata.cs" />
+    <Compile Include="common\ConfigurationProtectedDigest.cs" />
+    <Compile Include="common\ConfigurationIdentityBackupBindings.cs" />
+    <Compile Include="common\ConfigurationScriptIdentity.cs" />
+    <Compile Include="common\ConfigurationScriptCopySources.cs" />
+    <Compile Include="common\PythonScriptIdentitySources.cs" />
+    <Compile Include="common\PythonScriptIdentityBridge.cs" />
+    <EmbeddedResource Include="common\PythonScriptMetadataProbe.py"><LogicalName>fast.PythonScriptMetadataProbe.py</LogicalName></EmbeddedResource>
+    <Compile Include="common\ConfigurationScriptCopyBarrier.cs" />
+    <Compile Include="common\ConfigurationScriptCopyBridge.cs" />
+    <Compile Include="common\ConfigurationScriptTrust.cs" />
+    <Compile Include="common\ConfigurationScriptTrustTransactions.cs" />
+    <Compile Include="common\ConfigurationScriptTrustSources.cs" />
+    <Compile Include="common\ConfigurationScriptTrustBridge.cs" />
+    <Compile Include="common\ConfigurationRuntimeEffects.cs" />
+    <Compile Include="common\ConfigurationBrowserLauncher.cs" />
+    <Compile Include="common\ConfigurationRuntimeObservations.cs" />
+    <Compile Include="common\ConfigurationInstallationReview.cs" />
+    <Compile Include="common\ScriptDevelopmentPolicy.cs" />
+    <Compile Include="common\ScriptTrustManifest.cs" />
+    <Compile Include="tools\ScriptConfigurationWindow.cs" />
+    <Compile Include="tools\ApiDeviceAuthorizationWindow.cs" />
+    <Compile Include="tools\NativeApiScopeEditor.cs" />
+    <Compile Include="tools\EmbeddedApiDevicePanel.cs" />
+    <Compile Include="common\ApiDevicePairBroker.cs" />
+    <Compile Include="common\ApiDevicePairNative.cs" />
+    <Compile Include="common\NodeServiceSession.ApiPair.cs" />
+    <Compile Include="common\ApiDeviceGrantLedger.cs" />
+    <Compile Include="common\ApiDeviceCertificateFiles.cs" />
+    <Compile Include="common\ConfigurationApiIdentityBackup.cs" />
+    <Compile Include="common\ConfigurationApiCaReplacement.cs" />
+    <Compile Include="common\ConfigurationApiCertificateLifecycle.cs" />
+    <Compile Include="common\ConfigurationApiTlsSetup.cs" />
+    <Compile Include="common\WindowsApiTlsLan.cs" />
+    <Compile Include="common\NodeServiceSession.ApiTls.cs" />
+    <Compile Include="common\ApiDeviceAuthorizationNative.cs" />
+    <EmbeddedResource Include="security\ScriptTrustIssuer.xml" Condition="Exists('security\ScriptTrustIssuer.xml')">
+      <LogicalName>FastGoTo.ScriptTrustIssuer.xml</LogicalName>
+    </EmbeddedResource>
+    <Compile Include="common\GrpcMessageBus.cs" />
+    <Compile Include="common\SqliteStore.cs" />
+    <Compile Include="common\ScriptExecutionIdentity.cs" />
+    <Compile Include="common\KeyboardScancodeMap.cs" />
+    <Compile Include="common\KeyboardMappingService.cs" />
+    <Compile Include="common\KeyboardHookMapping.cs" />
+    <Compile Include="PublishRequest.cs" />
+    <Compile Include="cmds\PyCmdBean.cs" />
+    <Compile Include="F.Fast.cs" />
+    <Compile Include="F.cs" />
+    <Compile Include="F.Media.cs" />
+    <Compile Include="F.CommandContent.cs" />
+    <Compile Include="common\WindowsTerminalPolicy.cs" />
+    <Compile Include="common\WindowsTerminalInput.cs" />
+    <Compile Include="F.Runtime.cs" />
+    <Compile Include="loader\BrowserCmd.cs" />
+    <Compile Include="loader\Input.cs" />
+    <Compile Include="loader\Clip.cs" />
+    <Compile Include="loader\ClipFileStore.cs" />
+    <Compile Include="loader\Notes.cs" />
+    <Compile Include="loader\Python.cs" />
+    <Compile Include="loader\LoaderFileIdentity.cs" />
+    <Compile Include="loader\Loader.cs" />
+    <Compile Include="loader\Bat.cs" />
+    <Compile Include="cmds\ClipbaordContent.cs" />
+    <Compile Include="loader\ClipboardCmd.cs" />
+    <Compile Include="cmds\ClipboardReturntBean.cs" />
+    <Compile Include="cmds\ClipboardRunBean.cs" />
+    <Compile Include="cmds\ContextBean.cs" />
+    <Compile Include="cmds\FocusCmdReturnBean.cs" />
+    <Compile Include="cmds\FocusCmdContentBean.cs" />
+    <Compile Include="cmds\FocusCmdRunBean.cs" />
+    <Compile Include="loader\FocusCmd.cs" />
+    <Compile Include="cmds\JsCmdBean.cs" />
+    <Compile Include="cmds\JsResultBean.cs" />
+    <Compile Include="loader\Js.cs" />
+    <Compile Include="loader\Link.cs" />
+    <Compile Include="loader\PathCmd.cs" />
+    <Compile Include="loader\Shortcut.cs" />
+    <Compile Include="loader\ShortcutImportStack.cs" />
+    <Compile Include="loader\Tool.cs" />
+    <Compile Include="loader\TopPathCmd.cs" />
+    <Compile Include="loader\ToWindow.cs" />
+    <Compile Include="loader\HotkeyCmd.cs" />
+    <Compile Include="common\utils\InputHook.cs" />
+    <Compile Include="common\utils\AutoDotState.cs" />
+    <Compile Include="common\utils\ElevatedCtrlHelper.cs" />
+    <Compile Include="OkBox.xaml.cs">
+      <DependentUpon>OkBox.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="ConfirmDialog.xaml.cs">
+      <DependentUpon>ConfirmDialog.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="JapaneseSearchDownloadDialog.xaml.cs">
+      <DependentUpon>JapaneseSearchDownloadDialog.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="JapaneseSearchManager.cs" />
+    <Compile Include="ToastNotification.xaml.cs">
+      <DependentUpon>ToastNotification.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="ClipThread.xaml.cs">
+      <DependentUpon>ClipThread.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="common\utils\RichTextBoxSearchHelper.cs" />
+    <Compile Include="ShiftSpace.cs" />
+    <Compile Include="FastException.cs" />
+    <Compile Include="SilenceException.cs" />
+    <Compile Include="StateBox.xaml.cs">
+      <DependentUpon>StateBox.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="MsgBox.xaml.cs">
+      <DependentUpon>MsgBox.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="on\OnTopChanged.cs" />
+    <Compile Include="PinyinConvert.cs" />
+    <Compile Include="proto\Base.cs" />
+    <Compile Include="proto\Exe.cs" />
+    <Compile Include="proto\ExeGrpc.cs" />
+    <Compile Include="proto\Bus.cs" />
+    <Compile Include="proto\BusGrpc.cs" />
+    <Compile Include="proto\MessageBusImpl.cs" />
+    <Compile Include="proto\ExeImpl.cs" />
+    <Compile Include="common\JsGrpcClient.cs" />
+    <Compile Include="proto\Js.cs" />
+    <Compile Include="proto\JsGrpc.cs" />
+    <Compile Include="DbNote.cs" />
+    <Compile Include="DB.cs" />
+    <Compile Include="CmdBeanHandler.cs" />
+    <Compile Include="loader\Note.cs" />
+    <Compile Include="CopyText.xaml.cs">
+      <DependentUpon>CopyText.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Channels.cs" />
+    <Compile Include="db\DbHashOperator.cs" />
+    <Compile Include="RegexpConst.cs" />
+    <Compile Include="Search.cs" />
+    <Compile Include="Search.Content.cs" />
+    <Compile Include="Sound.cs" />
+    <Compile Include="SoundPlayer.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="SoundPlayer.Designer.cs">
+      <DependentUpon>SoundPlayer.cs</DependentUpon>
+    </Compile>
+    <Compile Include="TaskBeanHander.cs" />
+    <Compile Include="tools\ClearCacheFiles.cs" />
+    <Compile Include="tools\Command.xaml.cs">
+      <DependentUpon>Command.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="tools\HelpArg.cs" />
+    <Compile Include="tools\HelpAChar.cs" />
+    <Compile Include="tools\PinyinIEdit.cs" />
+    <Compile Include="tools\TurnHotkey.cs" />
+    <Compile Include="tools\HelpCode.cs" />
+    <Compile Include="StartupNavigation.cs" />
+    <Compile Include="tools\HelpFastKeys.cs" />
+    <Compile Include="tools\PinyinInfo.cs" />
+    <Compile Include="tools\CloseCmd.xaml.cs">
+      <DependentUpon>CloseCmd.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="tools\ClearCache.cs" />
+    <Compile Include="tools\HelpHotkey.cs" />
+    <Compile Include="tools\CommandAdmin.xaml.cs">
+      <DependentUpon>CommandAdmin.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="tools\CommandRuby.xaml.cs">
+      <DependentUpon>CommandRuby.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="tools\CountDwon15m.xaml.cs">
+      <DependentUpon>CountDwon15m.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="tools\CountDwon30m.xaml.cs">
+      <DependentUpon>CountDwon30m.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="tools\CountDwon20m.xaml.cs">
+      <DependentUpon>CountDwon20m.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="tools\HelpCopy.cs" />
+    <Compile Include="tools\ITool.cs" />
+    <Compile Include="tools\HelpNeed.cs" />
+    <Compile Include="tools\HelpInputScript.cs" />
+    <Compile Include="tools\HelpInput.cs" />
+    <Compile Include="tools\HelpCmd.cs" />
+    <Compile Include="tools\HelpShortcut.cs" />
+    <Compile Include="tools\States.xaml.cs">
+      <DependentUpon>States.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="tools\GetMousePointToTop.xaml.cs">
+      <DependentUpon>GetMousePointToTop.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="tools\PathEnvironment.cs" />
+    <Compile Include="tools\GetTopWindowMsg.xaml.cs">
+      <DependentUpon>GetTopWindowMsg.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="tools\ClipEditer.xaml.cs">
+      <DependentUpon>ClipEditer.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="tools\AddClip.xaml.cs">
+      <DependentUpon>AddClip.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="tools\ShowGrid.xaml.cs">
+      <DependentUpon>ShowGrid.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="tools\ShowInCmd.xaml.cs">
+      <DependentUpon>ShowInCmd.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="tools\JsMin.xaml.cs">
+      <DependentUpon>JsMin.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="tools\LinkWww.xaml.cs">
+      <DependentUpon>LinkWww.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="tools\LinkFocus.xaml.cs">
+      <DependentUpon>LinkFocus.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="tools\LinkEditer.xaml.cs">
+      <DependentUpon>LinkEditer.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="tools\PowerShell.xaml.cs">
+      <DependentUpon>PowerShell.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="tools\Cmder.xaml.cs">
+      <DependentUpon>Cmder.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="tools\Git.xaml.cs">
+      <DependentUpon>Git.xaml</DependentUpon>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Compile>
+    <Compile Include="tools\GetDirPath.xaml.cs">
+      <DependentUpon>GetDirPath.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="tools\OffAutoClose.xaml.cs">
+      <DependentUpon>OffAutoClose.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="tools\NoteEditer.xaml.cs">
+      <DependentUpon>NoteEditer.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="tools\DbKeys.xaml.cs">
+      <DependentUpon>DbKeys.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="tools\Restart.xaml.cs">
+      <DependentUpon>Restart.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="tools\Refresh.xaml.cs">
+      <DependentUpon>Refresh.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="tools\LogToday.xaml.cs">
+      <DependentUpon>LogToday.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="common\utils\DirVecClient.cs" />
+    <Compile Include="common\utils\Setting.cs" />
+    <Compile Include="common\utils\DisplayMonitorInfo.cs" />
+    <Compile Include="sys\MonitorControl.cs" />
+    <Compile Include="common\utils\MonitorDpiHelper.cs" />
+    <Compile Include="common\utils\PhysicalDpiWindowScaler.cs" />
+    <Compile Include="common\utils\DeviceManagement.cs" />
+    <Compile Include="common\utils\SystemAudio.cs" />
+    <Compile Include="common\utils\Cmd.cs" />
+    <Compile Include="common\utils\Image.cs" />
+    <Compile Include="common\utils\WindowChange.cs" />
+    <Compile Include="tools\ChangedRegionOverlay.cs" />
+    <Compile Include="common\utils\InputKeys.cs" />
+    <Compile Include="common\utils\Serial.cs" />
+    <Compile Include="common\utils\Json.cs" />
+    <Compile Include="common\utils\PrimaryScreen.cs" />
+    <Compile Include="common\utils\Runner.cs" />
+    <Compile Include="common\utils\SendKeys.cs" />
+    <Compile Include="common\utils\UTypes.cs" />
+    <Compile Include="common\utils\WindowApi.cs" />
+    <Compile Include="common\utils\WindowHelper.cs" />
+    <Compile Include="common\utils\YamlSettingsStore.cs" />
+    <Compile Include="common\utils\Yml.cs" />
+    <Compile Include="CmdBean.cs" />
+    <Compile Include="cmds\BatVar.cs" />
+    <Compile Include="cmds\CodeEdit.cs" />
+    <Compile Include="cmds\StatusBarToolAttribute.cs" />
+    <Compile Include="FindCmdResult.cs" />
+    <Compile Include="loader\StatusBarTool.cs" />
+    <Compile Include="cmds\ToolAttribute.cs" />
+    <Compile Include="EyeshieldWindow.xaml.cs">
+      <DependentUpon>EyeshieldWindow.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Log.cs" />
+    <Compile Include="I18nText.cs" />
+    <Compile Include="I18nResources.cs" />
+    <Compile Include="Settings.cs" />
+    <Compile Include="SettingsModel.cs" />
+    <Compile Include="SettingsService.cs" />
+    <Compile Include="TaskInit.cs" />
+    <Compile Include="tools\Args.cs" />
+    <Compile Include="tools\BlackForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="tools\BlackForm.Designer.cs">
+      <DependentUpon>BlackForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="tools\Noter.xaml.cs">
+      <DependentUpon>Noter.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="tools\Timer.xaml.cs">
+      <DependentUpon>Timer.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="tools\CountDwon10m.xaml.cs">
+      <DependentUpon>CountDwon10m.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="tools\CountDwon.xaml.cs">
+      <DependentUpon>CountDwon.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="tools\CreateShortcut.xaml.cs">
+      <DependentUpon>CreateShortcut.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="IconFont.cs" />
+    <Compile Include="TaskBean.cs" />
+    <Compile Include="TaskThread.cs" />
+    <Compile Include="TaskThread.WindowScan.cs" />
+    <Compile Include="WindowScanTracker.cs" />
+    <Compile Include="tools\CountDwon5m.xaml.cs">
+      <DependentUpon>CountDwon5m.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="tools\Editer.xaml.cs">
+      <DependentUpon>Editer.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="tools\GetColorForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="tools\GetColorForm.Designer.cs">
+      <DependentUpon>GetColorForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="tools\GetColor.xaml.cs">
+      <DependentUpon>GetColor.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="tools\GetKeyWindow.xaml.cs">
+      <DependentUpon>GetKeyWindow.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="tools\CredentialManagerWindow.xaml.cs">
+      <DependentUpon>CredentialManagerWindow.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="tools\EmbeddedWeChatLoginPanel.cs" />
+    <Compile Include="tools\LoginWindow.xaml.cs">
+      <DependentUpon>LoginWindow.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="tools\RecoveryPasswordDialog.xaml.cs">
+      <DependentUpon>RecoveryPasswordDialog.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="tools\CredentialImportConflictDialog.xaml.cs">
+      <DependentUpon>CredentialImportConflictDialog.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="tools\GetMousePointWindowMsg.xaml.cs">
+      <DependentUpon>GetMousePointWindowMsg.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="tools\GetMousePoint.xaml.cs">
+      <DependentUpon>GetMousePoint.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="tools\TopWindowWillNotAutoClose.xaml.cs">
+      <DependentUpon>TopWindowWillNotAutoClose.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="tools\Confuse.xaml.cs">
+      <DependentUpon>Confuse.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="tools\GetPath.xaml.cs">
+      <DependentUpon>GetPath.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="tools\Guid.xaml.cs">
+      <DependentUpon>Guid.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="tools\EditSetting.xaml.cs">
+      <DependentUpon>EditSetting.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="tools\Win32.cs" />
+    <Compile Include="TopWindowMsg.cs" />
+    <Page Include="CopyText.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="EyeshieldWindow.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="OkBox.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="ClipThread.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="StateBox.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="MsgBox.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="themes\ScrollViewer.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="themes\Input.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="controls\FontChainPicker.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="controls\WindowTitleButtons.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="themes\Theme.Dark.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="themes\Theme.Light.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="themes\Controls.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="tools\CloseCmd.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="tools\Command.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="tools\CommandAdmin.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="tools\CommandRuby.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="tools\CountDwon15m.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="tools\CountDwon30m.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="tools\CountDwon20m.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="tools\States.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="tools\GetMousePointToTop.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="tools\GetTopWindowMsg.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="tools\ClipEditer.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="tools\AddClip.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="tools\ShowGrid.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="tools\ShowInCmd.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="tools\JsMin.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="tools\LinkWww.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="tools\LinkFocus.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="tools\LinkEditer.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="tools\PowerShell.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="tools\Cmder.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="tools\Git.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Page>
+    <Page Include="tools\GetDirPath.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="tools\OffAutoClose.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="tools\NoteEditer.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="tools\DbKeys.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="tools\Noter.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="tools\Restart.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="tools\Refresh.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="tools\LogToday.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="tools\Timer.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="tools\CountDwon10m.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="tools\CountDwon.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="tools\CreateShortcut.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="MainWindow.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Compile Include="common\OpenServiceAuth.cs" />
+    <Compile Include="common\CoreHotkeys.cs" />
+    <Compile Include="common\ClipboardTransfer.cs" />
+    <Compile Include="common\GrpcPortBinding.cs" />
+    <Compile Include="common\ServiceEndpoints.cs" />
+    <Compile Include="common\HexoContentRollback.cs" />
+    <Compile Include="common\InstanceHandoff.cs" />
+    <Compile Include="Program.cs" />
+    <Compile Include="StartupRecoveryWindow.cs" />
+    <Compile Include="FirstUseConsentWindow.cs" />
+    <Compile Include="common\PendingSetupConsent.cs" />
+    <Compile Include="common\UninstallDataMaintenance.cs" />
+    <Compile Include="App.xaml.cs">
+      <DependentUpon>App.xaml</DependentUpon>
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="ThemeManager.cs" />
+    <Compile Include="FontManager.cs" />
+    <Compile Include="MainWindow.TemporaryInfo.cs" />
+    <Compile Include="MainWindow.FastStatus.cs" />
+    <Compile Include="common\FastStatusRequest.cs" />
+    <Compile Include="MainWindow.xaml.cs">
+      <DependentUpon>MainWindow.xaml</DependentUpon>
+      <SubType>Code</SubType>
+    </Compile>
+    <Page Include="tools\CountDwon5m.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="tools\Editer.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="tools\GetColor.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="tools\GetKeyWindow.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="tools\CredentialManagerWindow.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="tools\LoginWindow.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="tools\RecoveryPasswordDialog.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="tools\CredentialImportConflictDialog.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="ConfirmDialog.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="JapaneseSearchDownloadDialog.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="ToastNotification.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="tools\GetMousePointWindowMsg.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="tools\GetMousePoint.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="tools\TopWindowWillNotAutoClose.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="tools\Confuse.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="tools\GetPath.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="tools\Guid.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="tools\EditSetting.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="tools\ScriptPackageWindow.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Notify.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Properties\Resources.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Resources.resx</DependentUpon>
+    </Compile>
+    <Compile Include="Properties\Settings.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Settings.settings</DependentUpon>
+      <DesignTimeSharedInput>True</DesignTimeSharedInput>
+    </Compile>
+    <EmbeddedResource Include="SoundPlayer.resx">
+      <DependentUpon>SoundPlayer.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="tools\BlackForm.resx">
+      <DependentUpon>BlackForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Properties\Resources.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>Resources.Designer.cs</LastGenOutput>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="tools\GetColorForm.resx">
+      <DependentUpon>GetColorForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <None Include="app.manifest" />
+    <None Include="log4net.config">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="packages.config" />
+    <None Include="Properties\app.manifest" />
+    <None Include="Properties\Settings.settings">
+      <Generator>SettingsSingleFileGenerator</Generator>
+      <LastGenOutput>Settings.Designer.cs</LastGenOutput>
+    </None>
+    <AppDesigner Include="Properties\" />
+    <Resource Include="Resources\login-google.png" />
+    <Resource Include="Resources\login-wechat.png" />
+    <Resource Include="Resources\iconfont.ttf">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Resource>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="App.config">
+      <SubType>Designer</SubType>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="CmdBeanHandler.i18n.yml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="license-client.example.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="F.Fast.i18n.yml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="MainWindow.i18n.yml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="MsgBox.i18n.yml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="ConfirmDialog.i18n.yml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Notify.i18n.yml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Search.i18n.yml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="sys\HotKey.i18n.yml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="ShiftSpace.i18n.yml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="TaskThread.i18n.yml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="common\NodeServiceSession.i18n.yml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="common\utils\Serial.i18n.yml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="loader\Js.i18n.yml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="tools\GetKeyWindow.i18n.yml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="tools\AddClip.i18n.yml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="tools\ClearCache.i18n.yml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="tools\ClearCacheFiles.i18n.yml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="tools\CreateShortcut.i18n.yml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="tools\GetMousePointToTop.i18n.yml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="StartupNavigation.i18n.yml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="tools\HelpAChar.i18n.yml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="tools\HelpArg.i18n.yml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="tools\HelpCmd.i18n.yml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="tools\HelpCode.i18n.yml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="tools\HelpCopy.i18n.yml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="tools\HelpFastKeys.i18n.yml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="tools\HelpHotkey.i18n.yml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="tools\HelpInput.i18n.yml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="tools\HelpInputScript.i18n.yml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="tools\HelpNeed.i18n.yml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="tools\HelpShortcut.i18n.yml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="tools\Noter.i18n.yml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="tools\PinyinInfo.i18n.yml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="tools\ShowGrid.i18n.yml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="tools\States.i18n.yml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="tools\TurnHotkey.i18n.yml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="common\HexoContentRollback.i18n.yml"><CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory></Content>
+    <Content Include="tools\EditSetting.i18n.yml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="JapaneseSearchDownloadDialog.i18n.yml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="tools\ScriptPackageWindow.i18n.yml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="common\ConfigurationApiTlsSetup.i18n.yml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="common\ApiDevicePairNative.i18n.yml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="common\ApiDeviceAuthorizationNative.i18n.yml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="tools\ApiDeviceAuthorizationWindow.i18n.yml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\packages\Microsoft.Web.WebView2.1.0.4314.35\runtimes\win-x64\native\WebView2Loader.dll">
+      <Link>WebView2Loader.dll</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="tools\NativeApiScopeEditor.i18n.yml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="tools\ScriptConfigurationWindow.i18n.yml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="common\ConfigurationRuntimeEffects.i18n.yml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="common\ConfigurationUnifiedRecovery.i18n.yml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="common\ScriptConfigurationService.i18n.yml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="tools\CredentialManagerWindow.i18n.yml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="tools\LoginWindow.i18n.yml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="tools\RecoveryPasswordDialog.i18n.yml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="tools\CredentialImportConflictDialog.i18n.yml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="ico.ico">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+  <ItemGroup>
+    <BootstrapperPackage Include=".NETFramework,Version=v4.0">
+      <Visible>False</Visible>
+      <ProductName>Microsoft .NET Framework 4 %28x86 和 x64%29</ProductName>
+      <Install>true</Install>
+    </BootstrapperPackage>
+    <BootstrapperPackage Include="Microsoft.Net.Framework.3.5.SP1">
+      <Visible>False</Visible>
+      <ProductName>.NET Framework 3.5 SP1</ProductName>
+      <Install>false</Install>
+    </BootstrapperPackage>
+    <BootstrapperPackage Include="Microsoft.Windows.Installer.4.5">
+      <Visible>False</Visible>
+      <ProductName>Windows Installer 4.5</ProductName>
+      <Install>true</Install>
+    </BootstrapperPackage>
+  </ItemGroup>
+  <ItemGroup>
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="Resources\dict.txt">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <EmbeddedResource Include="dedede.mp3" />
+    <EmbeddedResource Include="$(InstallerPublicKeyPath)">
+      <LogicalName>FastGoTo.UpdatePublicKey.xml</LogicalName>
+    </EmbeddedResource>
+    <None Include="Resources\char_state_tab.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <Resource Include="Resources\fast.ttf">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Resource>
+    <Resource Include="Resources\fast2.ttf">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Resource>
+    <None Include="Resources\pos_prob_emit.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="Resources\pos_prob_start.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="Resources\pos_prob_trans.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="Resources\prob_emit.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="Resources\prob_trans.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <FileAssociation Include=".bat">
+      <Visible>False</Visible>
+      <Description>优化信息</Description>
+      <Progid>ico1</Progid>
+      <DefaultIcon>ico.ico</DefaultIcon>
+    </FileAssociation>
+    <FileAssociation Include=".tett">
+      <Visible>False</Visible>
+      <Description>sdf</Description>
+      <Progid>sdf</Progid>
+      <DefaultIcon>ico.ico</DefaultIcon>
+    </FileAssociation>
+  </ItemGroup>
+  <ItemGroup />
+  <ItemGroup>
+    <WCFMetadata Include="Connected Services\" />
+  </ItemGroup>
+  <PropertyGroup>
+    <FastRecoveryInputTest Condition="'$(FastRecoveryInputTest)' == ''">false</FastRecoveryInputTest>
+    <DefineConstants Condition="'$(FastRecoveryInputTest)' == 'true'">$(DefineConstants);FAST_RECOVERY_INPUT_TEST</DefineConstants>
+  </PropertyGroup>
+  <Target Name="ValidateRecoveryInputBuildMode" BeforeTargets="CoreCompile">
+    <Error Condition="'$(FastRecoveryInputTest)' != 'true' and '$(FastRecoveryInputTest)' != 'false'" Text="Invalid recovery input build policy." />
+    <Error Condition="'$(FastRecoveryInputTest)' != 'true' and $([System.String]::Copy('$(DefineConstants)').Contains('FAST_RECOVERY_INPUT_TEST'))" Text="Recovery input test symbol requires explicit test build policy." />
+    <Error Condition="'$(FastRecoveryInputTest)' == 'true' and ('$(SkipLocalDebugPublish)' != 'true' or '$(SkipLocalReleasePublish)' != 'true')" Text="Recovery input test builds must suppress local product deployment." />
+  </Target>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
+    <PropertyGroup>
+      <ErrorText>这台计算机上缺少此项目引用的 NuGet 程序包。使用“NuGet 程序包还原”可下载这些程序包。有关更多信息，请参见 http://go.microsoft.com/fwlink/?LinkID=322105。缺少的文件是 {0}。</ErrorText>
+    </PropertyGroup>
+    <Error Condition="!Exists('..\packages\Grpc.Tools.2.83.0\build\Grpc.Tools.props')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Grpc.Tools.2.83.0\build\Grpc.Tools.props'))" />
+    <Error Condition="!Exists('..\packages\Grpc.Tools.2.83.0\build\Grpc.Tools.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Grpc.Tools.2.83.0\build\Grpc.Tools.targets'))" />
+    <Error Condition="!Exists('..\packages\Microsoft.SourceLink.Common.10.0.301\build\Microsoft.SourceLink.Common.props')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Microsoft.SourceLink.Common.10.0.301\build\Microsoft.SourceLink.Common.props'))" />
+    <Error Condition="!Exists('..\packages\Microsoft.SourceLink.Common.10.0.301\build\Microsoft.SourceLink.Common.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Microsoft.SourceLink.Common.10.0.301\build\Microsoft.SourceLink.Common.targets'))" />
+    <Error Condition="!Exists('..\packages\SkiaSharp.NativeAssets.Win32.3.119.0\build\net462\SkiaSharp.NativeAssets.Win32.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\SkiaSharp.NativeAssets.Win32.3.119.0\build\net462\SkiaSharp.NativeAssets.Win32.targets'))" />
+    <Error Condition="!Exists('..\packages\Grpc.Core.2.46.6\build\net45\Grpc.Core.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Grpc.Core.2.46.6\build\net45\Grpc.Core.targets'))" />
+    <Error Condition="!Exists('..\packages\Microsoft.Build.Tasks.Git.10.0.301\build\Microsoft.Build.Tasks.Git.props')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Microsoft.Build.Tasks.Git.10.0.301\build\Microsoft.Build.Tasks.Git.props'))" />
+    <Error Condition="!Exists('..\packages\Microsoft.Build.Tasks.Git.10.0.301\build\Microsoft.Build.Tasks.Git.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Microsoft.Build.Tasks.Git.10.0.301\build\Microsoft.Build.Tasks.Git.targets'))" />
+    <Error Condition="!Exists('..\packages\Microsoft.SourceLink.GitHub.10.0.301\build\Microsoft.SourceLink.GitHub.props')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Microsoft.SourceLink.GitHub.10.0.301\build\Microsoft.SourceLink.GitHub.props'))" />
+    <Error Condition="!Exists('..\packages\Microsoft.SourceLink.GitHub.10.0.301\build\Microsoft.SourceLink.GitHub.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Microsoft.SourceLink.GitHub.10.0.301\build\Microsoft.SourceLink.GitHub.targets'))" />
+  </Target>
+  <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
+       Other similar extension points exist, see Microsoft.Common.targets.
+  <Target Name="BeforeBuild">
+  </Target>
+  <Target Name="AfterBuild">
+  </Target>
+  -->
+  <ItemGroup>
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\FastBroker\FastBroker.csproj">
+      <Project>{B48D4021-090A-49D5-BB0C-418960CE51E2}</Project>
+      <Name>FastBroker</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\FastContracts\FastContracts.csproj">
+      <Project>{A1D47AE2-8011-4FD9-8336-D260DE3FCA11}</Project>
+      <Name>FastContracts</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\FastHelper\fastHelper.csproj">
+      <Project>{DBE77AA0-A8DD-4208-864C-708AFF606F37}</Project>
+      <Name>fastHelper</Name>
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+      <SetConfiguration>Configuration=$(Configuration)</SetConfiguration>
+      <SetPlatform>Platform=x64</SetPlatform>
+    </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="..\packages\Microsoft.ML.OnnxRuntime.1.23.0\runtimes\win-x64\native\onnxruntime.dll">
+      <Link>onnxruntime.dll</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\packages\Microsoft.ML.OnnxRuntime.1.23.0\runtimes\win-x64\native\onnxruntime_providers_shared.dll">
+      <Link>onnxruntime_providers_shared.dll</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+  <Target Name="CopyOnnxRuntimeNative" AfterTargets="Build">
+    <Copy SourceFiles="..\packages\Microsoft.ML.OnnxRuntime.1.23.0\runtimes\win-x64\native\onnxruntime.dll;..\packages\Microsoft.ML.OnnxRuntime.1.23.0\runtimes\win-x64\native\onnxruntime_providers_shared.dll" DestinationFolder="$(TargetDir)" SkipUnchangedFiles="true" Condition="Exists('..\packages\Microsoft.ML.OnnxRuntime.1.23.0\runtimes\win-x64\native\onnxruntime.dll')" />
+  </Target>
+  <Target Name="CopyClosedCoreAssets" AfterTargets="Build" Condition="Exists('$(CorePackageDir)\FastGoToCore.exe')">
+    <PropertyGroup>
+      <CorePackageDir Condition="'$(CorePackageDir)' == ''">$(MSBuildProjectDirectory)\..\dependencies\core</CorePackageDir>
+    </PropertyGroup>
+    <ReadLinesFromFile File="$(MSBuildProjectDirectory)\..\FastBroker\CoreAssets.txt">
+      <Output TaskParameter="Lines" ItemName="ClosedCoreAsset" />
+    </ReadLinesFromFile>
+    <ItemGroup>
+      <ClosedCoreAsset Remove="FastGoTo.Japanese.Kuromoji.dll" />
+    </ItemGroup>
+    <Copy SourceFiles="@(ClosedCoreAsset->'$(CorePackageDir)\%(Identity)')" DestinationFiles="@(ClosedCoreAsset->'$(TargetDir)core\%(Identity)')" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="$(CorePackageDir)\FastGoTo.Japanese.Kuromoji.dll" DestinationFiles="$(TargetDir)core\FastGoTo.Japanese.Kuromoji.dll" SkipUnchangedFiles="true" Condition="Exists('$(CorePackageDir)\FastGoTo.Japanese.Kuromoji.dll')" />
+    <Delete Files="$(TargetDir)core\FastGoTo.Japanese.Kuromoji.dll" Condition="!Exists('$(CorePackageDir)\FastGoTo.Japanese.Kuromoji.dll')" />
+    <Delete Files="$(TargetDir)core\FastCore.exe;$(TargetDir)core\FastCore.exe.config" />
+  </Target>
+  <Import Project="..\packages\Grpc.Tools.2.83.0\build\Grpc.Tools.targets" Condition="Exists('..\packages\Grpc.Tools.2.83.0\build\Grpc.Tools.targets')" />
+  <Import Project="..\packages\Microsoft.SourceLink.Common.10.0.301\build\Microsoft.SourceLink.Common.targets" Condition="Exists('..\packages\Microsoft.SourceLink.Common.10.0.301\build\Microsoft.SourceLink.Common.targets')" />
+  <Import Project="..\packages\SkiaSharp.NativeAssets.Win32.3.119.0\build\net462\SkiaSharp.NativeAssets.Win32.targets" Condition="Exists('..\packages\SkiaSharp.NativeAssets.Win32.3.119.0\build\net462\SkiaSharp.NativeAssets.Win32.targets')" />
+  <Import Project="..\packages\Grpc.Core.2.46.6\build\net45\Grpc.Core.targets" Condition="Exists('..\packages\Grpc.Core.2.46.6\build\net45\Grpc.Core.targets')" />
+  <Import Project="..\packages\Stub.System.Data.SQLite.Core.NetFramework.1.0.119.0\build\net46\Stub.System.Data.SQLite.Core.NetFramework.targets" Condition="Exists('..\packages\Stub.System.Data.SQLite.Core.NetFramework.1.0.119.0\build\net46\Stub.System.Data.SQLite.Core.NetFramework.targets')" />
+  <Import Project="..\packages\Microsoft.Build.Tasks.Git.10.0.301\build\Microsoft.Build.Tasks.Git.targets" Condition="Exists('..\packages\Microsoft.Build.Tasks.Git.10.0.301\build\Microsoft.Build.Tasks.Git.targets')" />
+  <Import Project="..\packages\Microsoft.SourceLink.GitHub.10.0.301\build\Microsoft.SourceLink.GitHub.targets" Condition="Exists('..\packages\Microsoft.SourceLink.GitHub.10.0.301\build\Microsoft.SourceLink.GitHub.targets')" />
+  <Target Name="RemoveLegacyHostNativeAsset" AfterTargets="Build" Condition="Exists('$(TargetDir)FastBridge.dll')">
+    <Delete Files="$(TargetDir)FastBridge.dll" />
+  </Target>
+  <!-- Refresh shared APIs before VS resolves references, including a host-only build. -->
+  <Target Name="BuildOpenApiDependencies" BeforeTargets="ResolveProjectReferences" Condition="'$(DesignTimeBuild)' != 'true' and '$(BuildingInsideVisualStudio)' == 'true'">
+    <MSBuild Projects="..\FastBroker\FastBroker.csproj" Targets="Build" Properties="Configuration=$(Configuration);Platform=AnyCPU;BuildingInsideVisualStudio=false;BuildProjectReferences=true;SkipLocalReleasePublish=true" RemoveProperties="OutDir;OutputPath;BaseOutputPath;TargetDir;TargetPath;IntermediateOutputPath;BaseIntermediateOutputPath" />
+  </Target>
+  <!-- Successful x64 builds signal Debug local deployment and Release product publication. -->
+  <Target Name="CopyProductUpdater" AfterTargets="Build" Condition="'$(DesignTimeBuild)' != 'true'">
+    <MSBuild Projects="..\FastInstaller\FastInstaller.csproj" Targets="Build" Properties="Configuration=$(Configuration);Platform=x64;BuildingInsideVisualStudio=false" RemoveProperties="OutDir;OutputPath;BaseOutputPath;TargetDir;TargetPath;IntermediateOutputPath;BaseIntermediateOutputPath;InstallerSelfCheck" />
+    <Copy SourceFiles="..\FastInstaller\bin\x64\$(Configuration)\FastGoToSetup.exe" DestinationFiles="$(TargetDir)FastGoToUpdater.exe" SkipUnchangedFiles="true" />
+  </Target>
+  <!-- Frozen recovery answers must pass even on incremental builds and before publication signals. -->
+  <Target Name="SignalLocalReleaseReady" AfterTargets="Build" DependsOnTargets="CopyOnnxRuntimeNative;CopyClosedCoreAssets;CopyProductUpdater" Condition="'$(Configuration)' == 'Release' and '$(Platform)' == 'x64' and '$(DesignTimeBuild)' != 'true' and '$(SkipLocalReleasePublish)' != 'true'">
+    <WriteLinesToFile File="$(MSBuildProjectDirectory)\..\fast.release-ready" Lines="$([System.Guid]::NewGuid())" Overwrite="true" />
+  </Target>
+  <Target Name="SignalLocalDebugReady" AfterTargets="Build" DependsOnTargets="CopyOnnxRuntimeNative;CopyClosedCoreAssets;CopyProductUpdater" Condition="'$(Configuration)' == 'Debug' and '$(Platform)' == 'x64' and '$(BuildingInsideVisualStudio)' == 'true' and '$(DesignTimeBuild)' != 'true' and '$(SkipLocalDebugPublish)' != 'true'">
+    <WriteLinesToFile File="$(MSBuildProjectDirectory)\..\fast.debug-ready" Lines="$([System.Guid]::NewGuid())" Overwrite="true" />
+  </Target>
+  <ItemGroup>
+    <Content Include="..\packages\QRCoder.1.8.1\LICENSE.txt">
+      <Link>licenses\QRCoder\LICENSE.txt</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+</Project>

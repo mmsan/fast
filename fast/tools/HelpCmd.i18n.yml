@@ -1,0 +1,222 @@
+defaultLocale: zh-CN
+cmd:
+  帮助:
+    ko: "도움말 .help 명령 이름 .이름 지정"
+    en: "Help .help command names .Naming"
+    zh-TW: "幫助 .help 命令名 .命名"
+    ja: "ヘルプ .help コマンド名 .命名"
+    es: "Ayuda .help nombres de comandos .Nombrar"
+    de: "Hilfe .help Befehlsnamen .Benennung"
+    fr: "Aide .help noms de commandes .Nommage"
+    "@tips":
+      ko: "\n명령 이름의 특수 표시:\n\n  //•// **!!*!!**xx ➞ 키워드가 반드시 일치해야 함\n  //•// xx **-** yy ➞ 이 뒤의 모든 내용은 인수 (yy)\n  //•// xx**-**yy ➞ 붙이거나 띄어 쓸 수 있음: xx yy | xxyy\n  //•// **(**xx**|**yy**)**zz ➞ 선택 항목: xxzz | yyzz\n  //•// **↑** ➞ 하나 추가할 때마다 우선순위 +1\n  //•// **↓** ➞ 하나 추가할 때마다 우선순위 -1\n  //•// 공백 두 개로 인수 그룹 구분 ➞ 명령 이름에서 그룹이 별도 줄로 표시됨\n  //•// **.**xx **.**yy 점 뒤의 텍스트는 필터링에만 사용되는 별칭이며 명령 이름에 표시되지 않음\n  //•// scs //빠른 입력//: \n      <> //매개변수||커서 위치//\n      {<>|1} //기본값: 1//\n  //•// /d  /d2 ➞ 숫자 와일드카드 (실행문에 이 식별자 중 하나가 포함되면 자동으로 추가됨)\n      js: f.d  f.d2  f.dStr  f.d2Str\n          f.ds2 ➞ 번호 2의 키워드 뒤에 입력한 숫자\n      scs: {d} {d2} \n           {d|1} ➞ 기본값: 1\n  //•// xx**1** yy**2** ➞ 해당 키워드의 일치 여부:\n      js: f.has1  f.has2\n          일치 우선순위: 번호 없는 키워드 > xxx1 > xxx2 > //...//\n          //예: for forRight1//\n              //.for ➞ f.has1=''//\n              //.forr ➞ f.has1='forRight'//\n      \n              //log. long1// \n                 //└── 우선순위 건너뛰기 .lo ➞ f.has1='long'//\n      \n      scs: {1?xxx}{2?yyy} //선택적 입력//\n           {1&&(!2||!3)?xx} //조합//\n           {?xx} //인수 있음//\n           {!?xx} //인수 없음//\n           {!xxx} //그 외//\n"
+      en: |2
+        
+        Special markers in command names:
+        
+          //•// **!!*!!**xx ➞ Must match the keyword
+          //•// xx **-** yy ➞ Everything after this is an argument (yy)
+          //•// xx**-**yy ➞ Can be joined or separated: xx yy | xxyy
+          //•// **(**xx**|**yy**)**zz ➞ Alternatives: xxzz | yyzz
+          //•// **↑** ➞ Each occurrence adds 1 to priority
+          //•// **↓** ➞ Each occurrence subtracts 1 from priority
+          //•// Two spaces separate argument groups ➞ groups appear on separate lines in the command name
+          //•// **.**xx **.**yy Text after the dot is an alias, used only for filtering; it is not shown in the command name
+          //•// scs //quick input//: 
+              <> //parameter||cursor position//
+              {<>|1} //default value: 1//
+          //•// /d  /d2 ➞ numeric wildcard (automatically added when an execution statement contains one of these identifiers)
+              js: f.d  f.d2  f.dStr  f.d2Str
+                  f.ds2 ➞ number entered after the keyword numbered 2
+              scs: {d} {d2} 
+                   {d|1} ➞ default value: 1
+          //•// xx**1** yy**2** ➞ whether the corresponding keyword matches:
+              js: f.has1  f.has2
+                  Match priority: unnumbered keyword > xxx1 > xxx2 > //...//
+                  //e.g.: for forRight1//
+                      //.for ➞ f.has1=''//
+                      //.forr ➞ f.has1='forRight'//
+              
+                      //log. long1// 
+                         //└── Skip priority .lo ➞ f.has1='long'//
+              
+              scs: {1?xxx}{2?yyy} //optional input//
+                   {1&&(!2||!3)?xx} //combination//
+                   {?xx} //has argument//
+                   {!?xx} //no argument//
+                   {!xxx} //else//
+      zh-TW: |2
+        
+        命令名稱特殊標記:
+        
+          //•// **!!*!!**xx ➞ 必須匹配關鍵字
+          //•// xx **-** yy ➞ 之後為參數(yy)
+          //•// xx**-**yy ➞ 可連接或拆開: xx yy | xxyy
+          //•// **(**xx**|**yy**)**zz ➞ 或組合: xxzz | yyzz
+          //•// **↑** ➞ 出現一次優先級 +1
+          //•// **↓** ➞ 出現一次優先級 -1
+          //•// 2 個空格 參數分組 ➞ 分組在命令名稱中換行顯示
+          //•// **.**xx **.**yy 點後為別名, 只用於篩選, 不顯示在命令名稱中
+          //•// scs //快速輸入//: 
+              <> //參數||游標位置//
+              {<>|1} //預設值: 1//
+          //•// /d  /d2 ➞ 數值萬用字元 (執行語句包含以下識別碼時會自動新增)
+              js: f.d  f.d2  f.dStr  f.d2Str
+                  f.ds2 ➞ 在編號為 2 的關鍵字後輸入的數值
+              scs: {d} {d2} 
+                   {d|1} ➞ 預設值: 1
+          //•// xx**1** yy**2** ➞ 是否符合對應的關鍵字:
+              js: f.has1  f.has2
+                  匹配優先級: 未編號關鍵字 > xxx1 > xxx2 > //...//
+                  //例如: for forRight1//
+                      //.for ➞ f.has1=''//
+                      //.forr ➞ f.has1='forRight'//
+              
+                      //log. long1// 
+                         //└── 跳過優先級 .lo ➞ f.has1='long'//
+              
+              scs: {1?xxx}{2?yyy} //可選輸入//
+                   {1&&(!2||!3)?xx} //組合//
+                   {?xx} //有參數//
+                   {!?xx} //沒有參數//
+                   {!xxx} //else//
+      es: |2
+        
+        Marcadores especiales en los nombres de comando:
+        
+          //•// **!!*!!**xx ➞ Debe coincidir con la palabra clave
+          //•// xx **-** yy ➞ Lo que sigue es un argumento (yy)
+          //•// xx**-**yy ➞ Puede ir unido o separado: xx yy | xxyy
+          //•// **(**xx**|**yy**)**zz ➞ Alternativas: xxzz | yyzz
+          //•// **↑** ➞ Cada aparición aumenta la prioridad en 1
+          //•// **↓** ➞ Cada aparición reduce la prioridad en 1
+          //•// Dos espacios separan grupos de argumentos ➞ los grupos se muestran en líneas separadas en el nombre del comando
+          //•// **.**xx **.**yy El texto después del punto es un alias, se usa solo para filtrar y no se muestra en el nombre del comando
+          //•// scs //entrada rápida//: 
+              <> //parámetro||posición del cursor//
+              {<>|1} //valor predeterminado: 1//
+          //•// /d  /d2 ➞ comodín numérico (se añade automáticamente si la instrucción de ejecución contiene alguno de estos identificadores)
+              js: f.d  f.d2  f.dStr  f.d2Str
+                  f.ds2 ➞ número escrito después de la palabra clave con el número 2
+              scs: {d} {d2} 
+                   {d|1} ➞ valor predeterminado: 1
+          //•// xx**1** yy**2** ➞ si coincide la palabra clave correspondiente:
+              js: f.has1  f.has2
+                  Prioridad de coincidencia: palabra clave sin número > xxx1 > xxx2 > //...//
+                  //p. ej.: for forRight1//
+                      //.for ➞ f.has1=''//
+                      //.forr ➞ f.has1='forRight'//
+              
+                      //log. long1// 
+                         //└── Omitir la prioridad .lo ➞ f.has1='long'//
+              
+              scs: {1?xxx}{2?yyy} //entrada opcional//
+                   {1&&(!2||!3)?xx} //combinación//
+                   {?xx} //tiene argumento//
+                   {!?xx} //no tiene argumento//
+                   {!xxx} //else//
+      ja: |2
+        
+        コマンド名の特殊マーカー:
+        
+          //•// **!!*!!**xx ➞ キーワードに必ず一致
+          //•// xx **-** yy ➞ 以降は引数 (yy)
+          //•// xx**-**yy ➞ 連結・分割のどちらも可: xx yy | xxyy
+          //•// **(**xx**|**yy**)**zz ➞ 選択肢: xxzz | yyzz
+          //•// **↑** ➞ 出現ごとに優先度を 1 上げる
+          //•// **↓** ➞ 出現ごとに優先度を 1 下げる
+          //•// 2 つの空白で引数をグループ化 ➞ コマンド名ではグループごとに改行して表示
+          //•// **.**xx **.**yy ドットの後は別名。フィルターにのみ使用され、コマンド名には表示されない
+          //•// scs //クイック入力//: 
+              <> //パラメーター||カーソル位置//
+              {<>|1} //既定値: 1//
+          //•// /d  /d2 ➞ 数値ワイルドカード (実行文に以下の識別子が含まれる場合に自動追加)
+              js: f.d  f.d2  f.dStr  f.d2Str
+                  f.ds2 ➞ 番号 2 のキーワードの後に入力された数値
+              scs: {d} {d2} 
+                   {d|1} ➞ 既定値: 1
+          //•// xx**1** yy**2** ➞ 対応するキーワードに一致するかどうか:
+              js: f.has1  f.has2
+                  一致の優先順位: 番号なしキーワード > xxx1 > xxx2 > //...//
+                  //例: for forRight1//
+                      //.for ➞ f.has1=''//
+                      //.forr ➞ f.has1='forRight'//
+              
+                      //log. long1// 
+                         //└── 優先順位 .lo をスキップ ➞ f.has1='long'//
+              
+              scs: {1?xxx}{2?yyy} //省略可能な入力//
+                   {1&&(!2||!3)?xx} //組み合わせ//
+                   {?xx} //引数あり//
+                   {!?xx} //引数なし//
+                   {!xxx} //else//
+      de: |2
+        
+        Besondere Markierungen in Befehlsnamen:
+        
+          //•// **!!*!!**xx ➞ Das Schlüsselwort muss übereinstimmen
+          //•// xx **-** yy ➞ Danach folgt ein Argument (yy)
+          //•// xx**-**yy ➞ Kann verbunden oder getrennt stehen: xx yy | xxyy
+          //•// **(**xx**|**yy**)**zz ➞ Alternative Kombinationen: xxzz | yyzz
+          //•// **↑** ➞ Jedes Vorkommen erhöht die Priorität um 1
+          //•// **↓** ➞ Jedes Vorkommen senkt die Priorität um 1
+          //•// Zwei Leerzeichen trennen Argumentgruppen ➞ Gruppen werden im Befehlsnamen in eigenen Zeilen angezeigt
+          //•// **.**xx **.**yy Text nach dem Punkt ist ein Alias, der nur zum Filtern dient und nicht im Befehlsnamen angezeigt wird
+          //•// scs //Schnelleingabe//: 
+              <> //Parameter||Cursorposition//
+              {<>|1} //Standardwert: 1//
+          //•// /d  /d2 ➞ numerischer Platzhalter (wird automatisch hinzugefügt, wenn der Ausführungsbefehl eines dieser Kennzeichen enthält)
+              js: f.d  f.d2  f.dStr  f.d2Str
+                  f.ds2 ➞ Zahl, die nach dem nummerierten Schlüsselwort 2 eingegeben wird
+              scs: {d} {d2} 
+                   {d|1} ➞ Standardwert: 1
+          //•// xx**1** yy**2** ➞ ob das jeweilige Schlüsselwort übereinstimmt:
+              js: f.has1  f.has2
+                  Trefferpriorität: Schlüsselwort ohne Nummer > xxx1 > xxx2 > //...//
+                  //z. B.: for forRight1//
+                      //.for ➞ f.has1=''//
+                      //.forr ➞ f.has1='forRight'//
+              
+                      //log. long1// 
+                         //└── Priorität .lo überspringen ➞ f.has1='long'//
+              
+              scs: {1?xxx}{2?yyy} //optionale Eingabe//
+                   {1&&(!2||!3)?xx} //Kombination//
+                   {?xx} //mit Argument//
+                   {!?xx} //ohne Argument//
+                   {!xxx} //else//
+      fr: |2
+        
+        Marqueurs spéciaux des noms de commande :
+        
+          //•// **!!*!!**xx ➞ Le mot-clé doit correspondre
+          //•// xx **-** yy ➞ La suite est un argument (yy)
+          //•// xx**-**yy ➞ Peut être joint ou séparé : xx yy | xxyy
+          //•// **(**xx**|**yy**)**zz ➞ Choix possibles : xxzz | yyzz
+          //•// **↑** ➞ Chaque occurrence augmente la priorité de 1
+          //•// **↓** ➞ Chaque occurrence réduit la priorité de 1
+          //•// Deux espaces séparent les groupes d’arguments ➞ chaque groupe apparaît sur une ligne du nom de commande
+          //•// **.**xx **.**yy Le texte après le point est un alias, utilisé uniquement pour le filtrage et masqué dans le nom de commande
+          //•// scs //saisie rapide//: 
+              <> //paramètre||position du curseur//
+              {<>|1} //valeur par défaut : 1//
+          //•// /d  /d2 ➞ joker numérique (ajouté automatiquement si l’instruction d’exécution contient l’un de ces identifiants)
+              js: f.d  f.d2  f.dStr  f.d2Str
+                  f.ds2 ➞ nombre saisi après le mot-clé numéro 2
+              scs: {d} {d2} 
+                   {d|1} ➞ valeur par défaut : 1
+          //•// xx**1** yy**2** ➞ indique si le mot-clé correspondant correspond :
+              js: f.has1  f.has2
+                  Priorité de correspondance : mot-clé sans numéro > xxx1 > xxx2 > //...//
+                  //ex. : for forRight1//
+                      //.for ➞ f.has1=''//
+                      //.forr ➞ f.has1='forRight'//
+              
+                      //log. long1// 
+                         //└── Ignorer la priorité .lo ➞ f.has1='long'//
+              
+              scs: {1?xxx}{2?yyy} //saisie facultative//
+                   {1&&(!2||!3)?xx} //combinaison//
+                   {?xx} //avec argument//
+                   {!?xx} //sans argument//
+                   {!xxx} //else//

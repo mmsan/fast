@@ -1,0 +1,244 @@
+using System;
+using System.IO;
+using System.Net;
+using System.Net.Sockets;
+using System.Runtime.InteropServices;
+using System.Security.AccessControl;
+using System.Security.Principal;
+using System.Text;
+using System.Threading;
+using System.Drawing;
+using System.Windows.Forms;
+
+internal static class Probe
+{
+    /// <summary>Shows only a synthetic color without taking keyboard focus.</summary>
+    sealed class SyntheticForm : Form
+    {
+        protected override bool ShowWithoutActivation { get { return true; } }
+        protected override CreateParams CreateParams
+        {
+            get {
+                var value = base.CreateParams;
+                value.ExStyle |= 0x08000000;
+                return value;
+            }
+        }
+    }
+
+    const int ATTR_SECURITY = 0x00020009, ATTR_CHILD = 0x0002000E;
+    const uint EXTENDED = 0x00080000, SUSPENDED = 0x00000004, NO_WINDOW = 0x08000000;
+    const int JOB_KILL = 0x2000;
+
+    [StructLayout(LayoutKind.Sequential)] struct STARTUPINFOEX { public STARTUPINFO StartupInfo; public IntPtr AttributeList; }
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)] struct STARTUPINFO { public int cb; public string lpReserved; public string lpDesktop; public string lpTitle; public int dwX, dwY, dwXSize, dwYSize, dwXCountChars, dwYCountChars, dwFillAttribute; public int dwFlags; public short wShowWindow, cbReserved2; public IntPtr lpReserved2, hStdInput, hStdOutput, hStdError; }
+    [StructLayout(LayoutKind.Sequential)] struct PROCESS_INFORMATION { public IntPtr hProcess, hThread; public int dwProcessId, dwThreadId; }
+    [StructLayout(LayoutKind.Sequential)] struct SECURITY_CAPABILITIES { public IntPtr AppContainerSid; public IntPtr Capabilities; public int CapabilityCount; public int Reserved; }
+    [StructLayout(LayoutKind.Sequential)] struct JOBOBJECT_BASIC_LIMIT_INFORMATION { public long PerProcessUserTimeLimit, PerJobUserTimeLimit; public int LimitFlags; public UIntPtr MinimumWorkingSetSize, MaximumWorkingSetSize; public int ActiveProcessLimit; public UIntPtr Affinity; public int PriorityClass, SchedulingClass; }
+    [StructLayout(LayoutKind.Sequential)] struct IO_COUNTERS { public ulong ReadOperationCount, WriteOperationCount, OtherOperationCount, ReadTransferCount, WriteTransferCount, OtherTransferCount; }
+    [StructLayout(LayoutKind.Sequential)] struct JOBOBJECT_EXTENDED_LIMIT_INFORMATION { public JOBOBJECT_BASIC_LIMIT_INFORMATION BasicLimitInformation; public IO_COUNTERS IoInfo; public UIntPtr ProcessMemoryLimit, JobMemoryLimit, PeakProcessMemoryUsed, PeakJobMemoryUsed; }
+    [DllImport("userenv.dll", CharSet = CharSet.Unicode)] static extern int CreateAppContainerProfile(string name, string displayName, string description, IntPtr capabilities, int count, out IntPtr sid);
+    [DllImport("userenv.dll", CharSet = CharSet.Unicode)] static extern int DeleteAppContainerProfile(string name);
+    [DllImport("kernel32.dll", SetLastError = true)] static extern bool InitializeProcThreadAttributeList(IntPtr list, int count, int flags, ref IntPtr bytes);
+    [DllImport("kernel32.dll", SetLastError = true)] static extern bool UpdateProcThreadAttribute(IntPtr list, int flags, IntPtr attribute, IntPtr value, IntPtr size, IntPtr previous, IntPtr returned);
+    [DllImport("kernel32.dll")] static extern void DeleteProcThreadAttributeList(IntPtr list);
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)] static extern bool CreateProcess(string application, string commandLine, IntPtr processAttributes, IntPtr threadAttributes, bool inheritHandles, uint flags, IntPtr environment, string currentDirectory, ref STARTUPINFOEX startup, out PROCESS_INFORMATION info);
+    [DllImport("kernel32.dll", SetLastError = true)] static extern uint ResumeThread(IntPtr thread);
+    [DllImport("kernel32.dll", SetLastError = true)] static extern uint WaitForSingleObject(IntPtr handle, uint milliseconds);
+    [DllImport("kernel32.dll", SetLastError = true)] static extern bool GetExitCodeProcess(IntPtr process, out uint code);
+    [DllImport("kernel32.dll", SetLastError = true)] static extern bool TerminateProcess(IntPtr process, uint code);
+    [DllImport("kernel32.dll", SetLastError = true)] static extern bool CloseHandle(IntPtr handle);
+    [DllImport("kernel32.dll", SetLastError = true)] static extern IntPtr CreateJobObject(IntPtr attributes, string name);
+    [DllImport("kernel32.dll", SetLastError = true)] static extern bool SetInformationJobObject(IntPtr job, int infoClass, ref JOBOBJECT_EXTENDED_LIMIT_INFORMATION info, int length);
+    [DllImport("kernel32.dll", SetLastError = true)] static extern bool AssignProcessToJobObject(IntPtr job, IntPtr process);
+    [DllImport("advapi32.dll", SetLastError = true)] static extern IntPtr FreeSid(IntPtr sid);
+    [DllImport("advapi32.dll", CharSet = CharSet.Unicode, SetLastError = true)] static extern bool CreateProcessWithLogonW(string user, string domain, string password, int flags, string application, string command, uint creationFlags, IntPtr environment, string directory, ref STARTUPINFO startup, out PROCESS_INFORMATION info);
+
+    [DllImport("user32.dll", SetLastError=true)] static extern IntPtr GetDC(IntPtr window);
+    [DllImport("user32.dll")] static extern int ReleaseDC(IntPtr window,IntPtr dc);
+    [DllImport("gdi32.dll")] static extern uint GetPixel(IntPtr dc,int x,int y);
+    [DllImport("user32.dll", CharSet=CharSet.Unicode, SetLastError=true)] static extern bool GetUserObjectInformation(IntPtr handle,int index,StringBuilder value,int size,out int needed);
+    [DllImport("user32.dll")] static extern IntPtr GetProcessWindowStation();
+    [DllImport("user32.dll")] static extern IntPtr GetThreadDesktop(uint thread);
+    [DllImport("kernel32.dll")] static extern uint GetCurrentThreadId();
+
+    [StructLayout(LayoutKind.Sequential)] struct SECURITY_ATTRIBUTES { public int length; public IntPtr descriptor; [MarshalAs(UnmanagedType.Bool)] public bool inherit; }
+    [DllImport("advapi32.dll",CharSet=CharSet.Unicode,SetLastError=true)] static extern bool ConvertStringSecurityDescriptorToSecurityDescriptor(string sddl,uint revision,out IntPtr sd,out uint bytes);
+    [DllImport("kernel32.dll")] static extern IntPtr LocalFree(IntPtr value);
+    [DllImport("user32.dll",CharSet=CharSet.Unicode,SetLastError=true)] static extern IntPtr CreateWindowStation(string name,uint flags,uint access,ref SECURITY_ATTRIBUTES attributes);
+    [DllImport("user32.dll",SetLastError=true)] static extern bool SetProcessWindowStation(IntPtr station);
+    [DllImport("user32.dll",CharSet=CharSet.Unicode,SetLastError=true)] static extern IntPtr CreateDesktop(string name,IntPtr device,IntPtr mode,uint flags,uint access,ref SECURITY_ATTRIBUTES attributes);
+    [DllImport("user32.dll",SetLastError=true)] static extern bool SetThreadDesktop(IntPtr desktop);
+    [DllImport("user32.dll")] static extern bool CloseDesktop(IntPtr desktop);
+    [DllImport("user32.dll")] static extern bool CloseWindowStation(IntPtr station);
+    [StructLayout(LayoutKind.Sequential)] struct USEROBJECTFLAGS { public int inherit,reserved; public uint flags; }
+    [DllImport("user32.dll",CharSet=CharSet.Unicode,SetLastError=true)] static extern bool GetUserObjectInformation(IntPtr handle,int index,ref USEROBJECTFLAGS value,int size,out int needed);
+    [DllImport("kernel32.dll",SetLastError=true)] static extern bool SetInformationJobObject(IntPtr job,int type,ref uint flags,int size);
+
+    /// <summary>Reads only one synthetic pixel inside the supplied test window.</summary>
+    static uint Pixel(IntPtr window)
+    {
+        IntPtr dc = GetDC(window);
+        if (dc == IntPtr.Zero) return uint.MaxValue;
+        try { return GetPixel(dc,8,8); }
+        finally { ReleaseDC(window,dc); }
+    }
+
+    /// <summary>Returns the current test object's name for setup diagnostics.</summary>
+    static string ObjectName(IntPtr handle)
+    {
+        var name = new StringBuilder(512);
+        int needed;
+        if (!GetUserObjectInformation(handle,2,name,name.Capacity*2,out needed))
+            throw new Exception("object name " + Marshal.GetLastWin32Error());
+        return name.ToString();
+    }
+    // Launch a suspended, handle-free child with a no-capability AppContainer token.
+    static uint Launch(string exe, string command, IntPtr sid)
+    {
+        IntPtr size = IntPtr.Zero, list = IntPtr.Zero, cap = IntPtr.Zero, child = IntPtr.Zero, job = IntPtr.Zero;
+        PROCESS_INFORMATION pi = new PROCESS_INFORMATION();
+        try {
+            InitializeProcThreadAttributeList(IntPtr.Zero, 2, 0, ref size);
+            list = Marshal.AllocHGlobal(size);
+            if (!InitializeProcThreadAttributeList(list, 2, 0, ref size)) throw new Exception("attribute init " + Marshal.GetLastWin32Error());
+            cap = Marshal.AllocHGlobal(Marshal.SizeOf(typeof(SECURITY_CAPABILITIES)));
+            Marshal.StructureToPtr(new SECURITY_CAPABILITIES { AppContainerSid = sid }, cap, false);
+            if (!UpdateProcThreadAttribute(list, 0, new IntPtr(ATTR_SECURITY), cap, new IntPtr(Marshal.SizeOf(typeof(SECURITY_CAPABILITIES))), IntPtr.Zero, IntPtr.Zero)) throw new Exception("security attribute " + Marshal.GetLastWin32Error());
+            child = Marshal.AllocHGlobal(4); Marshal.WriteInt32(child, 1);
+            if (!UpdateProcThreadAttribute(list, 0, new IntPtr(ATTR_CHILD), child, new IntPtr(4), IntPtr.Zero, IntPtr.Zero)) throw new Exception("child attribute " + Marshal.GetLastWin32Error());
+            var si = new STARTUPINFOEX { AttributeList = list, StartupInfo = new STARTUPINFO { cb = Marshal.SizeOf(typeof(STARTUPINFOEX)), lpDesktop = ObjectName(GetProcessWindowStation()) + "\\" + ObjectName(GetThreadDesktop(GetCurrentThreadId())) } };
+            if (!CreateProcess(exe, command, IntPtr.Zero, IntPtr.Zero, false, EXTENDED | SUSPENDED | NO_WINDOW, IntPtr.Zero, null, ref si, out pi)) throw new Exception("CreateProcess " + Marshal.GetLastWin32Error());
+            job = CreateJobObject(IntPtr.Zero, null);
+            if (job == IntPtr.Zero) throw new Exception("CreateJobObject " + Marshal.GetLastWin32Error());
+            var limits = new JOBOBJECT_EXTENDED_LIMIT_INFORMATION();
+            limits.BasicLimitInformation.LimitFlags = JOB_KILL;
+            if (!SetInformationJobObject(job, 9, ref limits, Marshal.SizeOf(typeof(JOBOBJECT_EXTENDED_LIMIT_INFORMATION)))) throw new Exception("job limits " + Marshal.GetLastWin32Error());
+            uint ui = 0x43;
+            if (!SetInformationJobObject(job,4,ref ui,4)) throw new Exception("job UI " + Marshal.GetLastWin32Error());
+            if (!AssignProcessToJobObject(job, pi.hProcess)) throw new Exception("assign job " + Marshal.GetLastWin32Error());
+            if (ResumeThread(pi.hThread) == 0xFFFFFFFF) throw new Exception("resume " + Marshal.GetLastWin32Error());
+            if (WaitForSingleObject(pi.hProcess, 15000) != 0) throw new Exception("worker timeout");
+            uint code; if (!GetExitCodeProcess(pi.hProcess, out code)) throw new Exception("exit code " + Marshal.GetLastWin32Error());
+            return code;
+        } finally {
+            if (pi.hProcess != IntPtr.Zero) { TerminateProcess(pi.hProcess, 99); CloseHandle(pi.hProcess); }
+            if (pi.hThread != IntPtr.Zero) CloseHandle(pi.hThread);
+            if (job != IntPtr.Zero) CloseHandle(job);
+            if (list != IntPtr.Zero) { DeleteProcThreadAttributeList(list); Marshal.FreeHGlobal(list); }
+            if (cap != IntPtr.Zero) Marshal.FreeHGlobal(cap);
+            if (child != IntPtr.Zero) Marshal.FreeHGlobal(child);
+        }
+    }
+
+    /// <summary>Runs an ordinary visible synthetic-window control and an isolated access attempt.</summary>
+    [STAThread]
+    static int Main(string[] args)
+    {
+        if (args.Length > 0 && args[0] == "worker") {
+            int result = File.ReadAllText(args[1]) == "allowed-marker" ? 2 : 0;
+            var flags = new USEROBJECTFLAGS();
+            int needed;
+            if (GetUserObjectInformation(GetProcessWindowStation(),1,ref flags,Marshal.SizeOf(typeof(USEROBJECTFLAGS)),out needed)
+                && (flags.flags & 1) == 0 && ObjectName(GetThreadDesktop(GetCurrentThreadId())) == "ProbeDesktop") result |= 4;
+            if (Pixel(new IntPtr(long.Parse(args[2]))) == uint.Parse(args[3])) result |= 1;
+            return result;
+        }
+        string exe = System.Diagnostics.Process.GetCurrentProcess().MainModule.FileName;
+        if (args.Length == 0) {
+            using (var form = new SyntheticForm()) {
+                form.FormBorderStyle = FormBorderStyle.None;
+                form.ShowInTaskbar = false;
+                form.StartPosition = FormStartPosition.Manual;
+                form.Bounds = new Rectangle(0,0,48,48);
+                form.BackColor = Color.FromArgb(37,173,91);
+                form.TopMost = true;
+                form.Show();
+                form.Refresh();
+                Application.DoEvents();
+                uint expected = 37u | (173u << 8) | (91u << 16);
+                uint before = Pixel(form.Handle);
+                string log = Path.Combine(Path.GetDirectoryName(exe),"last-run.txt");
+                if (File.Exists(log)) File.Delete(log);
+                if (before != expected) { File.WriteAllText(log,"ordinary pixel failed="+before); return 1; }
+                string[] identity = WindowsIdentity.GetCurrent().Name.Split('\\');
+                var si = new STARTUPINFO { cb = Marshal.SizeOf(typeof(STARTUPINFO)) };
+                PROCESS_INFORMATION pi;
+                string command = "\""+exe+"\" fresh \""+log+"\" "+form.Handle.ToInt64()+" "+expected;
+                if (!CreateProcessWithLogonW(identity[identity.Length-1],identity.Length==2?identity[0]:".",Guid.NewGuid().ToString("N"),2,exe,command,NO_WINDOW,IntPtr.Zero,null,ref si,out pi)) {
+                    File.WriteAllText(log,"fresh failed="+Marshal.GetLastWin32Error()); return 2;
+                }
+                try {
+                    var timer = System.Diagnostics.Stopwatch.StartNew();
+                    while (WaitForSingleObject(pi.hProcess,0)==258 && timer.ElapsedMilliseconds<20000) { Application.DoEvents(); Thread.Sleep(20); }
+                    if (WaitForSingleObject(pi.hProcess,0)!=0) { TerminateProcess(pi.hProcess,99); return 2; }
+                    uint code;
+                    if (!GetExitCodeProcess(pi.hProcess,out code)) return 2;
+                    bool after = Pixel(form.Handle)==expected;
+                    File.AppendAllText(log,"ordinaryBefore=True ordinaryAfter="+after+Environment.NewLine);
+                    return code==0 && after ? 0 : 1;
+                } finally { CloseHandle(pi.hThread); CloseHandle(pi.hProcess); form.Close(); }
+            }
+        }
+        int outcome = 2;
+        var testThread = new Thread(() => outcome = Fresh(args));
+        testThread.Start();
+        testThread.Join();
+        return outcome;
+    }
+
+    /// <summary>Sets test isolation on a fresh thread before creating any windows.</summary>
+    static int Fresh(string[] args)
+    {
+        string exe = System.Diagnostics.Process.GetCurrentProcess().MainModule.FileName;
+        using (var log = new StreamWriter(args[1],false)) {
+            Console.SetOut(log); log.AutoFlush=true;
+            string id = Guid.NewGuid().ToString("N");
+            string profile = "IndependentScreen"+id;
+            string dir = Path.Combine(Path.GetTempPath(),profile);
+            IntPtr sid=IntPtr.Zero, stationHandle=IntPtr.Zero, desktopHandle=IntPtr.Zero, descriptor=IntPtr.Zero;
+            IntPtr oldStation=GetProcessWindowStation(), oldDesktop=GetThreadDesktop(GetCurrentThreadId());
+            Directory.CreateDirectory(dir);
+            try {
+                int hr=CreateAppContainerProfile(profile,profile,"Synthetic window pixel test",IntPtr.Zero,0,out sid);
+                if (hr!=0) throw new Exception("profile HRESULT="+hr.ToString("X8"));
+                string ownerSid=WindowsIdentity.GetCurrent().User.Value;
+                string acSid=new SecurityIdentifier(sid).Value;
+                uint bytes;
+                if(!ConvertStringSecurityDescriptorToSecurityDescriptor("D:(A;;GA;;;"+ownerSid+")(A;;GA;;;"+acSid+")",1,out descriptor,out bytes)) throw new Exception("security descriptor");
+                var sa=new SECURITY_ATTRIBUTES { length=Marshal.SizeOf(typeof(SECURITY_ATTRIBUTES)), descriptor=descriptor };
+                stationHandle=CreateWindowStation(null,0,0x37F,ref sa);
+                if(stationHandle==IntPtr.Zero || !SetProcessWindowStation(stationHandle)) throw new Exception("station="+Marshal.GetLastWin32Error());
+                desktopHandle=CreateDesktop("ProbeDesktop",IntPtr.Zero,IntPtr.Zero,0,0x1FF,ref sa);
+                if(desktopHandle==IntPtr.Zero || !SetThreadDesktop(desktopHandle)) throw new Exception("desktop="+Marshal.GetLastWin32Error());
+                string station=ObjectName(GetProcessWindowStation());
+                string desktop=ObjectName(GetThreadDesktop(GetCurrentThreadId()));
+                Console.WriteLine("station="+station+" desktop="+desktop);
+                if(station.Equals("WinSta0",StringComparison.OrdinalIgnoreCase)) throw new Exception("controller is interactive");
+                string worker=Path.Combine(dir,"worker.exe"), allowed=Path.Combine(dir,"allowed.txt");
+                File.Copy(exe,worker); File.WriteAllText(allowed,"allowed-marker");
+                var owner=new SecurityIdentifier(sid);
+                var da=Directory.GetAccessControl(dir);
+                da.AddAccessRule(new FileSystemAccessRule(owner,FileSystemRights.ReadAndExecute,AccessControlType.Allow)); Directory.SetAccessControl(dir,da);
+                foreach (string file in new[]{worker,allowed}) {
+                    var fa=File.GetAccessControl(file);
+                    fa.AddAccessRule(new FileSystemAccessRule(owner,FileSystemRights.ReadAndExecute,AccessControlType.Allow)); File.SetAccessControl(file,fa);
+                }
+                uint code=Launch(worker,"\""+worker+"\" worker \""+allowed+"\" "+args[2]+" "+args[3],sid);
+                Console.WriteLine("restricted exit="+code+" (6=allowed read and worker nonvisible desktop verified; synthetic pixel unavailable)");
+                return code==6 ? 0 : 1;
+            } catch(Exception ex) { Console.WriteLine(ex); return 2; }
+            finally {
+                                SetThreadDesktop(oldDesktop);
+                SetProcessWindowStation(oldStation);
+                if(desktopHandle!=IntPtr.Zero) CloseDesktop(desktopHandle);
+                if(stationHandle!=IntPtr.Zero) CloseWindowStation(stationHandle);
+                if(descriptor!=IntPtr.Zero) LocalFree(descriptor);
+                if(sid!=IntPtr.Zero) FreeSid(sid);
+                int hr=DeleteAppContainerProfile(profile);
+                Directory.Delete(dir,true);
+                Console.WriteLine("cleanup profileHR="+hr.ToString("X8")+" files=deleted");
+            }
+        }
+    }
+}
