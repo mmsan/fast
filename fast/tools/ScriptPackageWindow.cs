@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -876,7 +877,7 @@ namespace fast.tools {
     private async void Commit() {
       if (installationCompleted) { if (!busy) Close(); return; }
       if (!CanCommit()) return;
-      var closeSaved = false;
+      string outputToReveal = null;
       busy = true; RefreshCommit();
       try {
         if (installing) {
@@ -896,8 +897,8 @@ namespace fast.tools {
           var output = closeAfterSave ? ScriptPackageService.AvailableOutputPath(picker.FileName) : picker.FileName;
           await System.Threading.Tasks.Task.Run(() => { assertAuthorized?.Invoke(); ScriptPackageService.WritePackage(preview, output, true, sensitiveConsent: consent); });
           exportPreview = null;
-          status.Text = I18n.T("Package saved:") + " " + output;
-          savedPath = output; closeSaved = closeAfterSave;
+          status.Text = "";
+          savedPath = outputToReveal = output;
         }
       } catch (Exception error) {
         if (installing) {
@@ -905,7 +906,25 @@ namespace fast.tools {
           status.Text = error.Message + "\n" + I18n.T("Close and reopen the package to review the current files before retrying.");
         }
         else { InvalidatePreview(); status.Text = ExportFailureText(); }
-      } finally { busy = false; RefreshCommit(); if (closeSaved) Close(); }
+      } finally { busy = false; RefreshCommit(); }
+      if (outputToReveal == null) return;
+      if (closeAfterSave) Close();
+      RevealSavedPackage(outputToReveal);
+    }
+
+    /// <summary>Opens Explorer at the saved package and shows its path if Explorer cannot be started.</summary>
+    private void RevealSavedPackage(string output) {
+      try {
+        Process.Start(new ProcessStartInfo {
+          FileName = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe"),
+          Arguments = $"/select,\"{output}\"",
+          UseShellExecute = false
+        })?.Dispose();
+      } catch (System.ComponentModel.Win32Exception) {
+        var message = I18n.T("Package saved:") + " " + output;
+        if (closeAfterSave) MessageBox.Show(message, Title);
+        else status.Text = message;
+      }
     }
 
     /// <summary>Ends the install flow after the installer returns, preserving warnings and the accepted confirmations.</summary>

@@ -3753,7 +3753,7 @@ namespace fast {
         var input = WindowHelper.ReadInputMethodDiagnostics();
         var locale = Settings.Locale;
         var native = WindowHelper.IsNativeInputMode(input, locale);
-        if (WindowHelper.TrySwitchInputMode(target, !native, locale)) {
+        if (WindowHelper.TrySwitchInputMode(target, !native, locale, input.Window)) {
           App.windowChineseInput[target] = WindowHelper.IsTopChineseInput(target);
         } else Log.Error("Ctrl+Space: failed to verify the requested input mode in the foreground window.");
 

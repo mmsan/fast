@@ -50,7 +50,7 @@ namespace fast {
     static SqliteStore() {
       Directory.CreateDirectory(Path.GetDirectoryName(DatabasePath));
       using (var db = Open()) {
-        Execute(db, null, "PRAGMA journal_mode=WAL; PRAGMA busy_timeout=5000;" +
+        Execute(db, null,
           "CREATE TABLE IF NOT EXISTS store_keys(name TEXT PRIMARY KEY,type TEXT NOT NULL,expires_at INTEGER);" +
           "CREATE TABLE IF NOT EXISTS store_strings(name TEXT PRIMARY KEY,value BLOB);" +
           "CREATE TABLE IF NOT EXISTS store_hashes(name TEXT NOT NULL,field TEXT NOT NULL,value TEXT,PRIMARY KEY(name,field));" +
@@ -61,14 +61,19 @@ namespace fast {
       }
     }
 
-    private static SQLiteConnection Open() {
-      var db = new SQLiteConnection("Data Source=" + DatabasePath + ";Version=3;Pooling=True;Journal Mode=WAL;");
-      db.Open();
-      using (var command = db.CreateCommand()) {
-        command.CommandText = "PRAGMA busy_timeout=5000";
-        command.ExecuteNonQuery();
+    /// <summary>Opens the shared database with a busy timeout in effect during WAL setup.</summary>
+    internal static SQLiteConnection Open() {
+      var options = new SQLiteConnectionStringBuilder {
+        DataSource = DatabasePath, Version = 3, Pooling = true, JournalMode = SQLiteJournalModeEnum.Wal, BusyTimeout = 5000
+      };
+      var db = new SQLiteConnection(options.ToString());
+      try {
+        db.Open();
+        return db;
+      } catch {
+        db.Dispose();
+        throw;
       }
-      return db;
     }
 
     private static void Execute(SQLiteConnection db, SQLiteTransaction transaction, string sql, params object[] args) {

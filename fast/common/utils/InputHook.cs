@@ -1742,6 +1742,11 @@ namespace fast {
           lastShiftTabTime = now;
         }
 
+        if (isManual && isDown && vkCode == Keys.Escape && !hasCtrl && !hasShift && !hasAlt &&
+            isFromShiftF13lastUDLR && lastUDLRTime != DateTime.MinValue) {
+          lastOnlyShiftTime = lastContinueOnlyShiftTime = DateTime.MinValue;
+          lastUDLRTime = lastCtrlTime = lastShiftTime = DateTime.MinValue;
+        }
 
         // fast.exe 
         if (KeyDown != null && App.mainWindow.Visibility == Visibility.Visible) {

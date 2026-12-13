@@ -938,9 +938,7 @@ namespace fast {
     }
 
     private static SQLiteConnection Open() {
-      var db = new SQLiteConnection("Data Source=" + SqliteStore.DatabasePath + ";Version=3;Pooling=True;Journal Mode=WAL;");
-      db.Open(); using (var command = db.CreateCommand()) { command.CommandText = "PRAGMA busy_timeout=5000"; command.ExecuteNonQuery(); }
-      return db;
+      return SqliteStore.Open();
     }
     private static byte[] Meta(SQLiteConnection db, string name) { using (var c=db.CreateCommand()) { c.CommandText="SELECT value FROM credential_meta WHERE name=@name"; c.Parameters.AddWithValue("@name",name); return c.ExecuteScalar() as byte[]; } }
     private static void SetMeta(SQLiteConnection db,string name,byte[] value) { using(var c=db.CreateCommand()){c.CommandText="INSERT INTO credential_meta(name,value) VALUES(@name,@value) ON CONFLICT(name) DO UPDATE SET value=excluded.value";c.Parameters.AddWithValue("@name",name);c.Parameters.Add("@value",System.Data.DbType.Binary).Value=value;c.ExecuteNonQuery();} }

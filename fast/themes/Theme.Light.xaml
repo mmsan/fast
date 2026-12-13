@@ -40,8 +40,8 @@
   <SolidColorBrush x:Key="ConsoleStatusTextBrush" Color="#B06F6961"/>
   <SolidColorBrush x:Key="ConsoleTipBrush" Color="#886F6961"/>
   <SolidColorBrush x:Key="ConsoleOldTextBrush" Color="#9947423D"/>
-  <SolidColorBrush x:Key="ConsoleErrorBrush" Color="#DDA9571E"/>
-  <SolidColorBrush x:Key="ConsoleOldErrorBrush" Color="#99A9571E"/>
+  <SolidColorBrush x:Key="ConsoleErrorBrush" Color="#B44220"/>
+  <SolidColorBrush x:Key="ConsoleOldErrorBrush" Color="#B44220"/>
   <SolidColorBrush x:Key="ConsoleSuccessBrush" Color="#2F7D32"/>
   <SolidColorBrush x:Key="ConsoleDarkSuccessBrush" Color="#2F7D32"/>
   <SolidColorBrush x:Key="ConsoleContextIconBrush" Color="#557A13"/>

@@ -66,8 +66,10 @@ class Serial {
       }
     } catch (ManagementException ex) {
       Console.WriteLine(string.Format(I18n.T("WMI query failed: {0}"), ex.Message));
+      throw;
     } catch (Exception ex) {
       Console.WriteLine(string.Format(I18n.T("An unknown error occurred: {0}"), ex.Message));
+      throw;
     }
 
     return comPortName;
@@ -110,17 +112,21 @@ class Serial {
 
   static string tag = "sendSerial";
 
-  public static void send(string port, string data, int baudRate = 115200, int deep = 0) {
-    SerialPort serialPort = new SerialPort();
+  /// <summary>Writes to a serial port, optionally skipping an absent device specified by hardware ID.</summary>
+  public static bool send(string port, string data, int baudRate = 115200, int deep = 0, bool ignoreMissingPort = false) {
     if (!Regex.IsMatch(port, @"^(com|COM)")) {
       var port2 = GetComPortByVidPid(port);
       if (string.IsNullOrWhiteSpace(port2)) {
-        throw new FastException(string.Format(I18n.T("No matching port found: {0}"), port));
+        if (!ignoreMissingPort) {
+          Log.Error(string.Format(I18n.T("No matching port found: {0}"), port), tag);
+        }
+        return false;
       }
 
       port = port2;
     }
 
+    using var serialPort = new SerialPort();
     try {
       serialPort.PortName = port; // 例如 "COM1", "COM2", "COM_USB" 等
       serialPort.BaudRate = baudRate; // 波特率，常用值如 9600, 115200
@@ -145,6 +151,7 @@ class Serial {
       } else {
         serialPort.WriteLine(data);
       }
+      return true;
     } catch (UnauthorizedAccessException) {
       string msg = string.Format(I18n.T("Error: serial port {0} may be in use by another program or inaccessible due to insufficient permissions"), serialPort.PortName);
       var ports = GetAvailableSerialPorts();
@@ -162,8 +169,7 @@ class Serial {
 
       if (deep == 0) {
         RestartPort(serialPort);
-        send(port, data, baudRate, deep + 1);
-        return;
+        return send(port, data, baudRate, deep + 1);
       }
 
       Log.Error(msg, tag);
@@ -176,18 +182,14 @@ class Serial {
 
       if (deep == 0) {
         RestartPort(serialPort);
-        send(port, data, baudRate, deep + 1);
-        return;
+        return send(port, data, baudRate, deep + 1);
       }
 
       Log.Error(msg, tag);
     } catch (Exception ex) {
       Log.Error(string.Format(I18n.T("Serial send error: {0}"), ex.Message), tag);
-    } finally {
-      if (serialPort.IsOpen) {
-        serialPort.Close();
-      }
     }
+    return false;
   }
 
   public static (string Vid, string Pid) GetVidPid(SerialPort port) {

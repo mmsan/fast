@@ -651,7 +651,7 @@ namespace fast {
       if (json["DarkColors"] == null) json["DarkColors"] = new JObject();
       if (json["LightColors"] == null) json["LightColors"] = new JObject();
       if (json["AutoHideTaskbar"] == null) json["AutoHideTaskbar"] = false;
-      if (json["EnableRest"] == null) json["EnableRest"] = true;
+      if (json["EnableRest"] == null) json["EnableRest"] = false;
       if (json["EnableFJShortcuts"] == null) json["EnableFJShortcuts"] = true;
       if (json["EnableShiftTapShortcuts"] == null) json["EnableShiftTapShortcuts"] = false;
       if (json["EnableShiftF13Shortcuts"] == null) json["EnableShiftF13Shortcuts"] = true;

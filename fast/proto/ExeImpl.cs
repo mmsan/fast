@@ -63,7 +63,8 @@ namespace fastGrpc {
           } catch (TargetInvocationException e) {
             var exception = e.GetBaseException();
             if (exception is not SilenceException) {
-              Log.Error("grpc.emit handler failed: " + exception.GetType().Name);
+              var origin = exception.TargetSite?.Name ?? "unknown";
+              Log.Error($"grpc.emit handler failed: {exception.GetType().Name}; handler={methodInfo.Name}; origin={origin}");
             }
           }
 

@@ -1,0 +1,19 @@
+defaultLocale: en
+text:
+  "Continuous word and line selection (Shift+F24)":
+    ko: "단어 및 줄 연속 선택 (Shift+F24)"
+    zh-CN: "持续选词和选行（Shift+F24）"
+    zh-TW: "持續選取單字和行（Shift+F24）"
+    es: "Selección continua de palabras y líneas (Shift+F24)"
+    ja: "単語と行の継続選択（Shift+F24）"
+    de: "Fortlaufende Wort- und Zeilenauswahl (Shift+F24)"
+    fr: "Sélection continue de mots et de lignes (Shift+F24)"
+  "Continuous selection keys and exit":
+    en: "E / D  Select lines up or down\nS / F  Select words left or right\nEsc  Exit at any time\nAfter about two seconds without selecting, Space also exits."
+    ko: "E / D  위 / 아래로 줄 선택\nS / F  왼쪽 / 오른쪽으로 단어 선택\nEsc  언제든지 종료\n약 2초 동안 선택하지 않으면 스페이스바로도 종료할 수 있습니다."
+    zh-CN: "E / D  向上 / 向下选行\nS / F  向左 / 向右选词\nEsc  随时退出\n约 2 秒没有继续选择时，按空格也可退出。"
+    zh-TW: "E / D  向上 / 向下選取行\nS / F  向左 / 向右選取單字\nEsc  隨時退出\n約 2 秒未繼續選取時，按空白鍵也可退出。"
+    es: "E / D  Seleccionar líneas hacia arriba o abajo\nS / F  Seleccionar palabras a la izquierda o derecha\nEsc  Salir en cualquier momento\nTras unos dos segundos sin seleccionar, la barra espaciadora también sale del modo."
+    ja: "E / D  上 / 下に行を選択\nS / F  左 / 右に単語を選択\nEsc  いつでも終了\n約 2 秒間選択しなかった場合は、スペースキーでも終了できます。"
+    de: "E / D  Zeilen nach oben oder unten auswählen\nS / F  Wörter links oder rechts auswählen\nEsc  Jederzeit beenden\nNach etwa zwei Sekunden ohne Auswahl beendet auch die Leertaste den Modus."
+    fr: "E / D  Sélectionner des lignes vers le haut ou le bas\nS / F  Sélectionner des mots à gauche ou à droite\nÉchap  Quitter à tout moment\nAprès environ deux secondes sans sélection, la barre d’espace permet aussi de quitter."

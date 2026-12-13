@@ -544,11 +544,6 @@ namespace fast {
           var output = fast.tools.ScriptPackageWindow.ExportWithSelection(file,
             () => { if (authorized == null || !authorized()) throw new InvalidOperationException("Script package session expired."); });
           outcome = output == null ? "cancelled" : "saved";
-          if (output != null) F.RunUIAsync(() => Log.Info(I18n.TLong(new Dictionary<string, string> {
-            ["ko"] = "스크립트 패키지를 저장했습니다.", ["en"] = "Script package saved.", ["zh-CN"] = "脚本包已保存。", ["zh-TW"] = "腳本包已儲存。",
-            ["es"] = "Paquete de script guardado.", ["ja"] = "スクリプトパッケージを保存しました。",
-            ["de"] = "Skriptpaket gespeichert.", ["fr"] = "Paquet de script enregistré."
-          }), isShow: true));
         } catch (Exception error) {
           var review = error as DirectExportReviewException;
           issues = review?.Issues ?? new List<ScriptPackageIssue>();

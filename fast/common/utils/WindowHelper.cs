@@ -354,30 +354,50 @@ namespace fast.utils {
 
     /// <summary>Reads the selected language's native mode rather than treating every non-English layout as Chinese.</summary>
     internal static bool IsNativeInputMode(InputMethodDiagnostics input, string locale) {
+      if ((locale == "zh-CN" || locale == "zh-TW") && input.OpenRead && input.OpenStatus == IntPtr.Zero) return false;
       return locale != "en" && InputLanguageMatches(input.Layout, locale) &&
         (!HasNativeInputMode(locale) || !input.OpenRead || !input.ConversionRead ||
          (input.OpenStatus != IntPtr.Zero && (input.ConversionMode.ToInt64() & 0x0001) != 0));
     }
 
     /// <summary>Requests only an installed layout matching the selected language.</summary>
-    internal static bool TryChangeInputLanguage(string locale, IntPtr hwnd) {
+    internal static bool TryChangeInputLanguage(string locale, IntPtr hwnd, IntPtr focus = default) {
       if (hwnd == IntPtr.Zero || WindowApi.GetForegroundWindow() != hwnd) return false;
       var languages = InputLanguage.InstalledInputLanguages.Cast<InputLanguage>();
       var language = languages.FirstOrDefault(item => item.Culture.Name == (locale == "en" ? "en-US" : locale)) ??
         languages.FirstOrDefault(item => InputLanguageMatches(item.Handle, locale));
       IntPtr result;
-      return language != null && SendMessageTimeout(hwnd, WM_INPUTLANGCHANGEREQUEST, IntPtr.Zero,
+      if (focus != IntPtr.Zero && focus != hwnd && WindowApi.GetGuiThreadInfo(hwnd)?.hwndFocus != focus) return false;
+      return language != null && SendMessageTimeout(focus == IntPtr.Zero ? hwnd : focus, WM_INPUTLANGCHANGEREQUEST, IntPtr.Zero,
         language.Handle, 0x22, 100, out result) != IntPtr.Zero;
     }
 
+    /// <summary>Checks Chinese input by effective mode. A closed IME may retain its native conversion flags.</summary>
+    private static bool TrySwitchChineseMode(IntPtr imeWindow, bool native) {
+      IntPtr result;
+      var open = native ? new IntPtr(1) : IntPtr.Zero;
+      if (!TryImeControl(imeWindow, 6, open, out result) ||
+          !TryImeControl(imeWindow, 5, IntPtr.Zero, out result)) return false;
+      if (result == IntPtr.Zero) return !native;
+      if (!TryImeControl(imeWindow, 1, IntPtr.Zero, out result)) return false;
+      var mode = result.ToInt64();
+      var requested = native ? mode | 1L : mode & ~ImeNativeOrFullShape;
+      if (mode == requested) return true;
+      return TryImeControl(imeWindow, 2, new IntPtr(requested), out result) &&
+             TryImeControl(imeWindow, 5, IntPtr.Zero, out result) && result != IntPtr.Zero &&
+             TryImeControl(imeWindow, 1, IntPtr.Zero, out result) &&
+             (native ? (result.ToInt64() & 1) != 0 : (result.ToInt64() & ImeNativeOrFullShape) == 0);
+    }
+
     /// <summary>Prefers the selected language's current IME mode, then falls back to an installed layout.</summary>
-    internal static bool TrySwitchInputMode(IntPtr hwnd, bool native, string locale) {
+    internal static bool TrySwitchInputMode(IntPtr hwnd, bool native, string locale, IntPtr expectedFocus = default) {
       if (hwnd == IntPtr.Zero || WindowApi.GetForegroundWindow() != hwnd) return false;
       native = native && locale != "en";
       for (var attempt = 0; attempt < 3; attempt++) {
         if (WindowApi.GetForegroundWindow() != hwnd) return false;
         var focus = WindowApi.GetGuiThreadInfo(hwnd)?.hwndFocus ?? IntPtr.Zero;
         if (focus == IntPtr.Zero) focus = hwnd;
+        if (expectedFocus != IntPtr.Zero && focus != expectedFocus) return false;
         uint processId;
         var threadId = GetWindowThreadProcessId(focus, out processId);
         if (threadId == 0) return false;
@@ -389,7 +409,9 @@ namespace fast.utils {
           var imeWindow = ImmGetDefaultIMEWnd(focus);
           IntPtr mode;
           // shortcut: IMM-compatible IMEs only; add a vendor adapter for a confirmed unsupported IME.
-          if (TryImeControl(imeWindow, 1, IntPtr.Zero, out mode)) {
+          if (imeLocale == "zh-CN" || imeLocale == "zh-TW") {
+            if (TrySwitchChineseMode(imeWindow, native)) return WindowApi.GetForegroundWindow() == hwnd;
+          } else if (TryImeControl(imeWindow, 1, IntPtr.Zero, out mode)) {
             var nativeMode = imeLocale == "ja" ? (mode.ToInt64() & ~0x0002) | ImeNativeOrFullShape : mode.ToInt64() | 0x0001;
             var requestedMode = native ? nativeMode : mode.ToInt64() & ~ImeNativeOrFullShape;
             // Korean uses alphanumeric conversion while the IME remains open.
@@ -400,7 +422,9 @@ namespace fast.utils {
         if (native && selected && !HasNativeInputMode(locale)) return true;
         if (!native && InputLanguageMatches(layout, "en")) return true;
         if (attempt == 0) {
-          if (!TryChangeInputLanguage(native ? locale : "en", hwnd)) return false;
+          // Allow delayed Chinese IME readback even without a separate English layout.
+          if (!TryChangeInputLanguage(native ? locale : "en", hwnd, focus) &&
+              imeLocale != "zh-CN" && imeLocale != "zh-TW") return false;
         }
         if (attempt < 2) System.Threading.Thread.Sleep(20);
       }

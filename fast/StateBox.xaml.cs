@@ -6,6 +6,7 @@ using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Forms;
 using System.Windows.Input;
@@ -41,6 +42,18 @@ namespace fast {
       Loaded += MLoaded;
       Loaded += LoseFocus;
       LoseFocus(null, null);
+    }
+
+    /// <summary>Shows usage help only for the active Shift+F24 selection indicator.</summary>
+    private void SelectionToolTipOpening(object sender, ToolTipEventArgs e) {
+      if (MsgText.Text != IconFont.shipWheel || !GlobalHook.isFromShiftF13lastUDLR ||
+          GlobalHook.lastUDLRTime == DateTime.MinValue) {
+        e.Handled = true;
+        return;
+      }
+
+      SelectionTipTitle.Text = I18n.T("Continuous word and line selection (Shift+F24)");
+      SelectionTipBody.Text = I18n.T("Continuous selection keys and exit");
     }
 
     bool inited = false;

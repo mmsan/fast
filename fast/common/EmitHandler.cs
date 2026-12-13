@@ -324,12 +324,12 @@ namespace fast.proto {
 
       var port = (string)req["port"];
       var data = (string)req["data"];
+      bool ignoreMissingPort = req.TryGetValue("ignoreMissingPort", out var ignore) && ignore is true;
       lock (hidLock) {
         req.TryGetValue("baudRate", out object rate);
-        if (rate != null) {
-          Serial.send(port, data, Convert.ToInt32(rate));
-        } else {
-          Serial.send(port, data);
+        int baudRate = rate == null ? 115200 : Convert.ToInt32(rate);
+        if (!Serial.send(port, data, baudRate, ignoreMissingPort: ignoreMissingPort)) {
+          response["sent"] = false;
         }
       }
     }

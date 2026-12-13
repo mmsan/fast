@@ -28,7 +28,7 @@ namespace fast {
     public bool EnableShiftF13Shortcuts { get; set; } = true;
     public bool IsAutoRun { get; set; } = true;
     public bool AutoHideTaskbar { get; set; }
-    public bool EnableRest { get; set; } = true;
+    public bool EnableRest { get; set; }
     public bool IsQuiet { get; set; }
     public string EditerPath { get; set; } = "";
 

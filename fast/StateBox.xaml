@@ -103,7 +103,20 @@
             FontSize="30"
             Width="60"
             Name="MsgText"
-            Background="#0000" />
+            Background="#0000"
+            ToolTipOpening="SelectionToolTipOpening"
+            ToolTipService.ShowDuration="15000">
+            <TextBox.ToolTip>
+              <ToolTip Placement="Top" FontFamily="{DynamicResource AppFontFamily}">
+                <StackPanel MaxWidth="320">
+                  <TextBlock x:Name="SelectionTipTitle" FontSize="{DynamicResource UiFontSizeNormal}"
+                             FontWeight="SemiBold" TextWrapping="Wrap" />
+                  <TextBlock x:Name="SelectionTipBody" Margin="0,4,0,0"
+                             FontSize="{DynamicResource UiFontSizeSmall}" TextWrapping="Wrap" />
+                </StackPanel>
+              </ToolTip>
+            </TextBox.ToolTip>
+          </TextBox>
 
         </StackPanel>
       </ContentControl>
