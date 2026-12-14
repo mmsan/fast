@@ -105,6 +105,8 @@ function Assert-ReviewedFormulaPackagePartition([string]$LockSha256,[string[]]$E
         'c8b888f5d0a71128557afd50376147ae60d8e0d1345c3783fa0418007a8fce07' { '9abe72b77df03969734dddb545dc4abbc064652c79518ffaed85e7e7260b5813' }
         '1858f9b47e3fd1414460f4bc3051b1025d2f399b50103ef38ccab19f774fda11' { '8dcb2b8982b2e9e3391235e3cdef78ed1333041682dc44d2596540ac32f86290' }
         'a608ab1ca66b1216d8125fd575c920c0179fbacbe3c2ca96a41ae0039535d863' { '8dcb2b8982b2e9e3391235e3cdef78ed1333041682dc44d2596540ac32f86290' }
+        # Runtime 1.0.2 changes only the two root version fields.
+        '2029181604159f02333a34e7ee4b4e5bd1a84b14c823d471e653b455116cb275' { '8dcb2b8982b2e9e3391235e3cdef78ed1333041682dc44d2596540ac32f86290' }
         default { throw 'Formula production lock has no reviewed package partition.' }
     }
     if ($Exclusive.Count + $Shared.Count -ne 100) { throw 'The reviewed Formula package closure must contain 100 packages.' }
