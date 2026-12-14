@@ -50,6 +50,7 @@ namespace fast {
       var dictionaries = Application.Current.Resources.MergedDictionaries;
       var source = new Uri($"{ThemePrefix}{(theme == "light" ? "Light" : "Dark")}.xaml", UriKind.Relative);
       var palette = new ResourceDictionary { Source = source };
+      palette["MarkdownDimImages"] = theme == "dark";
       foreach (var color in theme == "light" ? Settings.LightColors : Settings.DarkColors) {
         if (!EditableColorKeys.Contains(color.Key) || string.IsNullOrWhiteSpace(color.Value)) continue;
         palette[color.Key] = new SolidColorBrush((Color)ColorConverter.ConvertFromString(color.Value));

@@ -679,48 +679,62 @@ namespace fast {
                 F.RunUI(() => { msgbox.DisplayWindows(); });
                 msgbox.rich.MinWidth = pw;
               }
+              foreach (var pair in imagesUrl) {
+                if (xml.FindName(pair.Key) is Image image &&
+                    !string.Equals(Path.GetExtension(pair.Value), ".ico", StringComparison.OrdinalIgnoreCase)) {
+                  MarkdownImageDimming.Bind(image, pair.Value);
+                }
+              }
             });
-            foreach (var pair in imagesUrl) {
-              var k = pair.Key;
-              var v = pair.Value;
-              if (Path.GetExtension(v).ToLower() == ".ico") {
-                continue;
-              }
-
-              try {
-                Mat src = CvInvoke.Imread(F.downloadImage(v));
-                CvInvoke.CvtColor(src, src, ColorConversion.Rgb2Gray);
-                MCvScalar scalar = CvInvoke.Mean(src);
-                var light = scalar.V0;
-                F.RunUI(() => {
-                  var image = xml.FindName(k) as Image;
-                  if (image == null) return;
-                  var color = $"#f000";
-                  if (light > 100) {
-                    var opacity = 1 - (light - 100) / 255;
-                    var o = Convert.ToString((int)Math.Round(opacity * 255), 16);
-                    if (o.Length == 1) o = "0" + o;
-                    color = $"#{o}000000";
-                  }
-
-                  image.OpacityMask = new SolidColorBrush((Color)ColorConverter.ConvertFromString(color));
-                });
-              } catch (Exception e) {
-                Log.Error(I18n.TLong(new Dictionary<string, string> {
-                  ["ko"] = "이미지 로드 실패:", ["en"] = "Image loading failed:", ["zh-CN"] = "图片加载错误:",
-                  ["zh-TW"] = "圖片載入失敗:", ["es"] = "Error al cargar la imagen:",
-                  ["ja"] = "画像の読み込みに失敗しました:", ["de"] = "Bild konnte nicht geladen werden:",
-                  ["fr"] = "Échec du chargement de l'image :"
-                }) + $" `![]({v})`" + e.StackTrace);
-              }
-            }
-
             break;
           }
         }
       };
     }
 
+
+    /// <summary>让已打开的 Markdown 图片跟随实际主题，浅色时不分析亮度。</summary>
+    internal static class MarkdownImageDimming {
+      private static readonly DependencyProperty PathProperty = DependencyProperty.RegisterAttached(
+        "ImagePath", typeof(string), typeof(MarkdownImageDimming));
+      private static readonly DependencyProperty EnabledProperty = DependencyProperty.RegisterAttached(
+        "DimImage", typeof(bool), typeof(MarkdownImageDimming), new PropertyMetadata(false, OnThemeChanged));
+
+      /// <summary>通过动态资源跟踪主题，避免静态事件持有已关闭的文档。</summary>
+      internal static void Bind(Image image, string path) {
+        image.SetValue(PathProperty, path);
+        image.SetResourceReference(EnabledProperty, "MarkdownDimImages");
+      }
+
+      /// <summary>只在深色主题计算遮罩，回到 UI 线程后再次核对主题及图片来源。</summary>
+      private static async void OnThemeChanged(DependencyObject target, DependencyPropertyChangedEventArgs args) {
+        var image = (Image)target;
+        if (!(bool)args.NewValue) {
+          image.ClearValue(UIElement.OpacityMaskProperty);
+          return;
+        }
+
+        var path = (string)image.GetValue(PathProperty);
+        try {
+          var light = await System.Threading.Tasks.Task.Run(() => {
+            using (var src = CvInvoke.Imread(F.downloadImage(path))) {
+              CvInvoke.CvtColor(src, src, ColorConversion.Rgb2Gray);
+              return CvInvoke.Mean(src).V0;
+            }
+          });
+          if (!(bool)image.GetValue(EnabledProperty) || (string)image.GetValue(PathProperty) != path) return;
+          var alpha = light > 100 ? (byte)Math.Round(255 - (light - 100)) : (byte)255;
+          image.OpacityMask = new SolidColorBrush(Color.FromArgb(alpha, 0, 0, 0));
+        } catch (Exception e) {
+          Log.Error(I18n.TLong(new Dictionary<string, string> {
+            ["ko"] = "이미지 로드 실패:", ["en"] = "Image loading failed:", ["zh-CN"] = "图片加载错误:",
+            ["zh-TW"] = "圖片載入失敗:", ["es"] = "Error al cargar la imagen:",
+            ["ja"] = "画像の読み込みに失敗しました:", ["de"] = "Bild konnte nicht geladen werden:",
+            ["fr"] = "Échec du chargement de l'image :"
+          }) + $" `![]({path})`" + e.StackTrace);
+        }
+      }
+    }
 
     /// <summary>
     /// 判断文本是否为 FlowDocument XML。
