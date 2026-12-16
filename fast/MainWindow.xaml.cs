@@ -822,6 +822,20 @@ namespace fast {
 
     private string currentCmd;
 
+    /// <summary>Suggests Ctrl only when it cannot execute a command or change search scope.</summary>
+    private void HideWindowButton_OnToolTipOpening(object sender, System.Windows.Controls.ToolTipEventArgs e) {
+      var canClose = !isCtrlF && !IsSelectedCommandPending && SelectedCmd == null &&
+                     selectableCmdList.Count == 0 && !cmdTipLast.EndsWith(iconEnter) &&
+                     (!CmdTextBox.Text.IsEmpty() || CurrentSearch == Search.Default());
+      HideWindowTip.Text = canClose ? I18n.T("With no suggestions, tap left Ctrl to close") : I18n.T("Close");
+    }
+
+    /// <summary>Dismisses the search window through the same path as Escape.</summary>
+    private void HideWindowButton_OnClick(object sender, RoutedEventArgs e) {
+      e.Handled = true;
+      CmdBeanHandler.ClearInfosAndPositions();
+    }
+
     private void EnterButton_OnClick(object sender, RoutedEventArgs e) {
       if (System.Windows.Input.Keyboard.Modifiers.HasFlag(ModifierKeys.Control)) {
         return;
@@ -1306,16 +1320,16 @@ namespace fast {
 
     private byte maxResultTextBlock = 24;
 
-    Dictionary<ResultBean, System.Windows.Controls.Primitives.TextBoxBase> nonShowResults =
-      new Dictionary<ResultBean, TextBoxBase>();
+    Dictionary<ResultBean, RichTextBox> nonShowResults =
+      new Dictionary<ResultBean, RichTextBox>();
 
-    Dictionary<ResultBean, System.Windows.Controls.Primitives.TextBoxBase> showResults =
-      new Dictionary<ResultBean, TextBoxBase>();
+    Dictionary<ResultBean, RichTextBox> showResults =
+      new Dictionary<ResultBean, RichTextBox>();
 
     /// <summary>
     /// [msgMd5]:box
     /// </summary>
-    Dictionary<string, TextBoxBase> resultMd5s = new Dictionary<string, TextBoxBase>();
+    Dictionary<string, RichTextBox> resultMd5s = new Dictionary<string, RichTextBox>();
 
     Dictionary<UIElement, Border> dividsResult = new Dictionary<UIElement, Border>();
 
@@ -1350,6 +1364,10 @@ namespace fast {
       }
 
 
+      if (box == lastDoc) {
+        if (isCtrlF) ExitRichSearch();
+        lastDoc = null;
+      }
       InfoPanel.Children.Remove(box);
       if (dividsResult.ContainsKey(box)) {
         InfoPanel.Children.Remove(dividsResult[box]);
@@ -1470,11 +1488,11 @@ namespace fast {
 
 
       var boxStart = timing?.Mark("result-box-start") ?? 0;
-      TextBoxBase lastResultView = null;
+      RichTextBox lastResultView = null;
       if (result.Info != null && Regex.IsMatch(result.Info, "[^\\s\n\r]+")) {
         lastResultView = GetResultBox(result.Title, msg, "ConsoleTextBrush", result.IsPlainText);
-        if ((result.Tag == "inList" || result.Tag == "inList auto") && lastResultView is RichTextBox inputMatches)
-          F.RunUI(() => FormatInputMatches(inputMatches.Document));
+        if (result.Tag == "inList" || result.Tag == "inList auto")
+          F.RunUI(() => FormatInputMatches(lastResultView.Document));
 
         if (result.IsLaterDisplay) {
           nonShowResults[result] = lastResultView;
@@ -1531,14 +1549,14 @@ namespace fast {
           // lastResultView.GotFocus += LastResultView_GotFocus;
 
           // 同 Tag 只留一个
-          TextBoxBase lastSameTag = null;
+          RichTextBox lastSameTag = null;
 
           int indexLastRead = -1;
           if (!result.Tag.IsNullOrEmpty()) {
             lastResultView.Tag = result.Tag;
 
             for (var i = 0; i < InfoPanel.Children.Count; i++) {
-              if (InfoPanel.Children[i] is TextBoxBase box) {
+              if (InfoPanel.Children[i] is RichTextBox box) {
                 if (indexLastRead == -1 && infosRead.Contains(InfoPanel.Children[i])) {
                   indexLastRead = i - 1;
                 }
@@ -1591,6 +1609,7 @@ namespace fast {
             InfoPanel.Children.Insert(0, divid); // 分割线
           }
 
+          if (!isCtrlF) lastDoc = lastResultView;
           if (lastSameTag != null) {
             removeResult(lastSameTag);
             refreshVisibleReplacement = IsVisible && !isOpen;
@@ -1754,7 +1773,7 @@ namespace fast {
                                   Border4.BorderThickness.Top + Border4.BorderThickness.Bottom;
 
     /// <summary>Grows a visible replaced result only when its bottom is clipped and screen space remains.</summary>
-    private void RefreshResultHeight(TextBoxBase view) {
+    private void RefreshResultHeight(RichTextBox view) {
       if (!IsVisible || WindowState == WindowState.Maximized || view == null ||
           !InfoPanel.Children.Contains(view) || reusltScrollViewer == null ||
           MainGrid.ActualHeight * ratio >= maxHeight - 1) return;
@@ -1828,32 +1847,14 @@ namespace fast {
       return box;
     }
 
-    private TextBoxBase GetResultBox(string title, string text, string textColor, bool isPlainText = false) {
-      var isXml = !isPlainText && F.IsXml(text);
+    /// <summary>Connects the result document to the main window's selection and source actions.</summary>
+    private RichTextBox GetResultBox(string title, string text, string textColor, bool isPlainText = false) {
       string fromFile = null;
       if (!isPlainText) text = F.RemoveFromFileTag(text, out fromFile);
-
-      TextBoxBase richTextBox = null;
-      if (isPlainText) F.RunUI(() => richTextBox = getTextBox(title, text));
-      else richTextBox = GetResultBox(title, text, false, ref isXml);
+      var richTextBox = CreateResultView(title, text, isPlainText);
       F.RunUI(() => {
-        TextBlock.SetLineHeight(richTextBox, MarkdownRenderer.lineHeight);
-
-        richTextBox.PreviewMouseLeftButtonUp += RichBox_OnLeftUp;
-        richTextBox.MouseMove += RichBox_OnMouseMove;
-        if (richTextBox is RichTextBox resultBox)
-          resultBox.AddHandler(System.Windows.Input.Mouse.QueryCursorEvent, new QueryCursorEventHandler(ResultBox_OnQueryCursor), true);
-        richTextBox.PreviewMouseDoubleClick += RichBox_OnPreviewMouseDoubleClick;
-        richTextBox.SelectionChanged += RichBox_OnSelectionChanged;
-        // richTextBox.PreviewKeyDown += onKeyDown;
-        var tbox = richTextBox as TextBox;
-        if (tbox != null) {
-          tbox.TextWrapping = TextWrapping.Wrap;
-        }
-
+        AttachResultHandlers(richTextBox);
         richTextBox.SetResourceReference(System.Windows.Controls.Control.ForegroundProperty, textColor);
-        ApplyResultPadding(richTextBox, isXml);
-
         if (fromFile != null) {
           if (!pathsOfTextBox.TryGetValue(richTextBox, out _)) {
             pathsOfTextBox.Add(richTextBox, fromFile);
@@ -1905,14 +1906,17 @@ namespace fast {
         ((TableRowGroup)last.Parent).Rows.Remove(last);
     }
 
-    /// <summary>Shares the outer spacing of rendered documents with memory-only code previews.</summary>
-    private static void ApplyResultPadding(TextBoxBase box, bool isXml) {
-      if (isXml) box.Padding = new Thickness(3, 5, 3, 5);
-      else if (box.Padding.Left < 20) box.Padding = new Thickness(6, 5, 6, 5);
+    /// <summary>Connects mouse and selection handling once the result becomes interactive.</summary>
+    internal void AttachResultHandlers(RichTextBox box, System.Windows.Input.MouseEventHandler mouseMove = null) {
+      box.PreviewMouseLeftButtonUp += RichBox_OnLeftUp;
+      box.MouseMove += mouseMove ?? RichBox_OnMouseMove;
+      box.AddHandler(System.Windows.Input.Mouse.QueryCursorEvent, new QueryCursorEventHandler(ResultBox_OnQueryCursor), true);
+      box.PreviewMouseDoubleClick += RichBox_OnPreviewMouseDoubleClick;
+      box.SelectionChanged += RichBox_OnSelectionChanged;
     }
 
-    TextBoxBase lastBox = null;
-    public ConditionalWeakTable<TextBoxBase, string> pathsOfTextBox = new ConditionalWeakTable<TextBoxBase, string>();
+    RichTextBox lastBox = null;
+    public ConditionalWeakTable<RichTextBox, string> pathsOfTextBox = new ConditionalWeakTable<RichTextBox, string>();
 
     public static IEnumerable<T>
       findVisualChildren<T>(
@@ -2152,18 +2156,34 @@ namespace fast {
 
     public RichTextBox lastDoc = null;
 
-    private TextBoxBase GetResultBox(string title, string text, bool isText, ref bool isXml, string textOld = null) {
+    /// <summary>Uses one read-only result template for Markdown, images and literal content.</summary>
+    private RichTextBox CreateResultView(string title, string text, bool literal = false) {
       if (!string.IsNullOrWhiteSpace(title) && title.Contains("\n")) {
         title = Regex.Replace(title, @"\r?\n", " ");
       }
 
-      TextBoxBase box = null;
       int width = 0;
-      text = F.handleImage(text);
-      if (!isText && text.StartsWith(F.ImageStreamStarts)) {
-        F.RunUI(() => {
-          box = CopyView<RichTextBox>(RichBox);
-          var rbox = box as RichTextBox;
+      var original = text;
+      if (!literal) {
+        text = F.handleImage(text);
+        if (!text.StartsWith(F.ImageStreamStarts) && !text.StartsWith("<FlowDocument")) {
+          original = text = F.clip(text);
+          var source = text.StartsWith("   ") && !title.IsEmpty()
+            ? Regex.Replace(text, @"(?<=(\r?\n|^)) {3}", "")
+            : text;
+          var rendered = F.toMarkdown(source);
+          if (F.IsXml(rendered)) text = rendered;
+          else literal = true;
+        }
+      }
+
+      RichTextBox rbox = null;
+      F.RunUI(() => {
+        rbox = CopyView<RichTextBox>(RichBox);
+        TextBlock.SetLineHeight(rbox, MarkdownRenderer.lineHeight);
+        if (literal) {
+          rbox.Document = CreateLiteralDocument(title, original);
+        } else if (text.StartsWith(F.ImageStreamStarts)) {
           TextRange documentTextRange = new TextRange(rbox.Document.ContentStart,
             rbox.Document.ContentEnd);
 
@@ -2190,178 +2210,116 @@ namespace fast {
             rbox.UpdateDefaultStyle();
           } catch (Exception e) {
             Log.Error(e);
-            box = getTextBox(title, text);
+            rbox.Document = CreateLiteralDocument(title, original);
           }
-        });
-      } else {
-        if (!isText && text.StartsWith("<FlowDocument")) {
-          F.RunUI(() => {
-            box = CopyView<RichTextBox>(RichBox);
-            var rbox = box as RichTextBox;
-            text = MarkdownRenderer.FormatXml(text);
-            var xmlStr = text;
-            if (!string.IsNullOrWhiteSpace(title)) {
-              var matches = Regex.Matches(xmlStr, "(?<=PageWidth=\")\\d+(?=\")");
-              if (matches.Count > 0) {
-                width = int.Parse(matches[0].Value);
-                if (width < 750 && MarkdownRenderer.getWidth(title) > width) {
-                  width = 750;
-                }
-              }
-
-              var t = $"><Paragraph Margin=\"0,0,0,8\"><Span xml:space=\"preserve\" Foreground=\"{MarkdownRenderer.grey}\">";
-              var lines = Regex.Split(F.Wrap(title, 100), @"\r?\n");
-              for (var i = 0; i < F.size(lines); i++) {
-                var e = lines[i];
-                if (i > 0) {
-                  t +=
-                    $"<LineBreak /><Border BorderThickness=\"0\" CornerRadius=\"0\" Background=\"{MarkdownRenderer.grey}\" Width=\"20\"></Border>";
-                }
-
-                t += $"<Span>{XamlWriter.Save($"{e}")}</Span>";
-              }
-
-              t += "</Span></Paragraph>";
-              xmlStr = text.ReplaceFirst(">", t);
-              if (width == 750) {
-                xmlStr = new Regex(@"(?<=PageWidth="")\d+(?="")").Replace(xmlStr, "750", 1);
-              }
-            }
-
-            // 标签上边缘被遮住
-            var regex = new Regex(@"(?<=^.*?<(Paragraph|Table) ).*?(?=>)");
-            var match = regex.Match(xmlStr);
-            while (match.Success) {
-              var all = match.Value;
-              all = Regex.Replace(all, @"(?<=Padding=""\d+,)(0|1)(?=,)", "2");
-              if (all == match.Value) {
-                all = Regex.Replace(all, @"(?<=Padding="")(?="")", "0,2,0,0");
-              }
-
-              if (all == match.Value) {
-                all = Regex.Replace(all, @"(?<=Padding="")(?<old>(0|1))(?="")", "${old},2,${old},${old}");
-              }
-
-              if (all != match.Value) {
-                xmlStr = xmlStr.ReplaceFirst(match.Value, all);
-              }
-
-              break;
-            }
-
-            try {
-              rbox.Document = XamlReader.Parse(xmlStr) as FlowDocument;
-              var xml = rbox.Document;
-              F.handleDocment(xml, formulaChanged: () => {
-                if (IsVisible && rbox.IsLoaded && ReferenceEquals(rbox.Document, xml)) ResizeResultView();
-              });
-              F.Debounce(() => {
-                F.RunUI(() => {
-                  if (!isCtrlF && rbox.ActualHeight >= 60) lastDoc = rbox;
-                });
-              }, 500);
-
-              if (DateTime.Now.Subtract(MarkdownRenderer.timeLoading).TotalMilliseconds < 5000) {
-                foreach (
-                  var cc
-                  in findVisualChildren<ContentControl>(
-                    rbox.Document
-                  )
-                ) {
-                  if ((string)cc.Tag == "loading") {
-                    cc.Style =
-                      FindResource("loading_dots")
-                        as Style;
-                  }
-                }
-              }
-              // ResizeResultView();
-            } catch (Exception e) {
-              Log.ErrorOnlyLog(e);
-              if (textOld != null) {
-                Log.ErrorOnlyLog(text);
-                Log.ErrorOnlyLog(textOld);
-              } else {
-                Log.ErrorOnlyLog(text);
-              }
-
-              box = getTextBox(title, textOld ?? text);
-            }
-          });
         } else {
-          text = F.clip(text);
-          var text_ = text;
-          // 去除多余缩进
-          if (text.StartsWith("   ") && !title.IsEmpty()) {
-            text_ = Regex.Replace(text, @"(?<=(\r?\n|^)) {3}", "");
-          }
+          text = MarkdownRenderer.FormatXml(text);
+          var xmlStr = text;
+          if (!string.IsNullOrWhiteSpace(title)) {
+            var matches = Regex.Matches(xmlStr, "(?<=PageWidth=\")\\d+(?=\")");
+            if (matches.Count > 0) {
+              width = int.Parse(matches[0].Value);
+              if (width < 750 && MarkdownRenderer.getWidth(title) > width) {
+                width = 750;
+              }
+            }
 
+            var t = $"><Paragraph Margin=\"0,0,0,8\"><Span xml:space=\"preserve\" Foreground=\"{MarkdownRenderer.grey}\">";
+            var lines = Regex.Split(F.Wrap(title, 100), @"\r?\n");
+            for (var i = 0; i < F.size(lines); i++) {
+              var e = lines[i];
+              if (i > 0) {
+                t +=
+                  $"<LineBreak /><Border BorderThickness=\"0\" CornerRadius=\"0\" Background=\"{MarkdownRenderer.grey}\" Width=\"20\"></Border>";
+              }
 
-          var md = text;
-          if (!isText) {
-            md = F.toMarkdown(text_);
-          }
+              t += $"<Span>{XamlWriter.Save($"{e}")}</Span>";
+            }
 
-          if (F.IsXml(md)) {
-            isXml = true;
-            // if (!title.IsEmpty()) {
-            // md = Regex.Replace(md, @"(?<=(.+?<Span xml:space=""preserve"">|\r?\n)) {3}", "");
-            // }
-
-            try {
-              return GetResultBox(title, md, false, ref isXml, text);
-            } catch (Exception e) {
-              Log.ErrorOnlyLog(e);
-              Log.ErrorOnlyLog(md);
+            t += "</Span></Paragraph>";
+            xmlStr = text.ReplaceFirst(">", t);
+            if (width == 750) {
+              xmlStr = new Regex(@"(?<=PageWidth="")\d+(?="")").Replace(xmlStr, "750", 1);
             }
           }
 
-          F.RunUI(() => { box = getTextBox(title, text); });
+          // 标签上边缘被遮住
+          var regex = new Regex(@"(?<=^.*?<(Paragraph|Table) ).*?(?=>)");
+          var match = regex.Match(xmlStr);
+          while (match.Success) {
+            var all = match.Value;
+            all = Regex.Replace(all, @"(?<=Padding=""\d+,)(0|1)(?=,)", "2");
+            if (all == match.Value) {
+              all = Regex.Replace(all, @"(?<=Padding="")(?="")", "0,2,0,0");
+            }
+
+            if (all == match.Value) {
+              all = Regex.Replace(all, @"(?<=Padding="")(?<old>(0|1))(?="")", "${old},2,${old},${old}");
+            }
+
+            if (all != match.Value) {
+              xmlStr = xmlStr.ReplaceFirst(match.Value, all);
+            }
+
+            break;
+          }
+
+          try {
+            rbox.Document = XamlReader.Parse(xmlStr) as FlowDocument;
+            var xml = rbox.Document;
+            F.handleDocment(xml, formulaChanged: () => {
+              if (IsVisible && rbox.IsLoaded && ReferenceEquals(rbox.Document, xml)) ResizeResultView();
+            });
+            if (DateTime.Now.Subtract(MarkdownRenderer.timeLoading).TotalMilliseconds < 5000) {
+              foreach (
+                var cc
+                in findVisualChildren<ContentControl>(
+                  rbox.Document
+                )
+              ) {
+                if ((string)cc.Tag == "loading") {
+                  cc.Style =
+                    FindResource("loading_dots")
+                      as Style;
+                }
+              }
+            }
+          } catch (Exception e) {
+            Log.ErrorOnlyLog(e);
+            rbox.Document = CreateLiteralDocument(title, original);
+          }
         }
-      }
-
-      F.RunUI(() => {
-        box.Background = new SolidColorBrush(Colors.Transparent);
-        box.BorderThickness = new Thickness(0);
-        box.MaxWidth = width > 0 ? width + 50 : MarkdownRenderer.MaxWidth;
-        box.IsReadOnly = true;
-        box.Cursor = Cursors.Arrow;
+        rbox.MaxWidth = width > 0 ? width + 50 : MarkdownRenderer.MaxWidth;
       });
-
-      return box;
+      return rbox;
     }
 
-    private static TextBoxBase getTextBox(string title, string text) {
-      TextBoxBase box;
-      box = new TextBox();
-      var tbox = box as TextBox;
-      text = Regex.Replace(text, @"((\r?\n|\r(?!\n))){3,}", "\n\n");
-      if (!title.IsEmpty()) {
-        if (F.HasIcon(title)) {
-          if (Regex.IsMatch(text, @"(\r?\n|\r(?!\n))\S")) {
-            text = "   " + Regex.Replace(text, @"(\r?\n|\r(?!\n))", "\n   ");
-          } else if (!Regex.IsMatch(text, @"(\r?\n|\r(?!\n))")) {
-            text = "   " + text.Trim();
-          }
+    /// <summary>Keep untrusted diagnostics and non-Markdown text literal, including whitespace.</summary>
+    internal static FlowDocument CreateLiteralDocument(string title, string text) {
+      bool hasTitle = !string.IsNullOrEmpty(title);
+      var content = hasTitle ? $"{title}\n{text}" : text;
+      var paragraph = new Paragraph(new Run(content));
+      var document = new FlowDocument(paragraph) { PagePadding = new Thickness(0) };
+      bool hasIcon = F.HasIcon(hasTitle ? title : text);
+      // Reserve the icon column visually so copying and searching still use the original text.
+      if (hasIcon) {
+        int bodyStart = hasTitle ? 0 : text.IndexOfAny(new[] { '\r', '\n' }) + 1;
+        while (bodyStart < text.Length && (text[bodyStart] == '\r' || text[bodyStart] == '\n'))
+          bodyStart++;
+        bool indented = bodyStart < text.Length && (text[bodyStart] == '\t' || text[bodyStart] == '\u3000' ||
+          string.CompareOrdinal(text, bodyStart, "   ", 0, 3) == 0);
+        if (!indented) {
+          paragraph.Margin = new Thickness(MarkdownRenderer.marginLeft, 0, 5, 0);
+          paragraph.TextIndent = -MarkdownRenderer.marginLeft;
         }
-      } else {
-        text = text.TrimEnd();
-
-        if (F.HasIcon(text)) {
-          if (Regex.IsMatch(text, @"(\r?\n|\r(?!\n))\S")) {
-            text = Regex.Replace(text, @"(\r?\n|\r(?!\n))", "\n   ");
-          }
-        } else if (text.Contains("•") || text.Contains("●")) {
-          text = " " + Regex.Replace(text, @"(\r?\n|\r(?!\n))", "\n ");
-        } else {
-          box.Padding = new Thickness(28, 5, 6, 5);
-        }
+      } else if (!hasTitle) {
+        // Match the Markdown body column at the active display scale.
+        double left = text.Contains("•") || text.Contains("●") ? MarkdownRenderer.marginLeft / 3.0 : MarkdownRenderer.marginLeft;
+        paragraph.Margin = new Thickness(left, 0, 5, 0);
       }
-
-      tbox.Text = title.IsNullOrEmpty() ? text : $"{title}\n{text}";
-      if (HasLineIndentation(tbox.Text))
-        tbox.SetResourceReference(System.Windows.Controls.Control.FontFamilyProperty, "CodeFontFamily");
-      return box;
+      if (hasIcon || HasLineIndentation(content))
+        document.SetResourceReference(FlowDocument.FontFamilyProperty, "CodeFontFamily");
+      return document;
     }
 
     /// <summary>Recognizes nonblank space-indented lines without allocating per-line strings.</summary>
@@ -4698,15 +4656,33 @@ namespace fast {
       getDefaultCmd(lastCmdStr, true);
     }
 
+    /// <summary>Restore the document when leaving the in-place search.</summary>
+    internal void ExitRichSearch() {
+      isCtrlF = false;
+      currentSearchRichBox?.Dispose();
+      currentSearchRichBox = null;
+      UpdateResultBackground(lastDoc);
+    }
+
+    /// <summary>Reindex refreshed popup content only when the popup owns the active search.</summary>
+    internal void RefreshPopupSearch(RichTextBox box) {
+      if (isCtrlF && lastDoc == box) findInRich();
+    }
+
     private void findInRich() {
-      if (lastDoc != null && !string.IsNullOrWhiteSpace(CmdTextBox.Text)) {
-        F.RunUI(() => {
+      F.RunUI(() => {
+        if (!isCtrlF) return;
+        currentSearchRichBox?.Dispose();
+        currentSearchRichBox = null;
+        if (lastDoc != null && !string.IsNullOrWhiteSpace(CmdTextBox.Text)) {
           currentSearchRichBox = new RichTextBoxSearchHelper(lastDoc);
           int n = currentSearchRichBox.Search(CmdTextBox.Text);
 
           setCmdTip("   " + IconFont.find + " " + (currentSearchRichBox.CurrentIndex + 1) + "/" + n + f3Tip);
-        });
-      }
+        } else {
+          setCmdTip("   " + IconFont.find);
+        }
+      });
     }
 
     public string lastCmdStr;
@@ -6053,8 +6029,10 @@ namespace fast {
     }
 
     public void CtrlF() {
+      if (lastDoc == null || !lastDoc.IsVisible)
+        lastDoc = InfoPanel.Children.OfType<RichTextBox>().FirstOrDefault(box => box.IsVisible);
       isCtrlF = true;
-      if (lastDoc != null) lastDoc.SetResourceReference(System.Windows.Controls.Control.BackgroundProperty, "CodeSurfaceBrush");
+      UpdateResultBackground(lastDoc);
       CmdTextBox.Clear();
       ClearSelectvableCmds();
       setCmdTip("   " + IconFont.find);
@@ -6062,6 +6040,7 @@ namespace fast {
 
     public void F3() {
       if (isCtrlF) {
+        if (currentSearchRichBox == null) return;
         if (F.hasShift()) {
           currentSearchRichBox.Previous();
         } else {
@@ -6079,7 +6058,7 @@ namespace fast {
     public void maxWindow() {
       var decision = FastBroker.CoreClient.Layout(new FastContracts.LayoutState {
         Operation = FastContracts.LayoutOperation.ToggleResults,
-        ResultHeights = InfoPanel.Children.OfType<TextBoxBase>().Select(view => view.ActualHeight).ToArray(),
+        ResultHeights = InfoPanel.Children.OfType<RichTextBox>().Select(view => view.ActualHeight).ToArray(),
         CurrentScreen = CurrentLayoutScreen(),
         ResultMaxHeight = ResultScorllMain.MaxHeight,
         PreviousResultMaxHeight = lastResultMaxHeiht
@@ -6184,10 +6163,7 @@ namespace fast {
         if (Settings.TaskbarControlEnabled) WindowHelper.HideTask();
         if (isStarting) return;
 
-        if (isCtrlF) {
-          isCtrlF = false;
-          if (lastDoc != null) lastDoc.Background = Brushes.Transparent;
-        }
+        if (isCtrlF) ExitRichSearch();
 
         setCmdTip("");
         isOpenByAltF13 = false;
@@ -6257,36 +6233,14 @@ namespace fast {
 
         foreach (var child in InfoPanel.Children) {
           infosRead.Add(child);
-          var tb = child as TextBox;
-          if (tb != null) {
-            if (Equals(tb.Foreground, red)) {
-              tb.SetResourceReference(System.Windows.Controls.Control.ForegroundProperty, "ConsoleOldErrorBrush");
-            } else if (Equals(tb.Foreground, infoColor)) {
-              tb.SetResourceReference(System.Windows.Controls.Control.ForegroundProperty, "ConsoleOldTextBrush");
-            }
-
-            // 清理内容太大的消息
-            if (tb.ActualHeight > maxScreenBottom && tb.Text.Length - 888 > 200) {
-              tb.Text = tb.Text.Substring(0, 888) + "\n.\n.\n.\n" +
-                string.Format(I18n.T("[Omitted {0} characters]"), tb.Text.Length - 888);
-            }
-          } else {
-            var rbox = child as RichTextBox;
-            if (rbox != null) {
-              if (isFirstRbox) {
-                isFirstRbox = false;
-              } else {
-                var has = timeRichBoxShow.TryGetValue(rbox, out var t);
-                if (!has) {
-                  timeRichBoxShow.Add(rbox, DateTime.Now);
-                } else {
-                  if (DateTime.Now.Subtract((DateTime)t).TotalMilliseconds > keepTimeRichBox) {
-                    removes.Add(child as UIElement);
-                    timeRichBoxShow.Remove(rbox);
-                  }
-                }
-              }
-            }
+          if (!(child is RichTextBox rbox)) continue;
+          if (isFirstRbox) {
+            isFirstRbox = false;
+          } else if (!timeRichBoxShow.TryGetValue(rbox, out var shown)) {
+            timeRichBoxShow.Add(rbox, DateTime.Now);
+          } else if ((DateTime.Now - (DateTime)shown).TotalMilliseconds > keepTimeRichBox) {
+            removes.Add(rbox);
+            timeRichBoxShow.Remove(rbox);
           }
         }
 
@@ -7285,47 +7239,6 @@ namespace fast {
     string lastDestSelect = null;
 
     public void clipSelection_(object sender) {
-      if (sender is TextBox box) {
-        string pre = "";
-        var boxSelectedText = box.SelectedText;
-        string next = boxSelectedText;
-        {
-          var ms = Regex.Matches(box.Text.Sub(0, box.SelectionStart), @".*$");
-          if (ms.Count > 0) {
-            pre = ms[0].Value;
-          }
-        }
-        {
-          var ms = Regex.Matches(box.Text.Substring(box.SelectionStart), @".*");
-          if (ms.Count > 0) {
-            next = ms[0].Value;
-          }
-        }
-
-        var pre_ = matchSelection(pre, next, out var next_);
-        if (string.IsNullOrWhiteSpace(pre_) && boxSelectedText.Contains(next_)) {
-          next_ = boxSelectedText.TrimEnd();
-        }
-
-        var dest = pre_ + next_;
-        var isSame = DateTime.Now.Subtract(autoSelectTime).TotalMilliseconds < 3000 && dest == lastDestSelect;
-        if (boxSelectedText != dest && !isSame) {
-          autoSelectTime = DateTime.Now;
-          box.Select(box.SelectionStart - pre_.Length, dest.Length);
-          lastDestSelect = dest;
-          showDecode(dest);
-        } else {
-          if (boxSelectedText.EndsWith(" ")) {
-            autoSelectTime = DateTime.Now;
-            boxSelectedText = boxSelectedText.TrimEnd();
-            box.Select(box.SelectionStart, boxSelectedText.Length);
-          }
-
-          lastDestSelect = boxSelectedText;
-          showDecode(boxSelectedText);
-        }
-      }
-
       if (sender is RichTextBox rbox) {
         var selectionStart = rbox.Selection.Start;
         var pre = selectionStart.GetTextInRun(LogicalDirection.Backward);
@@ -7479,12 +7392,10 @@ namespace fast {
 
     public void setCurrentFind(RichTextBox box) {
       if (!isCtrlF || box == lastDoc || box == null) return;
-      if (lastDoc != null) {
-        lastDoc.Background = Brushes.Transparent;
-      }
-
+      var previous = lastDoc;
       lastDoc = box;
-      box.SetResourceReference(System.Windows.Controls.Control.BackgroundProperty, "CodeSurfaceBrush");
+      UpdateResultBackground(previous);
+      UpdateResultBackground(box);
       findInRich();
     }
 
@@ -8125,15 +8036,36 @@ namespace fast {
       ((System.Windows.Controls.ContextMenu)sender).SetResourceReference(System.Windows.Controls.Control.ForegroundProperty, "ConsoleTextBrush");
     }
 
-    TextBoxBase resultContextTarget;
+    RichTextBox resultContextTarget;
+    RichTextBox pendingResultTarget;
+    RichTextBox highlightedMenuResult;
+
+    /// <summary>Keep the shared highlight while either find or the context menu targets this result.</summary>
+    private void UpdateResultBackground(RichTextBox box) {
+      if (box == null) return;
+      if (box == highlightedMenuResult || (isCtrlF && box == lastDoc))
+        box.SetResourceReference(System.Windows.Controls.Control.BackgroundProperty, "ActiveMessageBrush");
+      else
+        box.Background = Brushes.Transparent;
+    }
+
+    /// <summary>Release the highlight without dropping the target needed by a pending menu click.</summary>
+    private void ResultContextMenu_OnClosed(object sender, RoutedEventArgs e) {
+      var previous = highlightedMenuResult;
+      highlightedMenuResult = null;
+      UpdateResultBackground(previous);
+    }
 
     /// <summary>Tracks the result item under the context-menu click.</summary>
     private void ResultPanel_OnPreviewMouseRightButtonDown(object sender, MouseButtonEventArgs e) {
-      resultContextTarget = FindResultBox(e.OriginalSource as DependencyObject);
+      pendingResultTarget = FindResultBox(e.OriginalSource as DependencyObject) ??
+        FindResultBox(VisualTreeHelper.HitTest(ResultPanel, e.GetPosition(ResultPanel))?.VisualHit);
     }
 
     /// <summary>Disables code navigation when the selected result has no source file.</summary>
     private void ResultContextMenu_OnOpened(object sender, RoutedEventArgs e) {
+      resultContextTarget = pendingResultTarget;
+      pendingResultTarget = null;
       var menu = (System.Windows.Controls.ContextMenu)sender;
       menu.LayoutTransform = (Transform)MainGrid.TransformToAncestor(Viewbox);
       var goToCode = (System.Windows.Controls.MenuItem)menu.Items[0];
@@ -8144,6 +8076,53 @@ namespace fast {
       var copySelected = (System.Windows.Controls.MenuItem)menu.Items[1];
       copySelected.Header = I18n.T("Copy selected results");
       copySelected.InputGestureText = I18n.T("Shift+left click");
+      var clear = (System.Windows.Controls.MenuItem)menu.Items[2];
+      clear.Header = I18n.T("Clear current message");
+      clear.IsEnabled = IsCurrentMessage(resultContextTarget);
+      highlightedMenuResult = clear.IsEnabled ? resultContextTarget : null;
+      UpdateResultBackground(highlightedMenuResult);
+    }
+
+    /// <summary>Rejects clicks on empty space and results replaced while the menu was open.</summary>
+    private bool IsCurrentMessage(RichTextBox box) {
+      return box != null && (InfoPanel.Children.Contains(box) ||
+        (box == temporaryInfoText && temporaryInfoPanel != null && InfoPanel.Children.Contains(temporaryInfoPanel)));
+    }
+
+    /// <summary>Removes only the clicked result and its repeat badge, allowing identical messages to appear again.</summary>
+    private void ClearCurrentMessage_OnClick(object sender, RoutedEventArgs e) {
+      var box = resultContextTarget;
+      resultContextTarget = null;
+      if (!IsCurrentMessage(box)) return;
+
+      var wasSearching = isCtrlF && lastDoc == box;
+      if (box == temporaryInfoText) {
+        ClearTemporaryInfo();
+      } else {
+        foreach (var key in resultMd5s.Where(pair => pair.Value == box).Select(pair => pair.Key).ToArray()) {
+          resultMd5s.Remove(key);
+          resultMd5Counts.Remove(key);
+          if (md5Last == key) md5Last = "";
+          if (!resultMd5CountBoxes.TryGetValue(key, out var badge)) continue;
+          InfoPanel.Children.Remove(badge);
+          infosRead.Remove(badge);
+          resultMd5CountBoxes.Remove(key);
+          if (countBoxLast == badge) {
+            countBoxLast = null;
+            ResultStateGlobal.Visibility = Visibility.Collapsed;
+          }
+        }
+        if (dividsResult.TryGetValue(box, out var divider)) infosRead.Remove(divider);
+        infosRead.Remove(box);
+        removeResult(box);
+      }
+      if (wasSearching) {
+        CmdTextBox.Clear();
+        setCmdTip("");
+      }
+      if (lastBox == box) lastBox = InfoPanel.Children.OfType<RichTextBox>().FirstOrDefault();
+      RowBg.Visibility = Visibility.Collapsed;
+      HideDoubleLine();
     }
 
     /// <summary>Navigates to the source file associated with the selected result.</summary>
@@ -8154,13 +8133,13 @@ namespace fast {
     }
 
     /// <summary>Finds the result text box containing a clicked visual or document element.</summary>
-    private static TextBoxBase FindResultBox(DependencyObject element) {
-      while (element != null && !(element is TextBoxBase)) {
+    private static RichTextBox FindResultBox(DependencyObject element) {
+      while (element != null && !(element is RichTextBox)) {
         element = element is ContentElement content
           ? ContentOperations.GetParent(content)
           : VisualTreeHelper.GetParent(element);
       }
-      return element as TextBoxBase;
+      return element as RichTextBox;
     }
 
     /// <summary>Starts result selection from the context menu.</summary>
@@ -8181,12 +8160,10 @@ namespace fast {
         var resultArea = new Rect(ResultPanel.PointToScreen(new Point()),
           ResultPanel.PointToScreen(new Point(ResultPanel.ActualWidth, ResultPanel.ActualHeight)));
         selectedArea.Intersect(resultArea);
-        var selected = InfoPanel.Children.OfType<TextBoxBase>()
+        var selected = InfoPanel.Children.OfType<RichTextBox>()
           .Where(box => box.IsVisible && selectedArea.IntersectsWith(new Rect(box.PointToScreen(new Point()),
             box.PointToScreen(new Point(box.ActualWidth, box.ActualHeight)))))
-          .Select(box => box is RichTextBox richBox
-            ? new TextRange(richBox.Document.ContentStart, richBox.Document.ContentEnd).Text
-            : ((TextBox)box).Text)
+          .Select(box => new TextRange(box.Document.ContentStart, box.Document.ContentEnd).Text)
           .Where(text => !string.IsNullOrWhiteSpace(text))
           .Select(text => text.TrimEnd('\r', '\n'))
           .Reverse();

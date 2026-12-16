@@ -11,7 +11,7 @@ namespace fast {
     internal const string TemporaryInfoTag = "__temp";
     private DockPanel temporaryInfoPanel;
     private RichTextBox temporaryInfoText;
-    private Run temporaryInfoContent;
+    private string temporaryInfoContent;
     private Hyperlink temporaryInfoCopy;
     private readonly Stopwatch temporaryInfoAge = new Stopwatch();
 
@@ -29,14 +29,15 @@ namespace fast {
       if (text == null || text.Length > 65536) return;
       temporaryInfoText = CopyView<RichTextBox>(RichBox);
       temporaryInfoText.Document = (FlowDocument)System.Windows.Markup.XamlReader.Parse(MarkdownRenderer.TemporaryCodeFrame());
-      temporaryInfoContent = findVisualChildren<Run>(temporaryInfoText.Document)
+      var content = findVisualChildren<Run>(temporaryInfoText.Document)
         .Single(run => run.Text.Contains(MarkdownRenderer.TemporaryCodeMarker));
-      temporaryInfoContent.Text = text;
+      content.Text = text;
+      // Search can split the original Run. Keep the exact copy payload for this preview only.
+      temporaryInfoContent = text;
       temporaryInfoCopy = findVisualChildren<Hyperlink>(temporaryInfoText.Document).Single();
       temporaryInfoCopy.Tag = null;
       temporaryInfoCopy.NavigateUri = null;
       temporaryInfoCopy.Click += CopyTemporaryInfo_OnClick;
-      ApplyResultPadding(temporaryInfoText, true);
       temporaryInfoText.ContextMenu = null;
       temporaryInfoText.MaxHeight = 320;
       temporaryInfoText.VerticalScrollBarVisibility = ScrollBarVisibility.Auto;
@@ -60,6 +61,7 @@ namespace fast {
       temporaryInfoPanel = new DockPanel { LastChildFill = true, Tag = TemporaryInfoTag };
       temporaryInfoPanel.Children.Add(temporaryInfoText);
       InfoPanel.Children.Insert(0, temporaryInfoPanel);
+      if (!isCtrlF) lastDoc = temporaryInfoText;
       temporaryInfoAge.Restart();
       ResizeResultView(isShow: true);
     }
@@ -72,7 +74,7 @@ namespace fast {
     /// <summary>Copies a live preview without retaining it in the manual clipboard replay cache.</summary>
     private void CopyTemporaryInfo() {
       if (!TemporaryInfoIsLive()) { ClearTemporaryInfo(); return; }
-      fast.utils.WindowApi.copy(temporaryInfoContent.Text);
+      fast.utils.WindowApi.copy(temporaryInfoContent);
     }
 
     /// <summary>Handles the button without embedding text in command links.</summary>
@@ -84,7 +86,10 @@ namespace fast {
     /// <summary>Discards controls without sending their content to logs or persistent stores.</summary>
     private void ClearTemporaryInfo() {
       temporaryInfoAge.Reset();
-      if (temporaryInfoContent != null) temporaryInfoContent.Text = "";
+      if (temporaryInfoText != null && lastDoc == temporaryInfoText) {
+        if (isCtrlF) ExitRichSearch();
+        lastDoc = null;
+      }
       if (temporaryInfoText != null) temporaryInfoText.Document.Blocks.Clear();
       if (temporaryInfoCopy != null) { temporaryInfoCopy.IsEnabled = false; temporaryInfoCopy.Click -= CopyTemporaryInfo_OnClick; }
       if (temporaryInfoPanel != null) { InfoPanel.Children.Remove(temporaryInfoPanel); infosRead.Remove(temporaryInfoPanel); temporaryInfoPanel.Children.Clear(); }

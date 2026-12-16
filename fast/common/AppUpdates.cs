@@ -188,6 +188,48 @@ namespace fast {
       return false;
     }
 
+    /// <summary>Switches a prepared npm dependency before launch. Network work runs separately from startup.</summary>
+    internal static void UpdateProjectRuntime(string project, string executable) {
+      try {
+        var root = InstallRoot();
+        if (!File.Exists(Path.Combine(root, "FastGoTo.install.json")) || IsAdministrator()) return;
+        var package = ReadJson(Path.Combine(project, "package.json"), 1024 * 1024);
+        var spec = (string)package.SelectToken("dependencies.fastjs-runtime");
+        if (spec == null || !Regex.IsMatch(spec, @"\A(latest|[~^]\d+\.\d+\.\d+)\z")) return;
+        if (!File.Exists(Path.Combine(project, "package-lock.json"))) return;
+        var modules = Path.Combine(project, "node_modules");
+        var runtime = Path.Combine(modules, "fastjs-runtime");
+        RequirePlain(modules);
+        var target = (string)ReadJson(Path.Combine(root, "fastjs-runtime", "package.json"), 1024 * 1024)["version"];
+        if (target == null || !Regex.IsMatch(target, @"\A[0-9]+\.[0-9]+\.[0-9]+\z")) return;
+        var stage = Path.Combine(modules, ".fastgoto-runtime-" + target);
+        var apply = File.Exists(Path.Combine(stage, "ready.json"));
+        if (apply) RequirePlain(stage);
+        if (Directory.Exists(runtime)) RequirePlain(runtime);
+        if (!apply && (string)ReadJson(Path.Combine(runtime, "package.json"), 1024 * 1024)["version"] == target) return;
+        var start = new ProcessStartInfo(executable, "--input-type=commonjs - " + target + (apply ? " apply" : " prepare")) {
+          WorkingDirectory = project, UseShellExecute = false, CreateNoWindow = true,
+          RedirectStandardInput = true, RedirectStandardError = true, RedirectStandardOutput = true
+        };
+        start.EnvironmentVariables.Remove("NODE_OPTIONS");
+        start.EnvironmentVariables.Remove("NODE_PATH");
+        using (var script = new StreamReader(typeof(AppUpdates).Assembly.GetManifestResourceStream("fast.UpdateProjectRuntime.cjs")))
+        using (var child = Process.Start(start)) {
+          child.BeginErrorReadLine();
+          child.BeginOutputReadLine();
+          child.StandardInput.Write(script.ReadToEnd());
+          child.StandardInput.Close();
+          if (apply) {
+            // Never interrupt the rename/rollback section between the package and lockfile.
+            child.WaitForExit();
+            if (child.ExitCode != 0) Log.log.Info("FastJS runtime update deferred.");
+          }
+        }
+      } catch (Exception) {
+        Log.log.Info("FastJS runtime update skipped.");
+      }
+    }
+
     /// <summary>Schedules hidden best-effort checks for long-running hosts; the updater persists the 24-hour network gate.</summary>
     internal static void StartBackgroundCheck() {
       if (Interlocked.Exchange(ref backgroundStarted, 1) != 0) return;

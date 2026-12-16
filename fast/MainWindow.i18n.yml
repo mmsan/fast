@@ -1,5 +1,21 @@
 defaultLocale: en
 text:
+  "With no suggestions, tap left Ctrl to close":
+    zh-CN: "无候选命令时，轻按左 Ctrl 即可关闭"
+    zh-TW: "無候選命令時，輕按左 Ctrl 即可關閉"
+    ja: "候補がないときは左 Ctrl で閉じる"
+    ko: "후보가 없으면 왼쪽 Ctrl 키로 닫기"
+    es: "Sin sugerencias, pulsa Ctrl izquierdo para cerrar"
+    de: "Ohne Vorschläge mit linker Strg-Taste schließen"
+    fr: "Sans suggestion, appuyez sur Ctrl gauche pour fermer"
+  "Close":
+    ko: "닫기"
+    zh-CN: "关闭"
+    zh-TW: "關閉"
+    es: "Cerrar"
+    ja: "閉じる"
+    de: "Schließen"
+    fr: "Fermer"
   "Unsupported WPF pixel format:":
     ko: "지원하지 않는 WPF 픽셀 형식:"
     zh-CN: "不支持的 WPF 像素格式:"
@@ -120,6 +136,14 @@ text:
     ja: "Ctrl+左クリック"
     de: "Strg+Linksklick"
     fr: "Ctrl+clic gauche"
+  "Clear current message":
+    zh-CN: "清除当前消息"
+    zh-TW: "清除目前訊息"
+    ja: "現在のメッセージを消去"
+    ko: "현재 메시지 지우기"
+    es: "Quitar mensaje actual"
+    de: "Aktuelle Nachricht entfernen"
+    fr: "Effacer le message actuel"
   "Copy selected results":
     ko: "선택한 결과 복사"
     zh-CN: "框选复制结果"

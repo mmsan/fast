@@ -2,7 +2,6 @@ using System;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Controls.Primitives;
 using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -62,7 +61,7 @@ namespace fast {
       internal Action<FastStatusRequest> ReadSlow;
       internal FastStatusRequest Request;
       internal DispatcherTimer Retry;
-      internal TextBoxBase View, Pending;
+      internal RichTextBox View, Pending;
       internal int PendingRevision;
       internal int AppliedRevision = -1;
       internal bool Rendering, Shown, FrameObserved;
@@ -73,7 +72,7 @@ namespace fast {
       ReferenceEquals(fastStatusDisplay, display) && display.Generation == fastStatusGeneration && !display.Request.IsCanceled;
 
     /// <summary>Allows the current F12 view to restart into the existing startup recovery check.</summary>
-    private bool TryOpenFastStatusUsageRecovery(TextBoxBase view, string target) {
+    private bool TryOpenFastStatusUsageRecovery(RichTextBox view, string target) {
       if (target != FastStatusUsageRecoveryLink) return false;
       var display = fastStatusDisplay;
       if (display != null && FastStatusIsCurrent(display) && ReferenceEquals(display.View, view) &&
@@ -131,19 +130,9 @@ namespace fast {
       var markdown = display.Request.Snapshot(out var revision);
       display.Rendering = true;
       Runner.aThread = () => {
-        TextBoxBase prepared = null;
+        RichTextBox prepared = null;
         try {
-          // The actual native Markdown entry, not generated/concatenated XAML.
-          // Use the inner overload: staging must not replace the global lastBox.
-          var isXml = false;
-          prepared = GetResultBox(I18n.Resolve(display.Title), I18n.Resolve(markdown), false, ref isXml);
-          F.RunUI(() => {
-            if (prepared != null) {
-              TextBlock.SetLineHeight(prepared, MarkdownRenderer.lineHeight);
-              prepared.SetResourceReference(Control.ForegroundProperty, "ConsoleTextBrush");
-              ApplyResultPadding(prepared, isXml);
-            }
-          });
+          prepared = CreateResultView(I18n.Resolve(display.Title), I18n.Resolve(markdown));
         } catch (Exception) {
           prepared = null;
           Log.ErrorOnlyLog(new InvalidOperationException("F12 status rendering unavailable."));
@@ -196,8 +185,7 @@ namespace fast {
       // prevent a new explicit F12 from opening: the user cannot clear it while hidden.
       return MsgBox.IsSelectingScreenArea || Mouse.LeftButton == MouseButtonState.Pressed ||
         Mouse.RightButton == MouseButtonState.Pressed || (IsVisible && (isCtrlF ||
-          InfoPanel.Children.OfType<TextBoxBase>().Any(box => box is RichTextBox rich
-            ? !rich.Selection.IsEmpty : box is TextBox text && text.SelectionLength != 0)));
+          InfoPanel.Children.OfType<RichTextBox>().Any(box => !box.Selection.IsEmpty)));
     }
 
     private void CommitFastStatus(FastStatusDisplay display) {
@@ -214,34 +202,15 @@ namespace fast {
       var prepared = display.Pending;
       display.Pending = null;
       if (display.View == null) {
-        // Never attach the staging RichTextBox: the native renderer has its own delayed lastDoc hint.
-        if (prepared is RichTextBox stagedInitial) {
-          var live = CopyView<RichTextBox>(RichBox);
-          var document = stagedInitial.Document;
-          stagedInitial.Document = new FlowDocument();
-          live.Document = document;
-          live.Background = stagedInitial.Background;
-          live.BorderThickness = stagedInitial.BorderThickness;
-          live.MaxWidth = stagedInitial.MaxWidth;
-          live.IsReadOnly = true;
-          live.Cursor = stagedInitial.Cursor;
-          live.Padding = stagedInitial.Padding;
-          TextBlock.SetLineHeight(live, MarkdownRenderer.lineHeight);
-          live.SetResourceReference(Control.ForegroundProperty, "ConsoleTextBrush");
-          prepared = live;
-        } else if (prepared is TextBox literal) literal.TextWrapping = TextWrapping.Wrap;
         CompleteFastStatusLaunch(display);
         if (!FastStatusIsCurrent(display)) return;
         var wasHidden = !IsVisible;
         if (wasHidden) BeforeShow();
         if (!FastStatusIsCurrent(display)) return;
-        foreach (var old in InfoPanel.Children.OfType<TextBoxBase>().Where(box => Equals(box.Tag, FastStatusTag)).ToArray())
+        foreach (var old in InfoPanel.Children.OfType<RichTextBox>().Where(box => Equals(box.Tag, FastStatusTag)).ToArray())
           removeResult(old);
         prepared.Tag = FastStatusTag;
-        prepared.PreviewMouseLeftButtonUp += RichBox_OnLeftUp;
-        prepared.MouseMove += RichBox_OnMouseMove;
-        prepared.PreviewMouseDoubleClick += RichBox_OnPreviewMouseDoubleClick;
-        prepared.SelectionChanged += RichBox_OnSelectionChanged;
+        AttachResultHandlers(prepared);
         prepared.Unloaded += (sender, args) => {
           if (FastStatusIsCurrent(display) && !InfoPanel.Children.Contains(prepared)) CancelFastStatus();
         };
@@ -253,7 +222,7 @@ namespace fast {
         dividsResult[prepared] = divider;
         InfoPanel.Children.Insert(0, divider);
         lastBox = prepared;
-        if (prepared is RichTextBox liveDocument) lastDoc = liveDocument;
+        lastDoc = prepared;
         HideDoubleLine();
         if (reusltScrollViewer == null) reusltScrollViewer = FindVisualChildItem<ScrollViewer>(ResultPanel, "ResultScorll");
         reusltScrollViewer?.ScrollToVerticalOffset(0);
@@ -275,16 +244,9 @@ namespace fast {
         // Programmatic replacement must not enter the normal double-click auto-selection path.
         display.View.SelectionChanged -= RichBox_OnSelectionChanged;
         try {
-          if (display.View is RichTextBox live && prepared is RichTextBox staged) {
-            var document = staged.Document;
-            staged.Document = new FlowDocument(); // A document may have only one RichTextBox owner.
-            live.Document = document;
-          } else if (display.View is TextBox liveText && prepared is TextBox stagedText) {
-            liveText.Text = stagedText.Text;
-          } else {
-            // A renderer changing its output kind must not replace a selected/focused live control.
-            CancelFastStatus(); return;
-          }
+          var document = prepared.Document;
+          prepared.Document = new FlowDocument();
+          display.View.Document = document;
         } finally { display.View.SelectionChanged += RichBox_OnSelectionChanged; }
         display.View.MaxWidth = prepared.MaxWidth;
         display.View.Padding = prepared.Padding;

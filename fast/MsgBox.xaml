@@ -160,25 +160,6 @@
                   Name="MainPanel" 
                   PreviewMouseUp="MainPanel_OnPreviewMouseUp"
                   MaxWidth="{x:Static fast:MarkdownRenderer.MaxWidthForProp}">
-                <TextBox
-                  IsReadOnly="True"
-                  BorderThickness="0"
-                  HorizontalAlignment="Left"
-                  Margin="0,0,7,0"
-                  TextWrapping="Wrap"
-                  HorizontalScrollBarVisibility="Disabled"
-                  VerticalScrollBarVisibility="Auto"
-                  AcceptsReturn="True"
-                  Foreground="{DynamicResource ConsoleTextBrush}"
-                  MouseDoubleClick="MsgText_OnMouseDoubleClick"
-                  VerticalAlignment="Top"
-                  Cursor="Arrow"
-                  MinHeight="22"
-                  MinWidth="433"
-                  MaxWidth="{x:Static fast:MarkdownRenderer.MaxWidthForProp}"
-                  AutoWordSelection="False"
-                  Name="MsgText"
-                  Background="#0000" />
                 <Canvas x:Name="floatingLayer">
                   <Rectangle
                     x:Name="RowBg"
@@ -190,7 +171,7 @@
                     Fill="{DynamicResource TableRowHighlightBrush}" />
                 </Canvas>
                 <RichTextBox
-                  MouseDoubleClick="MsgText_OnMouseDoubleClick"
+                  MouseDoubleClick="RichBox_OnMouseDoubleClick"
                   IsReadOnly="True"
                   AcceptsReturn="True"
                   BorderThickness="0"
@@ -199,7 +180,9 @@
                   Padding="0,0,7,0"
                   VerticalAlignment="Top"
                   Cursor="Arrow"
-                  MinWidth="800"
+                  MinWidth="433"
+                  MinHeight="22"
+                  MaxWidth="{x:Static fast:MarkdownRenderer.MaxWidthForProp}"
                   AutoWordSelection="False"
                   SpellCheck.IsEnabled="False"
                   IsUndoEnabled="False"

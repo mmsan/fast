@@ -117,7 +117,7 @@
               Name="MainPanel"
               MinHeight="53">
               <StackPanel
-
+                Margin="0,0,24,0"
                 HorizontalAlignment="Left"
                 PreviewMouseLeftButtonUp="UIElement_OnPreviewMouseLeftButtonUp"
                 MinHeight="23">
@@ -241,7 +241,7 @@
                 Padding="0"
                 Text=""
                 IsHitTestVisible="False"
-                Margin="8,-21,0,0" />
+                Margin="8,-21,24,0" />
 
               <!-- cmdTextBox 分割线-->
               <Border
@@ -255,6 +255,7 @@
               <StackPanel
                 Orientation="Horizontal"
                 Name="StateBar"
+                Margin="0,0,24,0"
                 HorizontalAlignment="Right">
                 <TextBlock
                   MouseLeftButtonDown="UIElement_OnPreviewMouseLeftButtonUp"
@@ -359,10 +360,8 @@
                 <RichTextBox
                   SnapsToDevicePixels="True"
                   AcceptsReturn="True"
-                  Padding="0,5,0,5"
+                  Padding="3,5,3,5"
                   BorderThickness="0"
-                  PreviewMouseDoubleClick="RichBox_OnPreviewMouseDoubleClick"
-                  MouseMove="RichBox_OnMouseMove"
                   HorizontalAlignment="Left"
                   VerticalAlignment="Top"
                   AutoWordSelection="False"
@@ -391,7 +390,8 @@
                           PreviewMouseRightButtonDown="ResultPanel_OnPreviewMouseRightButtonDown">
                 <StackPanel.ContextMenu>
                   <ContextMenu Background="Transparent" BorderThickness="0" HasDropShadow="False" FontSize="16"
-                               Loaded="ResultContextMenu_OnLoaded" Opened="ResultContextMenu_OnOpened">
+                               Loaded="ResultContextMenu_OnLoaded" Opened="ResultContextMenu_OnOpened"
+                               Closed="ResultContextMenu_OnClosed">
                     <ContextMenu.Template>
                       <ControlTemplate TargetType="ContextMenu">
                         <Grid>
@@ -439,6 +439,7 @@
                               Click="GoToResultCode_OnClick" />
             <MenuItem Header="Copy selected results" InputGestureText="Shift+left click"
                               Click="CopySelectedResults_OnClick" />
+            <MenuItem Header="Clear current message" Click="ClearCurrentMessage_OnClick" />
                   </ContextMenu>
                 </StackPanel.ContextMenu>
                 <Canvas x:Name="floatingLayer">
@@ -484,6 +485,39 @@
                 </ContentControl>
               </StackPanel>
             </StackPanel>
+            <Button x:Name="HideWindowButton" Click="HideWindowButton_OnClick"
+                    ToolTipOpening="HideWindowButton_OnToolTipOpening" ToolTipService.InitialShowDelay="350"
+                    AutomationProperties.Name="Esc"
+                    HorizontalAlignment="Right" VerticalAlignment="Top"
+                    Width="22" Height="22" Margin="0,3,3,0"
+                    Focusable="False" Cursor="Hand" Foreground="{DynamicResource TextPrimaryBrush}">
+              <Button.ToolTip>
+                <TextBlock x:Name="HideWindowTip" MaxWidth="310" TextWrapping="Wrap" />
+              </Button.ToolTip>
+              <Button.Style>
+                <Style TargetType="Button">
+                  <Setter Property="Visibility" Value="Hidden" />
+                  <Setter Property="Opacity" Value="0.5" />
+                  <Style.Triggers>
+                    <DataTrigger Binding="{Binding IsMouseOver, ElementName=Border4}" Value="True">
+                      <Setter Property="Visibility" Value="Visible" />
+                    </DataTrigger>
+                    <Trigger Property="IsMouseOver" Value="True">
+                      <Setter Property="Opacity" Value="1" />
+                    </Trigger>
+                  </Style.Triggers>
+                </Style>
+              </Button.Style>
+              <Button.Template>
+                <ControlTemplate TargetType="Button">
+                  <Grid Background="Transparent">
+                    <Path HorizontalAlignment="Center" VerticalAlignment="Center"
+                          Data="M1,1 L10,10 M10,1 L1,10" Stroke="{TemplateBinding Foreground}"
+                          StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                  </Grid>
+                </ControlTemplate>
+              </Button.Template>
+            </Button>
           </Grid>
         </Border>
       </Grid>

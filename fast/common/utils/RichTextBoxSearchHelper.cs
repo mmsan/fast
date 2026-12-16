@@ -12,15 +12,40 @@ using fast;
 public sealed class RichTextBoxSearchHelper : IDisposable {
   private readonly RichTextBox _box;
   private readonly List<MatchItem> _matches = new List<MatchItem>();
+  private readonly List<TextEffectTarget> _matchTextEffects = new List<TextEffectTarget>();
   private MatchItem _current;
   private int _currentIndex = -1;
   private bool _disposed;
 
-  public Brush HighlightBrush { get; set; } =
-    new SolidColorBrush(Color.FromArgb(190, 48, 82, 120));
+  private static readonly DependencyProperty ActiveSearchProperty = DependencyProperty.RegisterAttached(
+    "ActiveSearch", typeof(RichTextBoxSearchHelper), typeof(RichTextBoxSearchHelper));
+  private static readonly DependencyProperty HighlightProperty = DependencyProperty.RegisterAttached(
+    "Highlight", typeof(Brush), typeof(RichTextBoxSearchHelper), new PropertyMetadata(null, OnPaletteChanged));
+  private static readonly DependencyProperty CurrentHighlightProperty = DependencyProperty.RegisterAttached(
+    "CurrentHighlight", typeof(Brush), typeof(RichTextBoxSearchHelper), new PropertyMetadata(null, OnPaletteChanged));
+  private static readonly DependencyProperty MatchTextProperty = DependencyProperty.RegisterAttached(
+    "MatchText", typeof(Brush), typeof(RichTextBoxSearchHelper), new PropertyMetadata(null, OnPaletteChanged));
 
-  public Brush CurrentHighlightBrush { get; set; } =
-    new SolidColorBrush(Color.FromArgb(250, 62, 112, 164));
+  private Brush HighlightBrush => (Brush)_box.GetValue(HighlightProperty);
+  private Brush CurrentHighlightBrush => (Brush)_box.GetValue(CurrentHighlightProperty);
+
+  /// <summary>Repaint the affected matches without moving the current search position.</summary>
+  private static void OnPaletteChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args) {
+    if (!(sender.GetValue(ActiveSearchProperty) is RichTextBoxSearchHelper search) ||
+        !(args.NewValue is Brush brush))
+      return;
+
+    if (args.Property == MatchTextProperty) {
+      foreach (var target in search._matchTextEffects)
+        target.TextEffect.Foreground = brush;
+    } else if (args.Property == CurrentHighlightProperty) {
+      search.ApplyBackground(search._current, brush);
+    } else {
+      foreach (var match in search._matches)
+        if (match != search._current)
+          search.ApplyBackground(match, brush);
+    }
+  }
 
   public int MatchCount {
     get { return _matches.Count; }
@@ -35,6 +60,10 @@ public sealed class RichTextBoxSearchHelper : IDisposable {
       throw new ArgumentNullException("box");
 
     _box = box;
+    _box.SetResourceReference(HighlightProperty, "SearchHighlightBrush");
+    _box.SetResourceReference(CurrentHighlightProperty, "SearchCurrentHighlightBrush");
+    _box.SetResourceReference(MatchTextProperty, "SearchMatchTextBrush");
+    _box.SetValue(ActiveSearchProperty, this);
   }
 
   public int Search(string keyword, bool ignoreCase = true) {
@@ -93,6 +122,7 @@ public sealed class RichTextBoxSearchHelper : IDisposable {
       _currentIndex = 0;
       _current = _matches[_currentIndex];
       ApplyBackground(_current, CurrentHighlightBrush);
+      ApplyMatchText();
       SelectCurrentMatch();
       ScrollTo(_current);
     }
@@ -166,6 +196,8 @@ public sealed class RichTextBoxSearchHelper : IDisposable {
       return;
 
     _disposed = true;
+    if (_box.GetValue(ActiveSearchProperty) == this)
+      _box.ClearValue(ActiveSearchProperty);
     RestoreAllMatches();
     _matches.Clear();
     _current = null;
@@ -209,7 +241,33 @@ public sealed class RichTextBoxSearchHelper : IDisposable {
     }
   }
 
+  /// <summary>Overlay match text without replacing the document's link, syntax or theme brushes.</summary>
+  private void ApplyMatchText() {
+    if (!(_box.GetValue(MatchTextProperty) is Brush brush)) return;
+    var effect = new TextEffect { Foreground = brush };
+    foreach (var match in _matches) {
+      foreach (var segment in match.Segments) {
+        var start = segment.Start;
+        var end = segment.End;
+        if (segment.IsTooltip && segment.EmbeddedObject is Span span) {
+          start = span.ContentStart;
+          end = span.ContentEnd;
+        } else if (segment.EmbeddedObject != null) {
+          if (!(FindHighlightTarget(segment.EmbeddedObject, segment.Text) is TextBlock text)) continue;
+          start = text.ContentStart;
+          end = text.ContentEnd;
+        }
+        foreach (var target in TextEffectResolver.Resolve(start, end, effect)) {
+          target.Enable();
+          _matchTextEffects.Add(target);
+        }
+      }
+    }
+  }
+
   private void RestoreAllMatches() {
+    foreach (var target in _matchTextEffects) target.Disable();
+    _matchTextEffects.Clear();
     foreach (MatchItem item in _matches) {
       RestoreBackground(item);
     }
@@ -229,7 +287,7 @@ public sealed class RichTextBoxSearchHelper : IDisposable {
         } else if (seg.EmbeddedObject != null)
           RestoreEmbeddedBackground(seg.EmbeddedObject, seg.EmbeddedObjectBackground, seg.Text);
         else {
-          var value = seg.Background ?? DependencyProperty.UnsetValue;
+          var value = seg.Background as Brush;
           var range = new TextRange(seg.Start, seg.End);
           range.ApplyPropertyValue(TextElement.BackgroundProperty, value);
         }

@@ -461,6 +461,7 @@
     <Compile Include="common\ManualClipboard.cs" />
     <Compile Include="common\ClipPastePayload.cs" />
     <Compile Include="common\AppUpdates.cs" />
+    <EmbeddedResource Include="common\UpdateProjectRuntime.cjs"><LogicalName>fast.UpdateProjectRuntime.cjs</LogicalName></EmbeddedResource>
     <Compile Include="common\NativeDomainCrypto.cs" />
     <Compile Include="common\HostDataProtection.cs" />
     <Compile Include="common\LocalContentEncryption.cs" />

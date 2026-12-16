@@ -28,6 +28,7 @@
     <Setter Property="Foreground" Value="{DynamicResource StartupCardLinkBrush}"/>
   </Style>
   <Style TargetType="ToolTip">
+    <Setter Property="FontFamily" Value="{DynamicResource AppFontFamily}"/>
     <Setter Property="Placement" Value="MousePoint"/>
     <Setter Property="HorizontalOffset" Value="-3"/>
     <Setter Property="VerticalOffset" Value="0"/>
@@ -82,7 +83,13 @@
       </Setter.Value>
     </Setter>
   </Style>
-  <Style x:Key="PopupContextMenuStyle" TargetType="ContextMenu">
+  <Style TargetType="Popup">
+    <Setter Property="TextElement.FontFamily" Value="{DynamicResource AppFontFamily}"/>
+  </Style>
+  <Style TargetType="ContextMenu">
+    <Setter Property="FontFamily" Value="{DynamicResource AppFontFamily}"/>
+  </Style>
+  <Style x:Key="PopupContextMenuStyle" TargetType="ContextMenu" BasedOn="{StaticResource {x:Type ContextMenu}}">
     <Setter Property="Background" Value="Transparent"/>
     <Setter Property="BorderThickness" Value="0"/>
     <Setter Property="HasDropShadow" Value="False"/>

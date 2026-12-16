@@ -1269,6 +1269,7 @@ namespace fast.loader {
         }
 
         var bundled = Settings.IsBundledNodeProject;
+        if (!Settings.UsesBundledNodeExecutable) AppUpdates.UpdateProjectRuntime(jsDir, nodeExecutable);
         var proc = new Process { StartInfo = CreateNodeStartInfo(jsDir, nodeExecutable,
           bundled ? Settings.NodeRuntimeProjectRoot : null, bundled ? App.writableRoot : null) };
         if (Settings.UsesBundledNodeExecutable) {

@@ -314,24 +314,15 @@ namespace fast {
     public static void ClearInfosAndPositions() {
       F.RunUI(() => {
         if (App.mainWindow.isCtrlF) {
-          App.mainWindow.isCtrlF = false;
+          App.mainWindow.ExitRichSearch();
           App.mainWindow.CmdTextBox.Clear();
           App.mainWindow.setCmdTip("");
           return;
         }
-        var showNavigation = App.mainWindow.IsActive;
-        if (!showNavigation) App.mainWindow.Hide(restorePreviousWindow: false);
+        App.mainWindow.Hide(restorePreviousWindow: App.mainWindow.IsActive);
         ShiftSpace.clearTabPostions();
         App.mainWindow.InfoPanel.Children.Clear();
         F.CloseAllMsgBox();
-        if (showNavigation) {
-          App.mainWindow.CmdTextBox.Clear();
-          App.mainWindow.ClearSelectvableCmds();
-          App.mainWindow.SelectStatusBarCmd(null);
-          App.mainWindow.setCmdTip("");
-          StartupNavigation.ShowStartup();
-          App.mainWindow.CmdTextBox.Focus();
-        }
       });
     }
 

@@ -449,12 +449,22 @@ namespace fast {
     }
 
     public App() {
+      EventManager.RegisterClassHandler(typeof(Window), FrameworkElement.LoadedEvent,
+        new RoutedEventHandler(ApplyDefaultWindowFont));
 #if !DEBUG
       AppDomain.CurrentDomain.UnhandledException += CurrentDomain_UnhandledException;
       Current.DispatcherUnhandledException += App_DispatcherUnhandledException;
 #endif
 
 
+    }
+
+    /// <summary>Implicit Window styles do not match subclasses. Supply the UI font only for unstyled text.</summary>
+    private static void ApplyDefaultWindowFont(object sender, RoutedEventArgs e) {
+      var window = (Window)sender;
+      var source = DependencyPropertyHelper.GetValueSource(window, Window.FontFamilyProperty);
+      if (source.BaseValueSource == BaseValueSource.Default && !source.IsCurrent)
+        window.SetResourceReference(Window.FontFamilyProperty, "AppFontFamily");
     }
 
     static long totalMenoryG;

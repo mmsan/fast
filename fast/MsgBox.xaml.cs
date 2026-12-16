@@ -33,7 +33,7 @@ using DataFormats = System.Windows.DataFormats;
 using KeyEventArgs = System.Windows.Input.KeyEventArgs;
 using MouseEventArgs = System.Windows.Input.MouseEventArgs;
 using RichTextBox = System.Windows.Controls.RichTextBox;
-using TextBox = System.Windows.Controls.TextBox;
+
 using WindowApi = fast.utils.WindowApi;
 
 namespace fast {
@@ -62,7 +62,6 @@ namespace fast {
       set {
         isError = value;
         Dispatcher.Invoke(() => {
-          MsgText.SetResourceReference(System.Windows.Controls.Control.ForegroundProperty, isError ? "ConsoleErrorBrush" : "ConsoleTextBrush");
           rich.SetResourceReference(System.Windows.Controls.Control.ForegroundProperty, isError ? "ConsoleErrorBrush" : "ConsoleTextBrush");
         });
       }
@@ -95,13 +94,11 @@ namespace fast {
       InitializeComponent();
       temporaryCloseTimer.Tick += (sender, args) => Close();
 
-      //为了不出现横向滚动条
-      MsgText.MaxWidth = MainBorder.MaxWidth
-                         - ContentControl.Margin.Left
-                         - ContentControl.Margin.Right
-                         - MsgText.Margin.Left
-                         - MsgText.Margin.Right - 5;
-
+      TextBlock.SetLineHeight(rich, MarkdownRenderer.lineHeight);
+      App.mainWindow.AttachResultHandlers(rich, RichBox_OnMouseMove);
+      rich.PreviewMouseDown += (sender, args) => {
+        if (!string.IsNullOrWhiteSpace(fromFile)) gotoFile();
+      };
 
       Left = Screen.PrimaryScreen.WorkingArea.Left;
       Top = Screen.PrimaryScreen.WorkingArea.Top;
@@ -112,7 +109,6 @@ namespace fast {
 
       MainBorder.MinWidth = minWidth;
       Loaded += MLoaded;
-      TextBlock.SetLineHeight(MsgText, MarkdownRenderer.lineHeight);
       this.SourceInitialized += MainWindow_SourceInitialized;
 
       MouseLeftButtonDown += delegate {
@@ -242,6 +238,8 @@ namespace fast {
 
     /// <summary>Completes popup registration and positioning after loading.</summary>
     private void CompleteLoaded() {
+      if (!App.mainWindow.isCtrlF && rich.Visibility == Visibility.Visible)
+        App.mainWindow.lastDoc = rich;
 
       if (allMsgBoxes.Count == 0) {
         minWidth = 0;
@@ -323,19 +321,8 @@ namespace fast {
         }
 
 
-        if (!string.IsNullOrWhiteSpace(fromFile)) {
-          if (!App.mainWindow.pathsOfTextBox.TryGetValue(MsgText, out _)) {
-            App.mainWindow.pathsOfTextBox.Add(MsgText, fromFile);
-          }
-
-          if (!App.mainWindow.pathsOfTextBox.TryGetValue(rich, out _)) {
-            App.mainWindow.pathsOfTextBox.Add(rich, fromFile);
-          }
-
-          MsgText.PreviewMouseDown += (a, b) => { gotoFile(); };
-          rich.PreviewMouseDown += (a, b) => { gotoFile(); };
-        }
-
+        App.mainWindow.pathsOfTextBox.Remove(rich);
+        if (!string.IsNullOrWhiteSpace(fromFile)) App.mainWindow.pathsOfTextBox.Add(rich, fromFile);
         msg = F.handleImage(msg);
       });
       if (msg.StartsWith(ImageStreamStarts)) {
@@ -363,19 +350,13 @@ namespace fast {
           try {
             rich.Document = XamlReader.Parse(xmlStr) as FlowDocument;
             rich.UpdateDefaultStyle();
-            MsgText.Visibility = Visibility.Collapsed;
             rich.Visibility = Visibility.Visible;
           } catch (Exception e) {
             Log.Error(e);
-            if (title.IsNullOrEmpty()) {
-              MsgText.Text = msg;
-            } else {
-              MsgText.Text = $"{title}\n{msg}";
-            }
-
-            MsgText.PreviewMouseDoubleClick += RichBox_OnPreviewMouseDoubleClick;
-            MsgText.SelectionChanged += RichBox_OnSelectionChanged;
+            ShowLiteralMessage(title, msg);
           }
+          App.mainWindow.RefreshPopupSearch(rich);
+          if (isRefresh) DisplayWindows();
         });
       } else {
         var isXml = msg.StartsWith("<FlowDocument");
@@ -402,23 +383,8 @@ namespace fast {
               rich.Document = xml;
 
 
-              F.Debounce(() => {
-                F.RunUI(() => {
-                  if(!App.mainWindow.isCtrlF && rich.ActualHeight >= 60) App.mainWindow.lastDoc = rich;
-                });
-              }, 500);
-             
               F.handleDocment(xml, this);
-              MsgText.Visibility = Visibility.Collapsed;
               rich.Visibility = Visibility.Visible;
-              TextBlock.SetLineHeight(rich, MarkdownRenderer.lineHeight);
-              rich.MouseMove += RichBox_OnMouseMove;
-              rich.Unloaded += (s, e) => { rich.MouseMove -= RichBox_OnMouseMove; };
-              rich.PreviewMouseLeftButtonUp += App.mainWindow.RichBox_OnLeftUp;
-              rich.MaxWidth = MarkdownRenderer.MaxWidth;
-              rich.PreviewMouseDoubleClick += RichBox_OnPreviewMouseDoubleClick;
-              rich.SelectionChanged += RichBox_OnSelectionChanged;
-
               if (DateTime.Now.Subtract(MarkdownRenderer.timeLoading).TotalMilliseconds < 5000) {
                 foreach (
                   var cc
@@ -435,16 +401,10 @@ namespace fast {
               }
             } catch (Exception e) {
               Log.Error(e);
-              if (title.IsNullOrEmpty()) {
-                MsgText.Text = msg;
-              } else {
-                MsgText.Text = $"{title}\n{msg}";
-              }
-
-              MsgText.PreviewMouseDoubleClick += RichBox_OnPreviewMouseDoubleClick;
-              MsgText.SelectionChanged += RichBox_OnSelectionChanged;
+              ShowLiteralMessage(title, msg);
             }
 
+            App.mainWindow.RefreshPopupSearch(rich);
             if (isRefresh) DisplayWindows();
           });
         } else {
@@ -452,6 +412,8 @@ namespace fast {
                msg.EndsWith(".jpg") ||
                msg.EndsWith(".jpeg")) && File.Exists(msg)) {
             Dispatcher.Invoke(() => {
+              ReleaseSearchTarget();
+              rich.Visibility = Visibility.Collapsed;
               Image.Visibility = Visibility.Visible;
               imagePath = msg;
               ContentControl.Margin = new Thickness(0);
@@ -491,19 +453,8 @@ namespace fast {
             }
 
             Dispatcher.Invoke(() => {
-              if (F.HasIcon(msg) || F.HasIcon(title)) {
-                msg = "   " + Regex.Replace(msg, @"(\r?\n|\r(?!\n))", "\n   ");
-              }
-
-              if (title.IsNullOrEmpty()) {
-                MsgText.Text = msg;
-              } else {
-                MsgText.Text = $"{title}\n{msg}";
-              }
-
-
-              MsgText.PreviewMouseDoubleClick += RichBox_OnPreviewMouseDoubleClick;
-              MsgText.SelectionChanged += RichBox_OnSelectionChanged;
+              ShowLiteralMessage(title, msg);
+              App.mainWindow.RefreshPopupSearch(rich);
               if (isRefresh) DisplayWindows();
             });
           }
@@ -512,6 +463,40 @@ namespace fast {
 
 
       return this;
+    }
+
+    /// <summary>Render literal popup content with the same icon column as main-window results.</summary>
+    private void ShowLiteralMessage(string title, string text) {
+      rich.MinWidth = 433;
+      rich.Document = MainWindow.CreateLiteralDocument(title, text);
+      SizeLiteralDocument(rich);
+      rich.Visibility = Visibility.Visible;
+    }
+
+    /// <summary>Constrain the document to its natural width so a short popup does not fill the stack.</summary>
+    private static void SizeLiteralDocument(RichTextBox box) {
+      var document = box.Document;
+      var paragraph = (Paragraph)document.Blocks.FirstBlock;
+      var measure = new TextBlock {
+        Text = ((Run)paragraph.Inlines.FirstInline).Text,
+        FontFamily = document.FontFamily,
+        FontSize = document.FontSize,
+        FontWeight = document.FontWeight,
+        FontStyle = document.FontStyle
+      };
+      measure.Measure(new System.Windows.Size(double.PositiveInfinity, double.PositiveInfinity));
+      var margin = paragraph.Margin;
+      double inset = double.IsNaN(margin.Left) ? 0 : margin.Left + margin.Right;
+      double padding = box.Padding.Left + box.Padding.Right;
+      double width = Math.Ceiling(measure.DesiredSize.Width + inset + 8);
+      document.PageWidth = Math.Max(box.MinWidth - padding, Math.Min(box.MaxWidth - padding, width));
+    }
+
+    /// <summary>Drop the popup reference before closing it or replacing it with an image.</summary>
+    private void ReleaseSearchTarget() {
+      if (App.mainWindow?.lastDoc != rich) return;
+      if (App.mainWindow.isCtrlF) App.mainWindow.ExitRichSearch();
+      App.mainWindow.lastDoc = null;
     }
 
     private void gotoFile() {
@@ -715,19 +700,12 @@ namespace fast {
             : msg.ReplaceFirst(">", $"><Paragraph><Span>{XamlWriter.Save($"{title}\n")}</Span></Paragraph>");
           var xml = XamlReader.Parse(xmlStr) as FlowDocument;
           rich.Document = xml;
-          MsgText.Visibility = Visibility.Collapsed;
-          rich.Visibility = Visibility.Visible;
         } else {
-          if (title.IsNullOrEmpty()) {
-            MsgText.Text = msg;
-          } else {
-            MsgText.Text = $"{title}\n{msg}";
-          }
+          ShowLiteralMessage(title, msg);
         }
-
-        MsgText.PreviewMouseDoubleClick += RichBox_OnPreviewMouseDoubleClick;
-        MsgText.SelectionChanged += RichBox_OnSelectionChanged;
       }
+      rich.Visibility = Visibility.Visible;
+      App.mainWindow.RefreshPopupSearch(rich);
 
       return this;
     }
@@ -773,6 +751,7 @@ namespace fast {
 
 
     private void Window_Closed(object sender, EventArgs e) {
+      ReleaseSearchTarget();
       temporaryCloseTimer.Stop();
       AfterClose?.Invoke();
       allMsgBoxes.Remove(this);
@@ -915,92 +894,10 @@ namespace fast {
 
     private bool isMouseDoubleClickOnMsg;
 
-    private void MsgText_OnMouseDoubleClick(object sender, MouseButtonEventArgs e) {
+    private void RichBox_OnMouseDoubleClick(object sender, MouseButtonEventArgs e) {
       isMouseDoubleClickOnMsg = true;
     }
 
-
-    #region 文本选择
-
-    DateTime doubleClickTime = DateTime.Now;
-    DateTime autoSelectTime = DateTime.MinValue;
-    DateTime lastSelectTime = DateTime.MinValue;
-
-    private void RichBox_OnSelectionChanged(object sender, RoutedEventArgs e) {
-      OnBoxSelect(sender);
-    }
-
-    DateTime timeLastFunInfo = DateTime.MinValue;
-
-    private void OnBoxSelect(object sender) {
-      var isDoubleClick = DateTime.Now.Subtract(doubleClickTime).TotalMilliseconds < 500;
-      var isAutoSelect = DateTime.Now.Subtract(autoSelectTime).TotalMilliseconds < 150;
-      if (!(isDoubleClick && !isAutoSelect)) return;
-
-      // {
-      //   box = sender as TextBox;
-      //   if (box != null) {
-      //     var selectText = box.SelectedText;
-      //     var t = selectText.Trim();
-      //     if (!t.IsNullOrEmpty()) {
-      //       selectText = t;
-      //     }
-      //
-      //     if (Regex.IsMatch(selectText, F.sep_)) {
-      //       selectText = Regex.Split(selectText, F.sep_)[0];
-      //     }
-      //
-      //
-      //     int index_;
-      //     string text_;
-      //
-      //     var wordRe = F.GetWordRe(selectText);
-      //     foreach (Match match in wordRe.Matches(box.Text)) {
-      //       if (match.Index <= box.SelectionStart && box.SelectionStart <= match.Index + match.Value.Length) {
-      //         if (lastSelectText == match.Value &&
-      //             DateTime.Now.Subtract(autoSelectTime).TotalMilliseconds < 1000) {
-      //           break; //  ➞ line
-      //         }
-      //
-      //         text_ = match.Value;
-      //         lastSelectTextIndex = match.Index;
-      //         lastSelectText = text_;
-      //         focusSelectText = text_;
-      //         lastSelectTime = DateTime.Now;
-      //         if (box.SelectedText != text_) {
-      //           index_ = match.Index;
-      //           autoSelectTime = DateTime.Now;
-      //           box.Select(index_, text_.Length);
-      //         }
-      //
-      //         return;
-      //       }
-      //     }
-      //
-      //     if (DateTime.Now.Subtract(timeLastFunInfo).TotalMilliseconds > 2000) {
-      //       var lineRe = new Regex("[^\\n]*(" + F.sep + Regex.Escape(selectText) + F.sep + ")[^\\n]*");
-      //       foreach (Match match in lineRe.Matches(box.Text)) {
-      //         if (match.Index <= box.SelectionStart && box.SelectionStart <= match.Index + match.Value.Length) {
-      //           text_ = match.Value;
-      //           lastSelectText = text_;
-      //           index_ = match.Index;
-      //
-      //           autoSelectTime = DateTime.Now;
-      //           box.Select(index_, text_.Length);
-      //           break;
-      //         }
-      //       }
-      //     }
-      //   }
-      // }
-      App.mainWindow.clipSelection(sender);
-    }
-
-    private void RichBox_OnPreviewMouseDoubleClick(object sender, MouseButtonEventArgs e) {
-      doubleClickTime = DateTime.Now;
-    }
-
-    #endregion
 
     DateTime getFocusTime = DateTime.MinValue;
 
@@ -1057,9 +954,8 @@ namespace fast {
 
     /// <summary>Returns rendered message text without the generated trailing-whitespace indicator.</summary>
     private string GetCopyText() {
-      var text = rich.Visibility == Visibility.Visible
-        ? new TextRange(rich.Document.ContentStart, rich.Document.ContentEnd).Text
-        : MsgText.Text;
+      if (rich.Visibility != Visibility.Visible) return string.Empty;
+      var text = new TextRange(rich.Document.ContentStart, rich.Document.ContentEnd).Text;
       if (hasTrailingWhitespaceTip) {
         var markerIndex = text.LastIndexOf('\'');
         if (markerIndex >= 0)
@@ -1254,11 +1150,17 @@ namespace fast {
       } else if (e.Key == Key.F3) {
         App.mainWindow.F3();
       } else if (hasCtrl && e.Key == Key.F) {
-        var lastTimeShow = App.mainWindow.timeShow;
-        if (App.mainWindow.Visibility != Visibility.Visible) {
-          App.mainWindow.Open();
-          App.mainWindow.isOpenPassive = false;
+        if (!rich.IsVisible) return;
+        e.Handled = true;
+        if (App.mainWindow.IsVisible) {
+          App.mainWindow.CtrlF();
+          App.mainWindow.setCurrentFind(rich);
+          App.mainWindow.CmdTextBox.Focus();
+          return;
         }
+        var lastTimeShow = App.mainWindow.timeShow;
+        App.mainWindow.Open();
+        App.mainWindow.isOpenPassive = false;
 
         Runner.aThread = () => {
           DateTime t_ = DateTime.Now;
@@ -1267,6 +1169,7 @@ namespace fast {
             Thread.Sleep(60);
           }
           F.RunUI(() => {
+            if (!rich.IsVisible) return;
             App.mainWindow.CtrlF();
             App.mainWindow.setCurrentFind(rich);
           });

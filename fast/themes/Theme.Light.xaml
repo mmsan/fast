@@ -23,8 +23,10 @@
   <SolidColorBrush x:Key="DestructiveActionForegroundBrush" Color="#743A3C"/>
   <SolidColorBrush x:Key="StatusWarningBrush" Color="#B7441E"/>
   <SolidColorBrush x:Key="CodeSurfaceBrush" Color="#E9E5DF"/>
-  <SolidColorBrush x:Key="SearchHighlightBrush" Color="#80FFD166"/>
-  <SolidColorBrush x:Key="SearchCurrentHighlightBrush" Color="#B8F4A261"/>
+  <SolidColorBrush x:Key="ActiveMessageBrush" Color="#EAF1F8"/>
+  <SolidColorBrush x:Key="SearchHighlightBrush" Color="#A6CDEB"/>
+  <SolidColorBrush x:Key="SearchCurrentHighlightBrush" Color="#FFB568"/>
+  <SolidColorBrush x:Key="SearchMatchTextBrush" Color="#47423D"/>
   <SolidColorBrush x:Key="ToolTipSurfaceBrush" Color="#D8D5CF"/>
   <SolidColorBrush x:Key="NotificationSurfaceBrush" Color="#FFFFFFFF"/>
   <SolidColorBrush x:Key="NotificationNormalBrush" Color="#5F5A54"/>
