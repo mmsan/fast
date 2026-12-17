@@ -563,7 +563,8 @@ namespace fast.loader {
             }
 
             if (isStartCase) {
-              if (cmds.Count == 0) spaceBeforeCaseString = Regex.Match(input, @"^\s*").Value;
+              // 变更检测时 cmds 不会填充，仍以首个子命令的缩进为准。
+              if (count == 0) spaceBeforeCaseString = Regex.Match(input, @"^\s*").Value;
 
               var hasNew = input.StartsWith(spaceBeforeCaseString + "case");
               if (!hasNew) continue;
@@ -652,9 +653,9 @@ namespace fast.loader {
               hasDefaultCode = true;
             }
 
-            if (spaceBeforeCaseString != "" &&
-                Regex.IsMatch(input, @"^\s*default") &&
-                input.StartsWith(spaceBeforeCaseString)) {
+            // 只识别与子命令 case 同级的 default，忽略内层 switch。
+            if (count > 0 && input.StartsWith(spaceBeforeCaseString + "default", StringComparison.Ordinal) &&
+                Regex.IsMatch(input, @"^\s*default\s*:")) {
               isStartDefault = true;
             }
           }

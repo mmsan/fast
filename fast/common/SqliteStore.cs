@@ -136,9 +136,24 @@ namespace fast {
         throw new InvalidOperationException("WRONGTYPE Operation against a key holding the wrong kind of value: " + name);
     }
 
+    /// <summary>Process identities and initialization checkpoints follow the owning session's lifetime.</summary>
+    private static long? DefaultExpiry(string name) {
+      if (!name.StartsWith("__", StringComparison.Ordinal) || name == "__fastJsPidIdentity" ||
+          name == "__fastPyPidIdentity" || name.StartsWith("__systemInitState:", StringComparison.Ordinal)) return null;
+      return Now() + (long)TimeSpan.FromDays(1).TotalMilliseconds;
+    }
+
+    /// <summary>Expire idle keys under the same write transaction as their payload removal.</summary>
+    internal static void SweepExpired() {
+      ProtectedTransaction((db, transaction) => {
+        Cleanup(db, transaction);
+        return true;
+      });
+    }
+
     private static void TouchType(SQLiteConnection db, SQLiteTransaction transaction, string name, string type) {
-      Execute(db, transaction, "INSERT INTO store_keys(name,type,expires_at) VALUES(@p0,@p1,NULL) " +
-                  "ON CONFLICT(name) DO UPDATE SET type=excluded.type", name, type);
+      Execute(db, transaction, "INSERT INTO store_keys(name,type,expires_at) VALUES(@p0,@p1,@p2) " +
+                  "ON CONFLICT(name) DO UPDATE SET type=excluded.type,expires_at=COALESCE(store_keys.expires_at,excluded.expires_at)", name, type, DefaultExpiry(name));
     }
 
     internal static void RemoveInternal(SQLiteConnection db, SQLiteTransaction transaction, string name) {
@@ -311,7 +326,16 @@ namespace fast {
     private static List<string> QueryStrings(string sql, params object[] args) { lock (Sync) using (var db = Open()) { Cleanup(db, null); return QueryStringsInternal(db, null, sql, args); } }
     public static bool Remove(string name) => ProtectedTransaction((db, transaction) => { RemoveInternal(db, transaction, name); return true; });
     public static bool Expire(string name, TimeSpan duration) { lock (Sync) using (var db = Open()) { Execute(db, null, "UPDATE store_keys SET expires_at=@p1 WHERE name=@p0", name, Now()+(long)duration.TotalMilliseconds); return true; } }
-    public static List<string> Search(string pattern) { var like=(pattern??"*").Replace("%","\\%").Replace("_","\\_").Replace("*","%").Replace("?","_"); return QueryStrings("SELECT name FROM store_keys WHERE name LIKE @p0 ESCAPE '\\' ORDER BY name", like); }
+    /// <summary>Enumerate Host keys only, including databases predating script-owned fields.</summary>
+    public static List<string> Search(string pattern) {
+      var like = (pattern ?? "*").Replace("%", "\\%").Replace("_", "\\_").Replace("*", "%").Replace("?", "_");
+      lock (Sync) using (var db = Open()) {
+        Cleanup(db, null);
+        var scoped = Scalar(db, null, "SELECT 1 FROM pragma_table_info('store_keys') WHERE name='script_id'") != null;
+        var filter = scoped ? "script_id IS NULL AND " : "";
+        return QueryStringsInternal(db, null, "SELECT name FROM store_keys WHERE " + filter + "name LIKE @p0 ESCAPE '\\' ORDER BY name", like);
+      }
+    }
   }
 
   public sealed class DbStoreClient : IDisposable {

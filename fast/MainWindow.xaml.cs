@@ -3075,10 +3075,10 @@ namespace fast {
             if (lines.Length < 1000) {
               copies.Add(t);
               indexCopy++;
-              DB.ExpireEntryIn(Channels.copiesForCopyCmd, 3600);
-              DB.ExpireEntryIn(Channels.linesCopiesSuffix + indexCopy, 3600);
               DB.AddItemToList(Channels.copiesForCopyCmd, t);
               DB.AddRangeToList(Channels.linesCopiesSuffix + indexCopy, lines.ToList());
+              DB.ExpireEntryIn(Channels.copiesForCopyCmd, 3600);
+              DB.ExpireEntryIn(Channels.linesCopiesSuffix + indexCopy, 3600);
             } else {
               return null;
             }
@@ -3761,6 +3761,7 @@ namespace fast {
     }
 
     public Hotkey UnAllHotkey(int keyid) {
+      ++hotkeyRegistrationRequest;
       Hotkey thisHotkey = null;
       var hotkeys = HotkeyCmd.HotkeyCmds.Keys;
       foreach (var hotkey in hotkeys) {
@@ -6977,7 +6978,9 @@ namespace fast {
 
       }
 
-      if (!(content.process == "explorer" && string.IsNullOrWhiteSpace(content.title))) {
+      // Explorer /select can activate a folder before its caption is ready.
+      var explorerFolder = content.process == "explorer" && content.className == "CabinetWClass";
+      if (explorerFolder || content.process != "explorer" || !string.IsNullOrWhiteSpace(content.title)) {
         content.RememberPrevious(App.topWindow);
         App.topWindow = content;
         try {
@@ -7092,8 +7095,11 @@ namespace fast {
       if (topWindow.Hwnd == lastHotkeyWindowHwnd && title == lastHotkeyWindowTitle) return;
       lastHotkeyWindowHwnd = topWindow.Hwnd;
       lastHotkeyWindowTitle = title;
-      Shortcut.InitTopPrecessNameShortcut();
-      RegistHotkeys();
+      try {
+        Shortcut.InitTopPrecessNameShortcut();
+      } finally {
+        RegistHotkeys();
+      }
     }
 
 
@@ -7115,16 +7121,27 @@ namespace fast {
     /// <summary>
     /// 热键管理
     /// </summary>
-    private void RegistHotkeys_() {
+    private async void RegistHotkeys_() {
       try {
-        RegistHotkeys__();
-        SuspendWindowHotkeys();
-      } catch (InvalidOperationException) {
+        var request = ++hotkeyRegistrationRequest;
+        for (var attempt = 0; attempt < 4; attempt++) {
+          if (request != hotkeyRegistrationRequest || Dispatcher.HasShutdownStarted ||
+              CmdBeanHandler.isRunningScriptWithoutHotkey || IsHotkeyLockedForCtrlK()) return;
+          if (RegistHotkeys__()) {
+            SuspendWindowHotkeys();
+            return;
+          }
+          // Allow the coalesced foreground notification to catch up before rebuilding the plan.
+          if (attempt < 3) await System.Threading.Tasks.Task.Delay(75);
+        }
+        lastHotkeyWindowHwnd = IntPtr.Zero;
       } catch (Exception e) {
+        lastHotkeyWindowHwnd = IntPtr.Zero;
         Log.Error(e);
       }
     }
 
+    private int hotkeyRegistrationRequest;
     public List<int> hotKeyIds = new List<int>();
     private int isCtrlKHotkeyLocked;
 
@@ -7160,16 +7177,13 @@ namespace fast {
     /// <summary>
     /// 热键管理
     /// </summary>
-    private void RegistHotkeys__() {
+    private bool RegistHotkeys__() {
       var foreground = WindowApi.GetForegroundWindow();
 
-      if (TaskThread.TopWindow == null || TaskThread.TopWindow.Hwnd != foreground) return;
+      if (foreground == IntPtr.Zero || TaskThread.TopWindow == null || TaskThread.TopWindow.Hwnd != foreground) return false;
       var plan = new CoreHotkeys(TaskThread.TopWindow.GetProcess().ProcessName.ToLower(), isOffHotkey);
       var decision = plan.Decide();
-      if (WindowApi.GetForegroundWindow() != foreground) {
-        RegistHotkeys();
-        return;
-      }
+      if (WindowApi.GetForegroundWindow() != foreground) return false;
       foreach (var id in decision.Unregister) {
         var hotkey = plan.Rules[id];
         HotKey.UnRegister(this, hotkey.RegistValue);
@@ -7190,6 +7204,7 @@ namespace fast {
           sourceFiles: sourceFiles);
         if (hotkey.RegistValue != 0) hotKeyIds.Add(hotkey.RegistValue);
       }
+      return WindowApi.GetForegroundWindow() == foreground;
     }
     private void RegisterTab_() {
       if (!TaskThread.isInitOk) {

@@ -150,7 +150,13 @@ namespace fast {
       } catch { failures.Add("runtime"); }
       try { Sound.Init(); } catch { failures.Add("sound"); }
       Reload("hexo_notes", old.Project.HexoNote != next.Project.HexoNote, Notes.Refresh, failures);
-      Reload("notes", old.Project.Note != next.Project.Note, () => { Note.Init(); Link.Init(); Clip.Init(); }, failures);
+      Reload("notes", old.Project.Note != next.Project.Note, () => {
+        TaskThread.WatchShortcutDirectory();
+        F.RunUI(Shortcut.ReloadCurrentProcess);
+        Note.Init();
+        Link.Init();
+        Clip.Init();
+      }, failures);
       Reload("batch", old.Project.Bat != next.Project.Bat, Bat.Refresh, failures);
       if (old.IsAutoRun != next.IsAutoRun)
         try { SetAutoRun(Process.GetCurrentProcess().MainModule.FileName, next.IsAutoRun); }

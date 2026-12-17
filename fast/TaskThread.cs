@@ -409,6 +409,8 @@ namespace fast {
       };
 
 
+      AppUpdates.MeasureStartup("startup-file-watchers", watchFile);
+
       // topWindow
       //刷新顶端窗口信息
       topHwnd = TopWindowMsg.GetForegroundWindow();
@@ -425,7 +427,6 @@ namespace fast {
       };
 
       isInitOk = true;
-      AppUpdates.MeasureStartup("startup-file-watchers", watchFile);
       return startupReady.Set;
 
 
@@ -670,34 +671,50 @@ namespace fast {
     /// </summary>
     public static bool isInitOk;
 
+    private static FileSystemWatcher shortcutWatcher;
 
     /// <summary>Starts independent optional data watchers so one unavailable directory cannot abort UI startup.</summary>
     private static void watchFile() {
-      WatchUserDirectory("shortcut", false, () => Shortcut.Refresh());
-      WatchUserDirectory("hotkey", true, () => HotkeyCmd.Refresh());
+      WatchShortcutDirectory();
+      App.Current.Exit += (sender, args) => shortcutWatcher?.Dispose();
+      var hotkeyWatcher = WatchUserDirectory("hotkey", true,
+        () => App.EnsureRuntimeDirectory(Path.Combine("bin", "hotkey")), HotkeyCmd.Refresh);
+      App.Current.Exit += (sender, args) => hotkeyWatcher?.Dispose();
+    }
+
+    /// <summary>Rebinds shortcut watching to the current notes folder.</summary>
+    internal static void WatchShortcutDirectory() {
+      shortcutWatcher?.Dispose();
+      shortcutWatcher = WatchUserDirectory("shortcut", false, Shortcut.EnsureDirectory, Shortcut.Refresh);
     }
 
     /// <summary>Repairs missing data directories and reports bounded, recoverable watcher failures.</summary>
-    private static void WatchUserDirectory(string component, bool recursive, Action refresh) {
+    private static FileSystemWatcher WatchUserDirectory(string component, bool recursive, Func<string> ensureDirectory, Action refresh) {
       FileSystemWatcher watcher = null;
       try {
-        var directory = App.EnsureRuntimeDirectory(Path.Combine("bin", component));
+        var directory = ensureDirectory();
         watcher = new FileSystemWatcher(directory) {
           IncludeSubdirectories = recursive,
           NotifyFilter = NotifyFilters.LastWrite | NotifyFilters.FileName | NotifyFilters.DirectoryName
         };
         watcher.Changed += (sender, args) => F.Debounce(() => refresh());
+        if (component == "shortcut") {
+          watcher.Filter = "*.scs";
+          watcher.Created += (sender, args) => F.Debounce(() => refresh());
+          watcher.Deleted += (sender, args) => F.Debounce(() => refresh());
+          watcher.Renamed += (sender, args) => F.Debounce(() => refresh());
+        }
         watcher.Error += (sender, args) => AppUpdates.StartupDiagnostic("startup-watch-" + component, 0,
           "degraded", "WATCH_DIRECTORY_READ_FAILED", "user-" + component + "-directory");
         watcher.EnableRaisingEvents = true;
-        var ownedWatcher = watcher;
-        App.Current.Exit += (sender, args) => ownedWatcher.Dispose();
+        return watcher;
       } catch (Exception error) when ((error is IOException && !(error is InvalidDataException)) ||
           error is UnauthorizedAccessException || error is ArgumentException) {
         watcher?.Dispose();
         AppUpdates.StartupDiagnostic("startup-watch-" + component, 0, "degraded",
           error is UnauthorizedAccessException ? "WATCH_DIRECTORY_ACCESS_DENIED" : "WATCH_DIRECTORY_UNAVAILABLE",
           "user-" + component + "-directory");
+        return null;
       }
     }
 
@@ -970,9 +987,14 @@ namespace fast {
     private static void OnWindowEvent(IntPtr hook, uint eventType, IntPtr hwnd, int objectId,
       int childId, uint eventThread, uint eventTime) {
       WindowsTerminalInput.OnWindowEvent(eventType, hwnd);
-      if (hwnd == IntPtr.Zero || objectId != 0 || childId != 0) return;
-      if (eventType != EventObjectLocationChange) windowScan.Mark(hwnd, eventType == EventObjectCreate);
-      if (eventType == EventSystemForeground) pendingForegroundChange = true;
+      // A new Explorer view can focus a child after the foreground event was coalesced.
+      // Recheck the real foreground on the dispatcher, never use the child as the target.
+      var focusChanged = eventType == EventObjectFocus && TopWindowMsg.GetForegroundWindow() != topHwnd;
+      if (hwnd == IntPtr.Zero) return;
+      if (objectId == 0 && childId == 0) {
+        if (eventType != EventObjectLocationChange) windowScan.Mark(hwnd, eventType == EventObjectCreate);
+      } else if (!focusChanged) return;
+      if (eventType == EventSystemForeground || focusChanged) pendingForegroundChange = true;
       else if (eventType == EventObjectShow) {
         if (pendingShowWindows.Count < 4096) pendingShowWindows.Add(hwnd);
         else pendingAnyShow = true;
@@ -997,6 +1019,7 @@ namespace fast {
           WindowHelper.RefreshTaskbarVisibility();
         pendingShowWindows.Clear();
         pendingAnyShow = false;
+        foregroundChanged |= TopWindowMsg.GetForegroundWindow() != topHwnd;
         if (foregroundChanged || nameChanged) F.InvalidateCurrentUrl();
         if (foregroundChanged || nameChanged || locationChanged) RefreshTopWindow(locationChanged);
       } catch (Exception error) { Log.Error(error); }
@@ -1665,6 +1688,10 @@ namespace fast {
 
 
         PublishHighProcessMemory();
+        if (osMsgIndex % 360 == 0) {
+          try { SqliteStore.SweepExpired(); }
+          catch (Exception error) { Log.ErrorOnlyLog("Store expiration sweep failed: " + error.GetType().Name); }
+        }
 
         // 系统提醒
         if (osMsgIndex++ % 12 == 0) { // 2分钟 一次

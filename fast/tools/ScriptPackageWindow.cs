@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -909,18 +908,15 @@ namespace fast.tools {
       } finally { busy = false; RefreshCommit(); }
       if (outputToReveal == null) return;
       if (closeAfterSave) Close();
-      RevealSavedPackage(outputToReveal);
+      await RevealSavedPackage(outputToReveal);
     }
 
     /// <summary>Opens Explorer at the saved package and shows its path if Explorer cannot be started.</summary>
-    private void RevealSavedPackage(string output) {
+    private async System.Threading.Tasks.Task RevealSavedPackage(string output) {
       try {
-        Process.Start(new ProcessStartInfo {
-          FileName = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe"),
-          Arguments = $"/select,\"{output}\"",
-          UseShellExecute = false
-        })?.Dispose();
-      } catch (System.ComponentModel.Win32Exception) {
+        await System.Threading.Tasks.Task.Run(() => InputKeys.RevealInExplorer(output));
+      } catch (Exception error) when (error is System.ComponentModel.Win32Exception || error is IOException ||
+                                      error is ArgumentException || error is UnauthorizedAccessException) {
         var message = I18n.T("Package saved:") + " " + output;
         if (closeAfterSave) MessageBox.Show(message, Title);
         else status.Text = message;

@@ -170,7 +170,7 @@ namespace fast {
       return projectRoot;
     }
     /// <summary>Rejects symbolic links and junctions before using installed writable paths.</summary>
-    private static void RejectInstalledReparsePoints(string path) {
+    internal static void RejectInstalledReparsePoints(string path) {
       for (var current = new DirectoryInfo(Path.GetFullPath(path)); current != null; current = current.Parent) {
         if ((Directory.Exists(current.FullName) || File.Exists(current.FullName)) &&
             (File.GetAttributes(current.FullName) & FileAttributes.ReparsePoint) != 0)
@@ -242,9 +242,9 @@ namespace fast {
 
     /// <summary>Creates required writable directories for both layouts and copies only installed seed files.</summary>
     private static void InitializeInstalledData() {
-      foreach (var relative in new[] { "", "bin", "bin/data", "bin/event", "bin/hotkey", "bin/shortcut", "fast-notes", "bat", "Logs" }) {
+      foreach (var relative in new[] { "", "bin", "bin/data", "bin/event", "bin/hotkey", "fast-notes", "bat", "Logs" }) {
         try { EnsureRuntimeDirectory(relative); }
-        catch (Exception error) when ((relative == "bin/hotkey" || relative == "bin/shortcut") &&
+        catch (Exception error) when (relative == "bin/hotkey" &&
             ((error is IOException && !(error is InvalidDataException)) || error is UnauthorizedAccessException)) {
           // The optional watcher retries this directory and reports its bounded degraded status.
         }

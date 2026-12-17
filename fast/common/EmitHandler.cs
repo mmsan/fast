@@ -1585,8 +1585,7 @@ namespace fast.proto {
           throw new Exception("path 不能为空");
         }
 
-        targetPath = Path.GetFullPath(targetPath)
-          .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+        targetPath = Path.GetFullPath(targetPath);
         if (timeout < 0) {
           throw new Exception("timeout 不能小于 0");
         }
@@ -1614,9 +1613,11 @@ namespace fast.proto {
       IntPtr explorerHwnd = App.FindExplorerWindow(targetPath);
       var matchedBy = explorerHwnd != IntPtr.Zero ? "path" : string.Empty;
       if (explorerHwnd == IntPtr.Zero && open) {
+        // Keep the root separator without placing it directly before the closing quote.
+        var launchPath = targetPath.EndsWith("\\", StringComparison.Ordinal) ? targetPath + "." : targetPath;
         Process.Start(new ProcessStartInfo {
           FileName = "explorer.exe",
-          Arguments = $"\"{targetPath}\"",
+          Arguments = $"\"{launchPath}\"",
           UseShellExecute = true
         });
       }

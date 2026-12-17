@@ -126,6 +126,30 @@ namespace fast {
       public void Dispose() { Stream?.Dispose(); Stream = null; HostDataProtection.Clear(Bytes); Bytes = null; if (ownDirectory) Directory?.Dispose(); }
     }
 
+    /// <summary>Retires only the locked legacy shortcut whose published copy has identical bytes.</summary>
+    internal static void RetireShortcutCopy(DirectoryLease source, DirectoryLease destination, string name) {
+      if (!string.Equals(Path.GetExtension(name), ".scs", StringComparison.OrdinalIgnoreCase)) return;
+      using (var target = File.OpenRead(destination.Child(name)))
+      using (var handle = CreateFile(source.Child(name), Read | Delete, 1, IntPtr.Zero, 3, 0x00200000, IntPtr.Zero)) {
+        if (handle.IsInvalid) return;
+        var original = Inspect(handle);
+        var copy = Inspect(target.SafeFileHandle);
+        if (original.NumberOfLinks != 1 || copy.NumberOfLinks != 1 ||
+            ((original.Attributes | copy.Attributes) & 0x400) != 0 ||
+            !SamePath(FinalPath(handle), source.Child(name)) ||
+            !SamePath(FinalPath(target.SafeFileHandle), destination.Child(name))) return;
+        using (var input = new FileStream(handle, FileAccess.Read))
+        using (var sha = SHA256.Create()) {
+          if (input.Length != target.Length || Hex(sha.ComputeHash(input)) != Hex(sha.ComputeHash(target))) return;
+          var data = Marshal.AllocHGlobal(1);
+          try {
+            Marshal.WriteByte(data, 1);
+            if (!SetFileInformationByHandle(handle, 4, data, 1)) throw new IOException();
+          } finally { Marshal.FreeHGlobal(data); }
+        }
+      }
+    }
+
     internal static string Publish(DirectoryLease directory, string owner, string backupId, byte[] bytes) {
       if (!ConfigurationRuntimeBridge.Uuid(owner) || !ConfigurationRuntimeBridge.Uuid(backupId) || bytes == null || bytes.Length > MaxBytes) throw new IOException();
       var finalName = "fastgoto-config-v2-" + owner + "-" + backupId + ".fgbackup";

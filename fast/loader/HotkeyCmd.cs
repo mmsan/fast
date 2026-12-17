@@ -597,7 +597,7 @@ namespace fast.loader {
             if (!isStartChild) continue;
 
             if (isStartCase) {
-              if (cmds.Count == 0) spaceBeforeCaseString = Regex.Match(input, @"^\s*").Value;
+              if (count == 0) spaceBeforeCaseString = Regex.Match(input, @"^\s*").Value;
 
               if (!input.StartsWith(spaceBeforeCaseString + "case")) continue;
 
@@ -680,9 +680,8 @@ namespace fast.loader {
               hasDefaultCode = true;
             }
 
-            if (spaceBeforeCaseString != "" &&
-                Regex.IsMatch(input, @"^\s*default") &&
-                input.StartsWith(spaceBeforeCaseString)) {
+            if (count > 0 && input.StartsWith(spaceBeforeCaseString + "default", StringComparison.Ordinal) &&
+                Regex.IsMatch(input, @"^\s*default\s*:")) {
               isStartDefault = true;
             }
           }

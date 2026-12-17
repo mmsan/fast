@@ -10,7 +10,6 @@ using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
-using System.Windows.Shapes;
 using fast.cmds;
 using fast.loader;
 
@@ -26,18 +25,16 @@ namespace fast {
     }
 
     private void CreateShortcut_Loaded(object sender, RoutedEventArgs e) {
-      var destFileName = App.binDirectory + "\\shortcut\\" + App.LastWindowsProcessName + ".scs";
-      if (!File.Exists(destFileName)) {
-        var file = File.CreateText(destFileName);
-        file.Close();
-      } else {
-        if (Shortcut.equalNames.ContainsKey(App.LastWindowsProcessName)) {
-          destFileName = App.binDirectory + "\\shortcut\\" + Shortcut.equalNames[App.LastWindowsProcessName] + ".scs";
-        }
+      var directory = Shortcut.EnsureDirectory();
+      var process = App.LastWindowsProcessName;
+      var destFileName = Path.Combine(directory, process + ".scs");
+      if (File.Exists(destFileName) && Shortcut.equalNames.TryGetValue(process, out var sharedProcess)) {
+        destFileName = Path.Combine(directory, sharedProcess + ".scs");
       }
-      CodeEdit.Edit(destFileName, (h, ee) => {
-        Shortcut.processNames.Remove(App.LastWindowsProcessName);
-      });
+      if (!File.Exists(destFileName)) {
+        using (File.Open(destFileName, FileMode.OpenOrCreate, FileAccess.Write)) { }
+      }
+      CodeEdit.Edit(destFileName);
 
       Close();
     }

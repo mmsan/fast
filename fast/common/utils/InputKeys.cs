@@ -403,7 +403,7 @@ namespace fast.utils {
       if (DownRight(keyNamesUpper)) return true;
       if (UpRight(keyNamesUpper)) return true;
       if (PressRelease(keyNamesUpper)) return true;
-      if (Location(keyNamesUpper)) return true; // 文件定位
+      if (Location(keyNames)) return true; // 文件定位
 
       return false;
     }
@@ -504,26 +504,54 @@ namespace fast.utils {
       return false;
     }
 
-    private static bool Location(string keyNamesUpper) {
-      var isMatch = Regex.IsMatch(keyNamesUpper, "^\\s*LOCATION");
-      if (isMatch) {
-        var beginBracket = keyNamesUpper.IndexOf('(');
-        var endBracket = keyNamesUpper.IndexOf(')');
+    [DllImport("shell32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
+    private static extern IntPtr ILCreateFromPathW(string path);
 
-        var fileFullName = keyNamesUpper.Substring(beginBracket + 1, endBracket - beginBracket - 1);
+    [DllImport("shell32.dll")]
+    private static extern int SHOpenFolderAndSelectItems(IntPtr item, uint count, IntPtr children, uint flags);
 
-        if (Directory.Exists(fileFullName) || File.Exists(fileFullName)) {
-          System.Diagnostics.ProcessStartInfo psi = new System.Diagnostics.ProcessStartInfo("Explorer.exe");
-          // psi.Arguments = "/e,/select," + fileFullName;
-          psi.Arguments = "/n,/select," + fileFullName;
-          System.Diagnostics.Process.Start(psi);
+    [DllImport("ole32.dll")]
+    private static extern int CoInitializeEx(IntPtr reserved, uint flags);
+
+    [DllImport("ole32.dll")]
+    private static extern void CoUninitialize();
+
+    /// <summary>Use the input worker's apartment and balance every successful COM initialization.</summary>
+    private static bool SelectShellItem(string path) {
+      var apartment = Thread.CurrentThread.GetApartmentState();
+      if (CoInitializeEx(IntPtr.Zero, apartment == ApartmentState.STA ? 2u : 0u) < 0) return false;
+      try {
+        var item = ILCreateFromPathW(Path.GetFullPath(path));
+        if (item == IntPtr.Zero) return false;
+        try {
+          return SHOpenFolderAndSelectItems(item, 0, IntPtr.Zero, 0) == 0;
+        } finally {
+          Marshal.FreeCoTaskMem(item);
         }
-
-
-        return true;
+      } finally {
+        CoUninitialize();
       }
+    }
 
-      return false;
+    /// <summary>Reveal a file or folder, falling back to the system Explorer if Shell selection fails.</summary>
+    internal static void RevealInExplorer(string path) {
+      if (SelectShellItem(path)) return;
+      System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo {
+        FileName = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe"),
+        Arguments = $"/n,/select,\"{path}\"",
+        UseShellExecute = false
+      })?.Dispose();
+    }
+
+    /// <summary>Resolve a location instruction without changing the case of the path.</summary>
+    private static bool Location(string keyNames) {
+      var match = Regex.Match(keyNames, @"^\s*LOCATION\s*\((.*)\)\s*$", RegexOptions.IgnoreCase);
+      if (!match.Success) return false;
+      var path = match.Groups[1].Value;
+      if (!Directory.Exists(path) && !File.Exists(path)) return true;
+
+      RevealInExplorer(path);
+      return true;
     }
 
 

@@ -75,14 +75,23 @@ namespace fast.loader {
         var fileFullName = cmd.FilePath;
         if (!string.IsNullOrEmpty(fileFullName)) {
           var lastTopHwnd = App.LastWindowHwnd;
-          System.Diagnostics.ProcessStartInfo psi = new System.Diagnostics.ProcessStartInfo("Explorer.exe");
-          psi.Arguments = "/e,/select," + fileFullName;
-          System.Diagnostics.Process.Start(psi);
-
-          if (cmd.WhatEnum == CmdWhatEnum.PathCmd
-              && cmd.IsUseForLastWindow) {
-            WindowApi.PostMessage(lastTopHwnd, WindowApi.WM_SYSCOMMAND, WindowApi.SC_CLOSE, 0); //关闭
-          }
+          var closePrevious = cmd.WhatEnum == CmdWhatEnum.PathCmd && cmd.IsUseForLastWindow;
+          Runner.aThread = () => {
+            try {
+              InputKeys.RevealInExplorer(fileFullName);
+              if (!closePrevious || lastTopHwnd != App.LastWindowHwnd) return;
+              // Shell selection can reuse the previous folder window.
+              if (WindowApi.GetClassName(lastTopHwnd) == "CabinetWClass") {
+                var folder = App.GetExplorerPath(lastTopHwnd);
+                var parent = System.IO.Path.GetDirectoryName(System.IO.Path.GetFullPath(fileFullName));
+                if (string.IsNullOrEmpty(folder) || string.Equals(folder.TrimEnd('\\'), parent?.TrimEnd('\\'),
+                    System.StringComparison.OrdinalIgnoreCase)) return;
+              }
+              WindowApi.PostMessage(lastTopHwnd, WindowApi.WM_SYSCOMMAND, WindowApi.SC_CLOSE, 0);
+            } catch (System.Exception error) {
+              Log.Error(error);
+            }
+          };
         }
       }
     }

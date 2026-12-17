@@ -1,6 +1,7 @@
 defaultLocale: zh-CN
 cmd:
   创建:
+    zh-CN: "创建快捷 .创建 .添加 .快捷"
     ko: "바로 가기 생성"
     en: "Create shortcut"
     zh-TW: "建立 快捷"

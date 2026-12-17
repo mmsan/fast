@@ -9,7 +9,7 @@ cmd:
     de: "Hilfe .help Schnelleingabe .Automatische Tasteneingabe"
     fr: "Aide .help saisie rapide .Touches automatiques"
     "@tips":
-      ko: "\n1. 명령 이름: /// xxx\n2. 명령문: 명령 이름 사이의 내용\n   명령 스크립트 참고: [입력 스크립트 도움말](@帮助 按键脚本)\n3. 여러 줄 입력 문자열\n   'xx\n   `\n   if (isOK){\n     return true;\n   }\n   `\n   '\n4. <> ➞ 자동 커서 위치\n   xshell|cmd: 공백으로 끝나는 인수 ➞ 파일 이름 자동 완성\n5. 공유 메서드 본문 (별칭)\n   /// name1\n   /// name2\n   ...\n6. 다른 프로그램과 동일\n   = idea64\n7. 다음 명령 이름으로 바로 가기 명령 추가: `创建 快捷`\n\n\n示例.scs\n  'xx\n  /// 命令1\n  alt f                                             \n  o\n  /// 命令2\n  ctrl o\n  \"d:\\123.txt\\\"\n  sleep 100\n  `\n  if (isOK){\n      return true;\n  }\n  `\n  '\n"
+      ko: "\n1. 명령 이름: /// xxx\n2. 명령문: 명령 이름 사이의 내용\n   명령 스크립트 참고: [입력 스크립트 도움말](@帮助 按键脚本)\n3. 여러 줄 입력 문자열\n   'xx\n   `\n   if (isOK){\n     return true;\n   }\n   `\n   '\n4. <> ➞ 자동 커서 위치\n   xshell|cmd: 공백으로 끝나는 인수 ➞ 파일 이름 자동 완성\n5. 공유 메서드 본문 (별칭)\n   /// name1\n   /// name2\n   ...\n6. 다른 프로그램과 동일\n   = idea64\n7. 다음 명령 이름으로 바로 가기 명령 추가: `创建快捷`\n\n\n示例.scs\n  'xx\n  /// 命令1\n  alt f                                             \n  o\n  /// 命令2\n  ctrl o\n  \"d:\\123.txt\\\"\n  sleep 100\n  `\n  if (isOK){\n      return true;\n  }\n  `\n  '\n"
       en: |2
         
         1. Command name: /// xxx
@@ -31,7 +31,7 @@ cmd:
            ...
         6. Same as in other programs
            = idea64
-        7. Add a shortcut command with the command name `创建 快捷`
+        7. Add a shortcut command with the command name `创建快捷`
         
         
         示例.scs
@@ -70,7 +70,7 @@ cmd:
            ...
         6. 與其他程式相同
            = idea64
-        7. 新增快速命令 命令名稱`创建 快捷`
+        7. 新增快速命令 命令名稱`创建快捷`
         
         
         示例.scs
@@ -109,7 +109,7 @@ cmd:
            ...
         6. Igual que en otros programas
            = idea64
-        7. Añade un comando de acceso rápido con el nombre `创建 快捷`
+        7. Añade un comando de acceso rápido con el nombre `创建快捷`
         
         
         示例.scs
@@ -148,7 +148,7 @@ cmd:
            ...
         6. 他のプログラムと同じ
            = idea64
-        7. コマンド名 `创建 快捷` でショートカットコマンドを追加
+        7. コマンド名 `创建快捷` でショートカットコマンドを追加
         
         
         示例.scs
@@ -187,7 +187,7 @@ cmd:
            ...
         6. Wie in anderen Programmen
            = idea64
-        7. Shortcut-Befehl mit dem Befehlsnamen `创建 快捷` hinzufügen
+        7. Shortcut-Befehl mit dem Befehlsnamen `创建快捷` hinzufügen
         
         
         示例.scs
@@ -226,7 +226,7 @@ cmd:
            ...
         6. Comme dans les autres programmes
            = idea64
-        7. Ajouter une commande de raccourci avec le nom `创建 快捷`
+        7. Ajouter une commande de raccourci avec le nom `创建快捷`
         
         
         示例.scs

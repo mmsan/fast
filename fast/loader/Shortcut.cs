@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Runtime.Serialization.Formatters.Binary;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -29,6 +30,77 @@ namespace fast.loader {
     public static ConcurrentDictionary<string, string> equalNames = new ConcurrentDictionary<string, string>();
     static string scsDataDir = F.dataDir + "scs\\";
 
+    /// <summary>Returns the shortcut folder inside the active notes root.</summary>
+    internal static string DirectoryPath => Path.GetFullPath(Path.Combine(Settings.NotePath, "shortcut"));
+
+    /// <summary>Checks the writable legacy folder before the application folder.</summary>
+    internal static string EnsureDirectory() {
+      var legacy = Path.Combine(App.binDirectory, "shortcut");
+      var defaultBin = Path.Combine(App.writableRoot, "bin");
+      var portableLegacy = Path.Combine(App.appPath, "bin", "shortcut");
+      return string.Equals(App.binDirectory, defaultBin, StringComparison.OrdinalIgnoreCase) &&
+        !string.Equals(legacy, portableLegacy, StringComparison.OrdinalIgnoreCase)
+        ? MigrateDirectory(DirectoryPath, legacy, portableLegacy)
+        : MigrateDirectory(DirectoryPath, legacy);
+    }
+
+    /// <summary>Migrates each shortcut independently and retries unfinished files on later starts.</summary>
+    internal static string MigrateDirectory(string destination, params string[] legacyDirectories) {
+      App.RejectInstalledReparsePoints(destination);
+      Directory.CreateDirectory(destination);
+      App.RejectInstalledReparsePoints(destination);
+      var claimed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+      foreach (var source in legacyDirectories) {
+        if (!Directory.Exists(source) || LoaderFileIdentity.SameFile(source, destination)) continue;
+        App.RejectInstalledReparsePoints(source);
+        try {
+          foreach (var file in Directory.GetFiles(source, "*.scs")) {
+            if (!string.Equals(Path.GetExtension(file), ".scs", StringComparison.OrdinalIgnoreCase)) continue;
+            try {
+              App.RejectInstalledReparsePoints(file);
+              var name = Path.GetFileName(file);
+              var target = Path.Combine(destination, name);
+              App.RejectInstalledReparsePoints(target);
+              if (claimed.Add(name) && !File.Exists(target)) CopyShortcut(file, target);
+              if (!File.Exists(target)) continue;
+              using (var current = new ConfigurationBackupFiles.DirectoryLease(destination))
+              using (var legacy = new ConfigurationBackupFiles.DirectoryLease(source)) {
+                if (current.Identity != legacy.Identity)
+                  ConfigurationBackupFiles.RetireShortcutCopy(legacy, current, name);
+              }
+            } catch (Exception error) when (error is IOException || error is UnauthorizedAccessException) {
+              // A busy file stays available for retry without blocking its siblings.
+            }
+          }
+          if (!Directory.EnumerateFileSystemEntries(source).Any()) Directory.Delete(source);
+        } catch (Exception error) when (error is IOException || error is UnauthorizedAccessException) {
+          // An unavailable legacy directory must not prevent watching the active directory.
+        }
+      }
+      return destination;
+    }
+
+    /// <summary>Publishes a single verified file without exposing partial writes to the loader.</summary>
+    private static void CopyShortcut(string source, string target) {
+      var temporary = Path.Combine(Path.GetDirectoryName(target), ".shortcut-" + Guid.NewGuid().ToString("N") + ".tmp");
+      using (var input = File.OpenRead(source)) {
+        var output = new FileStream(temporary, FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None);
+        try {
+          using (output)
+          using (var sha = System.Security.Cryptography.SHA256.Create()) {
+            input.CopyTo(output);
+            output.Flush(true);
+            input.Position = 0;
+            output.Position = 0;
+            if (input.Length != output.Length || !sha.ComputeHash(input).SequenceEqual(sha.ComputeHash(output)))
+              throw new IOException("Shortcut copy verification failed.");
+          }
+          File.Move(temporary, target);
+        } finally {
+          if (File.Exists(temporary)) File.Delete(temporary);
+        }
+      }
+    }
 
     /// <summary>
     /// 检索快捷键
@@ -38,7 +110,7 @@ namespace fast.loader {
       var lastProccess = App.LastWindowsProcessName;
       if (!processNames.Contains(lastProccess)) {
         processNames.Add(lastProccess);
-        var shortcutFile = App.binDirectory + "\\shortcut\\" + App.LastWindowsProcessName + ".scs";
+        var shortcutFile = Path.Combine(DirectoryPath, lastProccess + ".scs");
         if (File.Exists(shortcutFile)) {
           ReadCmds(shortcutFile, lastProccess);
         }
@@ -57,7 +129,13 @@ namespace fast.loader {
     }
 
     public static void Refresh() {
-      F.Debounce(() => { RefreshCache(); });
+      F.Debounce(() => F.RunUI(ReloadCurrentProcess));
+    }
+
+    /// <summary>Reloads the active process even when its window handle and title have not changed.</summary>
+    internal static void ReloadCurrentProcess() {
+      RefreshCache();
+      if (!string.IsNullOrWhiteSpace(App.LastWindowsProcessName)) InitTopPrecessNameShortcut();
     }
 
     /// <summary>Invalidates lazy shortcut bindings inside an existing refresh batch.</summary>
@@ -70,6 +148,8 @@ namespace fast.loader {
 
       MCmds.Clear();
       equalDic.Clear();
+      equalNames.Clear();
+      excludes.Clear();
       processNames.Clear();
       ShiftSpace.clearTabPostions();
       CmdBean.resetIdIndex(CmdWhatEnum.Shortcut);
@@ -114,6 +194,7 @@ namespace fast.loader {
             BinaryFormatter bf = new BinaryFormatter();
             var ls = (List<CmdBean>)bf.Deserialize(fs);
             foreach (var cmd in ls) {
+              cmd.FilePath = shortcutFile;
               cmd.EditEven += CmdBean_EditEven;
               cmd.IsVisible = IsVisible(cmd);
               MCmds[cmd] = lastProccess;
@@ -143,7 +224,7 @@ namespace fast.loader {
 
 
         // 序列号 ➞ data/scs
-        if (!excludes.Contains(proccess) && !imports.Failed) {
+        if (!excludes.Contains(lastProccess) && !imports.Failed) {
           using (FileStream fs = File.Create(dataFilePath)) {
             BinaryFormatter bf = new BinaryFormatter();
             bf.Serialize(fs, cmds);
@@ -237,9 +318,11 @@ namespace fast.loader {
 
             // = idea64 ➞ 与 idea64.scs 相同
             var equalProcessName = Regex.Replace(input, "^\\s*=\\s*", "");
+            if (equalProcessName.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0) return;
 
-            if (!processNames.Contains(equalProcessName) && equalProcessName != lastProccess) {
-              ReadCmds(App.binDirectory + "\\shortcut\\" + equalProcessName + ".scs", equalProcessName, imports);
+            var sharedFile = Path.Combine(DirectoryPath, equalProcessName + ".scs");
+            if (File.Exists(sharedFile) && !processNames.Contains(equalProcessName) && equalProcessName != lastProccess) {
+              ReadCmds(sharedFile, equalProcessName, imports);
               if (imports.Failed) return;
             }
 
@@ -248,7 +331,7 @@ namespace fast.loader {
             }
 
             equalDic[equalProcessName].Add(lastProccess);
-            equalNames[lastProccess] = equalProcessName;
+            if (!equalNames.ContainsKey(lastProccess)) equalNames[lastProccess] = equalProcessName;
             return;
           }
 
@@ -347,12 +430,20 @@ namespace fast.loader {
       }
 
 
+      if (string.IsNullOrWhiteSpace(cmd.Name)) {
+        cmds.Remove(cmd);
+        return;
+      }
       cmd.Tips = tipBuilder.ToString();
       cmd.Executor = cmdExecutorStringBuilder.ToString();
 
 
       if (string.IsNullOrWhiteSpace(cmd.Executor)) {
         cmd.Executor = lastExecutor;
+        if (string.IsNullOrWhiteSpace(cmd.Executor)) {
+          cmds.Remove(cmd);
+          return;
+        }
       } else {
         lastExecutor = cmd.Executor;
       }
@@ -415,24 +506,7 @@ namespace fast.loader {
 
     private static void CmdBean_EditEven(object sender, EventArgs e) {
       var cmd = (CmdBean)sender;
-      var destFileName = cmd.FilePath;
-
-
-      CodeEdit.Edit(
-        destFileName,
-        cmd.Name,
-        (h, ee) => {
-          var lastPro = App.LastWindowsProcessName;
-          foreach (var cmdBean in MCmds.Keys) {
-            if (MCmds[cmdBean].Equals(lastPro)) {
-              cmdBean.isInvalid = true;
-            }
-          }
-
-          processNames.Remove(lastPro);
-          Search.Default().Refresh(true);
-        }
-      );
+      if (!cmd.isInvalid) CodeEdit.Edit(cmd.FilePath, cmd.Name, null);
     }
   }
 }
