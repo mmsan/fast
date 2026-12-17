@@ -55,6 +55,7 @@ namespace fast.loader {
         var cmd = new CmdBean() {
           Name = clipboardReturntCmd.name,
           canArgs = clipboardReturntCmd.canArgs,
+          NeedsEncryptionPassword = clipboardReturntCmd.needsEncryptionPassword,
           Tips = clipboardReturntCmd.tips,
           IsUseForLastWindow = true,
           Tip = tip,

@@ -62,29 +62,27 @@
           HorizontalAlignment="Left"
           VerticalAlignment="Bottom">
           <Grid HorizontalAlignment="Left" VerticalAlignment="Top">
-            <Grid
-              xf:Animations.Primary="{xf:Animate BasedOn={StaticResource FadeIn},Event=Visibility}"
-              Name="TipGlobal"
-              MinHeight="28"
-              SnapsToDevicePixels="True"
-              UseLayoutRounding="True"
-              TextOptions.TextFormattingMode="Display"
-              Visibility="Hidden"
-              HorizontalAlignment="Left"
-              VerticalAlignment="Top"
-              Panel.ZIndex="2">
-              <Border Style="{StaticResource NotificationShadowSurfaceStyle}" IsHitTestVisible="False" />
-              <Border Style="{StaticResource NotificationContentSurfaceStyle}">
-                <TextBlock
-                  Name="TipTextGlobal"
-                  LineHeight="18"
-                  TextWrapping="Wrap"
-                  MaxWidth="450"
-                  Padding="8,7,8,4"
-                  Foreground="{DynamicResource ConsoleTextBrush}" Text="">
-                </TextBlock>
-              </Border>
-            </Grid>
+            <Popup Name="TipPopup" Placement="Custom" AllowsTransparency="True"
+                   Focusable="False" IsHitTestVisible="False" StaysOpen="True" PopupAnimation="Fade">
+              <Grid Margin="8"
+                MinHeight="28"
+                SnapsToDevicePixels="True"
+                UseLayoutRounding="True"
+                TextOptions.TextFormattingMode="Display"
+                IsHitTestVisible="False">
+                <Border Style="{StaticResource NotificationShadowSurfaceStyle}" IsHitTestVisible="False" />
+                <Border Style="{StaticResource NotificationContentSurfaceStyle}">
+                  <TextBlock
+                    Name="TipTextGlobal"
+                    LineHeight="18"
+                    TextWrapping="Wrap"
+                    MaxWidth="450"
+                    Padding="8,7,8,4"
+                    Foreground="{DynamicResource ConsoleTextBrush}" Text="">
+                  </TextBlock>
+                </Border>
+              </Grid>
+            </Popup>
             <Border
               xf:Animations.Primary="{xf:Animate BasedOn={StaticResource SlideFromTop},Event=Visibility, OffsetY=-0.5*}"
               Style="{StaticResource NotificationSurfaceStyle}" Name="MsgGlobal"
@@ -439,7 +437,9 @@
                               Click="GoToResultCode_OnClick" />
             <MenuItem Header="Copy selected results" InputGestureText="Shift+left click"
                               Click="CopySelectedResults_OnClick" />
-            <MenuItem Header="Clear current message" Click="ClearCurrentMessage_OnClick" />
+            <MenuItem Header="Copy" Click="CopyCurrentMessage_OnClick" />
+            <MenuItem Header="Find" InputGestureText="Ctrl+F" Click="FindCurrentMessage_OnClick" />
+            <MenuItem Header="Clear" Click="ClearCurrentMessage_OnClick" />
                   </ContextMenu>
                 </StackPanel.ContextMenu>
                 <Canvas x:Name="floatingLayer">

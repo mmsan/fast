@@ -23,12 +23,29 @@ namespace fast.cmds
         public bool skipFocusCommands { get; set; }
         public WindowScreenInfo monitor { get; set; }
         public WindowScreenInfo[] screens { get; set; }
+        private FocusCmdContentBean previous;
+        public FocusCmdContentBean lastFocusContent { get; set; }
+
+        /// <summary>Keep one distinct window for Node reconnects without retaining clipboard history.</summary>
+        public void RememberPrevious(FocusCmdContentBean current)
+        {
+            if (current == null) return;
+            if (current.hwnd == hwnd && current.process == process) {
+                previous = current.previous;
+                return;
+            }
+            previous = (FocusCmdContentBean)current.MemberwiseClone();
+            previous.previous = null;
+            previous.lastFocusContent = null;
+            previous.clipboard = null;
+        }
 
         /// <summary>Copies the current window for startup state synchronization without running focus commands.</summary>
         public FocusCmdContentBean ForStartupSync()
         {
             var copy = (FocusCmdContentBean)MemberwiseClone();
             copy.skipFocusCommands = true;
+            copy.lastFocusContent = previous;
             return copy;
         }
   }

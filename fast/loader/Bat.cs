@@ -108,13 +108,12 @@ namespace fast.loader {
               if (cmd.Name == null && Regex.IsMatch(input, "^\\s*:::\\s*")) // ::●name
               {
                 cmd.Name = Regex.Replace(input, "^\\s*:::\\s*", "");
-              } else if (cmd.OnlyForProcessName == null && Regex.IsMatch(input, "^\\s*::\\s>>\\s*")) {
-                //:: → process
-                cmd.OnlyForProcessName = Regex.Replace(input, "^\\s*::\\s>>\\s*", "");
-              } else if (Regex.IsMatch(input, "^\\s*//\\s*!>>>\\s*")) { //:: → !title
-                cmd.titleRegexpNot = Regex.Replace(input, "^\\s*//\\s*!>>>\\s*", "").Trim();
-              }else if (Regex.IsMatch(input, "^\\s*//\\s*>>>\\s*")) { //:: → title
-                cmd.titleRegexp = Regex.Replace(input, "^\\s*//\\s*>>>\\s*", "").Trim();
+              } else if (cmd.OnlyForProcessName == null && Regex.IsMatch(input, @"^\s*::\s*>>(?!>)")) {
+                cmd.OnlyForProcessName = Regex.Replace(input, @"^\s*::\s*>>\s*", "");
+              } else if (Regex.IsMatch(input, @"^\s*::\s*!>>>")) {
+                cmd.titleRegexpNot = Regex.Replace(input, @"^\s*::\s*!>>>\s*", "").Trim();
+              } else if (Regex.IsMatch(input, @"^\s*::\s*>>>")) {
+                cmd.titleRegexp = Regex.Replace(input, @"^\s*::\s*>>>\s*", "").Trim();
                 cmd.IsUseForLastWindow = true;
               } else if (Regex.IsMatch(input, "^\\s*::\\s*@\\s*")) {
                 // ::crontab * 12 * * *

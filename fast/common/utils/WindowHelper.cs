@@ -9,11 +9,120 @@ using System.Text;
 using System.Windows;
 using System.Windows.Forms;
 using System.Windows.Input;
+using System.Windows.Controls.Primitives;
+using System.Windows.Threading;
 using fast.common.utils;
 using Clipboard = System.Windows.Clipboard;
 using DataFormats = System.Windows.DataFormats;
 
 namespace fast.utils {
+  /// <summary>Shows a non-interactive hover hint outside the owner's layout and clipping bounds.</summary>
+  internal sealed class HoverTip {
+    private readonly FrameworkElement target;
+    private readonly Popup popup;
+    private readonly System.Windows.Controls.TextBlock label;
+    private readonly DispatcherTimer timer;
+    private UIElement source;
+    private string text;
+    private bool preferLeft;
+
+    /// <summary>Keep the popup tied to the lifetime of its window and the hovered element.</summary>
+    internal HoverTip(Window owner, FrameworkElement target, Popup popup, System.Windows.Controls.TextBlock label, int delay) {
+      this.target = target;
+      this.popup = popup;
+      this.label = label;
+      popup.PlacementTarget = target;
+      popup.CustomPopupPlacementCallback = Place;
+      popup.Opened += OnOpened;
+      timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(delay) };
+      timer.Tick += Open;
+      owner.LocationChanged += (s, e) => Hide();
+      owner.Deactivated += (s, e) => Hide();
+      owner.IsVisibleChanged += (s, e) => Hide();
+      owner.PreviewMouseDown += (s, e) => Hide();
+      owner.PreviewMouseWheel += (s, e) => Hide();
+      owner.PreviewKeyDown += (s, e) => Hide();
+    }
+
+    /// <summary>Schedule only the latest hint, without restarting its delay on every mouse move.</summary>
+    internal void Show(UIElement element, string value, bool left = false) {
+      if (source == element && text == value && preferLeft == left) return;
+      Hide();
+      if (!element.IsMouseOver || !element.IsVisible || string.IsNullOrWhiteSpace(value)) return;
+      source = element;
+      text = value;
+      preferLeft = left;
+      source.MouseLeave += OnLeave;
+      source.IsVisibleChanged += OnVisibilityChanged;
+      timer.Start();
+    }
+
+    /// <summary>Resolve the current pointer position after the hover delay, in the scaled target's coordinates.</summary>
+    private void Open(object sender, EventArgs e) {
+      timer.Stop();
+      if (source == null || !source.IsMouseOver || !target.IsVisible) {
+        Hide();
+        return;
+      }
+      label.Text = MarkdownRenderer.HTMLDeCode(text);
+      var position = System.Windows.Input.Mouse.GetPosition(target);
+      var cursor = WindowHelper.GetHoverCursorBounds(target, position);
+      cursor.Union(position);
+      // Above/left placements must also clear the popup's 8-DIP shadow margin.
+      const double clearance = 8 + 4;
+      cursor.Inflate(clearance, clearance);
+      popup.PlacementRectangle = cursor;
+      popup.IsOpen = true;
+    }
+
+    /// <summary>Keep the layered popup window transparent to mouse input even when WPF shifts it at a screen edge.</summary>
+    private void OnOpened(object sender, EventArgs e) {
+      if (!(PresentationSource.FromVisual(popup.Child) is System.Windows.Interop.HwndSource sourceWindow)) return;
+      const int extendedStyle = -20;
+      const int clickThrough = 0x20;
+      const int noActivate = 0x08000000;
+      var handle = sourceWindow.Handle;
+      int style = MsgBox.GetWindowLong(handle, extendedStyle);
+      MsgBox.SetWindowLong(handle, extendedStyle, style | clickThrough | noActivate);
+    }
+
+    /// <summary>Let WPF choose the best screen fit, preferring the requested side of the cursor.</summary>
+    private CustomPopupPlacement[] Place(Size size, Size cursor, Point offset) {
+      double left = -size.Width;
+      double right = cursor.Width;
+      double first = preferLeft ? left : right;
+      double second = preferLeft ? right : left;
+      return new[] {
+        new CustomPopupPlacement(new Point(first, cursor.Height), PopupPrimaryAxis.Horizontal),
+        new CustomPopupPlacement(new Point(second, cursor.Height), PopupPrimaryAxis.Horizontal),
+        new CustomPopupPlacement(new Point(first, -size.Height), PopupPrimaryAxis.Horizontal),
+        new CustomPopupPlacement(new Point(second, -size.Height), PopupPrimaryAxis.Horizontal)
+      };
+    }
+
+    /// <summary>Cancel pending hints when the pointer leaves the message.</summary>
+    private void OnLeave(object sender, System.Windows.Input.MouseEventArgs e) {
+      Hide();
+    }
+
+    /// <summary>Close hints when a result is removed or hidden.</summary>
+    private void OnVisibilityChanged(object sender, DependencyPropertyChangedEventArgs e) {
+      Hide();
+    }
+
+    /// <summary>Release references to the previous message and cancel any pending opening.</summary>
+    internal void Hide() {
+      timer.Stop();
+      if (source == null) return;
+      source.MouseLeave -= OnLeave;
+      source.IsVisibleChanged -= OnVisibilityChanged;
+      source = null;
+      text = null;
+      popup.IsOpen = false;
+      label.Text = "";
+    }
+  }
+
   /// <summary>
   /// windows 操作类
   /// </summary>

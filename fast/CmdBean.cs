@@ -395,6 +395,7 @@ namespace fast {
       get => Model.Words;
       set => UpdateModel(model => model.Words = value);
     } // 英文单词
+    internal bool NeedsEncryptionPassword { get; set; }
     public string TipSearch { get; set; } //  ↑<<  ↓*
     public string TipSearchInfo { get; set; } //  ↑<<  ↓*
 

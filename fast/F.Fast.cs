@@ -1005,7 +1005,12 @@ namespace fast {
     /// <returns>配置一致时返回 true</returns>
     public static bool isSameCmd(CmdBean a, CmdBean b) {
       return a.Name == b.Name &&
+             a.argRegexp == b.argRegexp &&
+             a.argRegexpNot == b.argRegexpNot &&
              a.argRegexpMust == b.argRegexpMust &&
+             a.argRegexpMustNot == b.argRegexpMustNot &&
+             a.titleRegexpNot == b.titleRegexpNot &&
+             a.IsInAndJscmd == b.IsInAndJscmd &&
              a.OnlyForProcessName == b.OnlyForProcessName &&
              a.titleRegexp == b.titleRegexp &&
              a.Tip == b.Tip &&

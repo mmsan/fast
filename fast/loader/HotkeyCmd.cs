@@ -608,6 +608,7 @@ namespace fast.loader {
                 Executor = cmd.Executor,
                 canArgs = cmd.canArgs,
                 titleRegexp = cmd.titleRegexp,
+                titleRegexpNot = cmd.titleRegexpNot,
                 Tips = tipBuilder.ToString(),
                 IsContinuousInput = cmd.IsContinuousInput,
                 Tip = cmd.Tip,

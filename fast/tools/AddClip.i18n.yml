@@ -1,7 +1,7 @@
 defaultLocale: zh-CN
 cmd:
   添加快捷粘贴:
-    zh-CN: "添加快捷粘贴"
+    zh-CN: "添加快捷粘贴 .创建 .快捷粘贴"
     ko: "빠른 붙여넣기 추가"
     en: "Add Quick Paste"
     zh-TW: "新增快捷貼上"
@@ -20,26 +20,26 @@ cmd:
       fr: "Enregistrer et réutiliser du texte ou des images par nom"
     "@tips":
       zh-CN: |-
-        运行后打开编辑器：F24 选区预填正文，名称参数预填标题；`Ctrl+S` 保存，`F2` 编辑。
-        在目标输入框键入标题，按 `Shift+Space` 粘贴；支持图片的应用也可接收图片。
+        标题填关键词，正文写粘贴内容，按 `Ctrl+S` 保存。
+        在目标输入框输入关键词，按 `Shift+Space` 即可粘贴。
       ko: |-
-        실행하면 편집기가 열립니다. F24 선택 내용은 본문에, 이름 인수는 제목에 채워집니다. `Ctrl+S` 저장, `F2` 편집.
-        대상 입력창에 제목을 입력하고 `Shift+Space`로 붙여 넣습니다. 이미지를 지원하는 앱에는 이미지도 붙여 넣을 수 있습니다.
+        제목에 키워드를, 본문에 붙여 넣을 내용을 입력하고 `Ctrl+S`로 저장하세요.
+        원하는 입력창에 키워드를 입력하고 `Shift+Space`를 눌러 붙여 넣으세요.
       en: |-
-        Run to open the editor: F24 selection fills the body; a name argument fills the title. Save with `Ctrl+S`, edit with `F2`.
-        Type the title in a target field and press `Shift+Space` to paste; compatible apps also receive saved images.
+        Enter a keyword as the title and what you want to paste in the body. Press `Ctrl+S` to save.
+        Type the keyword in the target field and press `Shift+Space` to paste.
       zh-TW: |-
-        執行後開啟編輯器：F24 選取內容預填正文，名稱參數預填標題；`Ctrl+S` 儲存，`F2` 編輯。
-        在目標輸入框鍵入標題，按 `Shift+Space` 貼上；支援圖片的應用也可接收圖片。
+        在標題填入關鍵字，在正文填入要貼上的內容，按 `Ctrl+S` 儲存。
+        在目標輸入欄輸入關鍵字，再按 `Shift+Space` 貼上。
       ja: |-
-        実行すると編集画面が開きます。F24 の選択内容は本文に、名前の引数はタイトルに入ります。`Ctrl+S` で保存、`F2` で編集。
-        入力欄にタイトルを入力して `Shift+Space` で貼り付けます。画像対応アプリでは保存した画像も貼り付けられます。
+        タイトルにキーワード、本文に貼り付けたい内容を入力し、`Ctrl+S` で保存します。
+        貼り付け先の入力欄にキーワードを入力し、`Shift+Space` を押します。
       es: |-
-        Abre el editor: la selección F24 rellena el contenido y el nombre rellena el título. Guarda con `Ctrl+S`; edita con `F2`.
-        Escribe el título en un campo y pulsa `Shift+Space` para pegar; las aplicaciones compatibles también reciben imágenes.
+        Escribe una palabra clave en el título y lo que quieres pegar en el cuerpo. Pulsa `Ctrl+S` para guardar.
+        Escribe la palabra clave en el campo de destino y pulsa `Shift+Space` para pegar.
       de: |-
-        Öffnet den Editor: Die F24-Auswahl füllt den Inhalt, ein Namensargument den Titel. `Ctrl+S` speichert, `F2` bearbeitet.
-        Titel im Eingabefeld eingeben und mit `Shift+Space` einfügen; kompatible Apps übernehmen auch Bilder.
+        Gib ein Stichwort als Titel und den gewünschten Inhalt in das Textfeld ein. Speichere mit `Ctrl+S`.
+        Tippe das Stichwort im Zielfeld ein und drücke `Shift+Space`, um den Inhalt einzufügen.
       fr: |-
-        Ouvre l’éditeur : la sélection F24 remplit le contenu, un nom remplit le titre. `Ctrl+S` enregistre, `F2` modifie.
-        Saisissez le titre dans un champ puis `Shift+Space` pour coller ; les applications compatibles reçoivent aussi les images.
+        Saisissez un mot-clé dans le titre et le contenu à coller dans le corps. Enregistrez avec `Ctrl+S`.
+        Saisissez le mot-clé dans le champ cible, puis appuyez sur `Shift+Space` pour coller.

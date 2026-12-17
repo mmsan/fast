@@ -20,7 +20,7 @@ Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 . (Join-Path $PSScriptRoot 'PublisherWorkLifecycle.ps1')
 $formulaPolicy = Join-Path $PSScriptRoot 'FormulaRuntimeMetadata.ps1'
-if ((Get-FileHash -LiteralPath $formulaPolicy -Algorithm SHA256).Hash -ine '250ce360dfa2bc5442a61e2f839b57294c70fae0c4ad32d0be86be60bcc5c2a1') { throw 'Reviewed Formula policy changed.' }
+if ((Get-FileHash -LiteralPath $formulaPolicy -Algorithm SHA256).Hash -ine '1519c9ea4884a10f3854a6716aa1f7bacb4157de663d2fe1c9e8ecb87508bd2b') { throw 'Reviewed Formula policy changed.' }
 . $formulaPolicy
 
 <# .SYNOPSIS Rejects links on a source, destination, or any existing parent. #>

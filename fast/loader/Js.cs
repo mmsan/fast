@@ -1122,7 +1122,8 @@ namespace fast.loader {
         if (entryChanged) Interlocked.Exchange(ref jsConnectionPending, 1);
         ReportJsConnectionStatus("Stopping the previous Node.js service...");
         try {
-          GrpcMessageBus.Publish(Channels.ToStopJsServer, "");
+          // A disconnected stream is recoverable here because exit is verified independently below.
+          GrpcMessageBus.Publish(Channels.ToStopJsServer, "", backgroundRequest: true);
           if (process.WaitForExit(1000)) return true;
           NodeServiceSession.RequestRetirement(pid);
           if (process.WaitForExit(15000)) return true;
@@ -1220,7 +1221,7 @@ namespace fast.loader {
           Log.log.Info("NODE-RUNTIME " + AppUpdates.MeasureStartup("node-interpreter-check", () => CheckNodeRuntime(nodeExecutable, Settings.UsesBundledNodeExecutable)));
         }
         catch (Exception error) { refreshTimeJsServer = DateTime.Now; Log.Error(error); return; }
-        if (NodeServiceSession.IsNodeProtocolBlocked()) return;
+        if ((!isSure && isJsServerStart) || NodeServiceSession.IsNodeProtocolBlocked()) return;
         if (HasRunningRememberedJs(out var rememberedPid) && !AppUpdates.MeasureStartup("node-retire-previous", () => StopRememberedJs(rememberedPid))) {
           refreshTimeJsServer = DateTime.Now;
           return;

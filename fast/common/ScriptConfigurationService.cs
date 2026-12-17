@@ -414,6 +414,10 @@ namespace fast {
               return;
             }
             if (binding != null && (bool?)binding["allowed"] == true) {
+              if (command.NeedsEncryptionPassword) {
+                window.SetConfigurationSelectionTip(I18n.T("Encryption key not set. Press F1 to set it in Script Configuration."));
+                return;
+              }
               window.ClearConfigurationSelectionTip();
               onAllowed();
               return;

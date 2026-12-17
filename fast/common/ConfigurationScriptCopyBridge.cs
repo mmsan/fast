@@ -75,7 +75,14 @@ namespace fast {
             if (matches.Length == 1) selected.Add(group.Key, matches[0]);
           }
           foreach (var owner in selected) {
-            if (copyOwnerObjects.TryGetValue(owner.Key, out var prior)) Require(new[] { "libraryId", "canonicalRoot", "rootIdentity", "fileIdentity" }.All(key => JToken.DeepEquals(prior[key], owner.Value[key])), "IDENTITY_REPAIR_OWNER_CHANGED");
+            if (copyOwnerObjects.TryGetValue(owner.Key, out var prior)) {
+              // Only a unique, protected owner can carry the same native file across libraries.
+              // Duplicate recovery still requires the original library and root.
+              var current = owner.Value;
+              var moved = groups[owner.Key].Length == 1 && (string)prior["libraryId"] != (string)current["libraryId"];
+              var sameRoot = new[] { "libraryId", "canonicalRoot", "rootIdentity" }.All(key => JToken.DeepEquals(prior[key], current[key]));
+              Require((moved || sameRoot) && JToken.DeepEquals(prior["fileIdentity"], current["fileIdentity"]), "IDENTITY_REPAIR_OWNER_CHANGED");
+            }
             eligible.Add(owner.Key);
           }
         }

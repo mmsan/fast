@@ -38,6 +38,10 @@ namespace fast {
     private int indexedRuleVersion;
     private bool clearResults;
     private SearchResult[] acceptedResults = Array.Empty<SearchResult>();
+    // Core keeps independent keyword feedback in its resident and prepared indexes.
+    private readonly Dictionary<int, string[]> residentMatches = new Dictionary<int, string[]>();
+    private readonly Dictionary<int, string[]> preparedMatches = new Dictionary<int, string[]>();
+    private string feedbackPreparedId;
     private ushort addIndex;
     private bool isFinding;
     private Action pendingFind;
@@ -373,6 +377,7 @@ namespace fast {
       if (locale == "zh-CN" || locale == "zh-TW") TaskThread.EnsureChineseSearchDictionary();
       Dictionary<int, CmdBean> bindings;
       SearchResponse ranked;
+      Dictionary<int, string[]> queryMatches = null;
       long publication;
       lock (gate) {
         inputTimingPhase = InputTiming.Point("search-lock-acquired", inputTimingPhase);
@@ -465,6 +470,7 @@ namespace fast {
             } finally {
               Monitor.Enter(gate);
             }
+            RecordSearchFeedback(request, bindings, replaceProfile);
             if (locale != Settings.Locale || publication != contentPublication ||
                 configurationRevision != indexConfigurationRevision || !FastBroker.CoreClient.IsCommandSessionCurrent)
               return new List<CmdBean>();
@@ -477,9 +483,19 @@ namespace fast {
               return new List<CmdBean>();
             }
           }
-          else ranked = FastBroker.CoreClient.SearchCommands(request, waitForWarmup: !deferWarmup);
+          else {
+            ranked = FastBroker.CoreClient.SearchCommands(request, waitForWarmup: !deferWarmup);
+            RecordSearchFeedback(request, bindings, replaceProfile);
+          }
         }
         finally { AppUpdates.EndSearchTiming(); }
+        // Postfiltering runs outside the lock. Pin only feedback for the returned tokens.
+        if (!warmOnly && ranked?.Results != null) {
+          var feedback = request.PreparedId == null ? residentMatches : preparedMatches;
+          queryMatches = new Dictionary<int, string[]>();
+          foreach (var item in ranked.Results)
+            if (item.KeywordsMatch != null && feedback.TryGetValue(item.Token, out var words)) queryMatches[item.Token] = words;
+        }
         inputTimingPhase = InputTiming.Point("search-core-end", inputTimingPhase);
         rpcEndedAt = timingWindow == null ? 0 : System.Diagnostics.Stopwatch.GetTimestamp();
         bindingSnapshot = bindings;
@@ -510,6 +526,7 @@ namespace fast {
       var selected = new List<SearchResult>();
       var browserContext = App.mainWindow.CommandBrowserContext;
       var browserUrl = browserContext == null ? "" : App.mainWindow.CommandBrowserUrl;
+      var searchContext = browserContext ?? App.mainWindow.CommandWindowContext;
       var matchingProcesses = new Dictionary<string, string>();
       foreach (var item in ranked.Results) {
         if (!bindings.TryGetValue(item.Token, out var cmd)) throw new InvalidOperationException("Core returned invalid command token");
@@ -532,11 +549,13 @@ namespace fast {
           if (cmd.WhatEnum != CmdWhatEnum.In && cmd.WhatEnum != CmdWhatEnum.Clip) continue;
         } else if (cmd.WhatEnum != CmdWhatEnum.Copy) continue;
         if (!(mode == "In" && cmd.WhatEnum == CmdWhatEnum.Clip) &&
-            (!isProcessMatch(cmd, matchingProcesses) || !(browserContext == null ?
+            (!isProcessMatch(cmd, matchingProcesses) || !(searchContext == null ?
               isTitleMatch(cmd, matchingProcesses, allowUnscopedWithoutWindow: true) :
-              IsTitleMatch(cmd, browserContext, browserUrl, matchingProcesses)))) continue;
+              IsTitleMatch(cmd, searchContext, browserUrl, matchingProcesses)))) continue;
         if (!ScriptConfigurationService.BindCandidate(cmd, configurationGeneration, displayBindings)) continue;
-        var localizedTipInfo = ValidateSearchResult(cmd, item, query, mode);
+        var localizedTipInfo = queryMatches.TryGetValue(item.Token, out var history)
+          ? ValidateCatalogResult(cmd, item, query, mode, history)
+          : ValidateSearchResult(cmd, item, query, mode);
         cmd.TipSearch = item.TipSearch == "↑searchArg" ? "↑" + I18n.T("Search argument") : item.TipSearch;
         cmd.TipSearchInfo = localizedTipInfo;
         cmd.KeywordsMatch = item.KeywordsMatch == null ? null : new HashSet<string>(item.KeywordsMatch);
@@ -569,6 +588,22 @@ namespace fast {
       return result;
     }
 
+    /// <summary>Tracks acknowledged keyword feedback separately for each Core search index under the catalog lock.</summary>
+    private void RecordSearchFeedback(CommandCatalogRequest request, Dictionary<int, CmdBean> bindings, bool replaceProfile) {
+      var feedback = request.PreparedId == null ? residentMatches : preparedMatches;
+      if (feedbackPreparedId != request.PreparedId) {
+        preparedMatches.Clear();
+        feedbackPreparedId = request.PreparedId;
+      }
+      if (replaceProfile) feedback.Clear();
+      if (request.Members != null)
+        foreach (var token in feedback.Keys.Where(token => !bindings.ContainsKey(token)).ToArray()) feedback.Remove(token);
+      foreach (var accepted in request.AcceptedResults) {
+        if (accepted.KeywordsMatch == null) feedback.Remove(accepted.Token);
+        else feedback[accepted.Token] = accepted.KeywordsMatch;
+      }
+    }
+
     /// <summary>Records source changes locally; command metadata is synchronized only on the next query.</summary>
     private void MarkDirty(Entry entry, string property) {
       lock (gate) {
@@ -595,6 +630,11 @@ namespace fast {
     }
     /// <summary>Validates Core search annotations and returns host-localized detail for display.</summary>
     private static string ValidateSearchResult(CmdBean cmd, SearchResult item, string query, string mode) {
+      return ValidateCatalogResult(cmd, item, query, mode, Array.Empty<string>());
+    }
+
+    /// <summary>Accepts only current query terms and feedback sent for this token in this index.</summary>
+    private static string ValidateCatalogResult(CmdBean cmd, SearchResult item, string query, string mode, string[] history) {
       var tips = new[] { null, "↓ <<<", "↓ !<<<", "↓ - ", "↓*", "↑searchArg", "↑<<" };
       if (!tips.Contains(item.TipSearch)) throw new InvalidOperationException("Core returned invalid search tip");
       var info = new Dictionary<string, string> {
@@ -619,7 +659,7 @@ namespace fast {
       string localizedInfo = null;
       if (item.TipSearchInfo != null && !info.TryGetValue(item.TipSearchInfo, out localizedInfo))
         throw new InvalidOperationException("Core returned invalid search tip detail");
-      var allowed = new HashSet<string>(cmd.KeywordsMatch ?? new HashSet<string>());
+      var allowed = new HashSet<string>(history, StringComparer.Ordinal);
       var keys = mode == "Normal" ? query.Trim().Split(' ') :
         Regex.Split(Regex.Replace(query.Trim(), @"\s[A-Za-z0-9]\s", "  "), @"\s+");
       foreach (var key in keys) { allowed.Add(key); allowed.Add(key + "."); }
@@ -697,8 +737,10 @@ namespace fast {
       return IsTitleMatch(cmdBean, window, url, matchingProcesses);
     }
 
-    /// <summary>Uses the invoking browser for command search and child-name suggestions while Fast has focus.</summary>
+    /// <summary>Uses the invoking window for child-name suggestions while Fast has focus.</summary>
     internal static bool IsSearchTitleMatch(CmdBean cmdBean, Dictionary<string, string> matchingProcesses = null) {
+      var source = App.mainWindow?.CommandWindowContext;
+      if (source != null) return IsTitleMatch(cmdBean, source, "", matchingProcesses);
       var context = App.mainWindow?.CommandBrowserContext;
       return context == null ? isTitleMatch(cmdBean, matchingProcesses, allowUnscopedWithoutWindow: true) :
         IsTitleMatch(cmdBean, context, App.mainWindow.CommandBrowserUrl, matchingProcesses);

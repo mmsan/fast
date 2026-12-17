@@ -25,7 +25,8 @@
 
   <Window.ContextMenu>
     <ContextMenu Style="{StaticResource PopupContextMenuStyle}"
-                 Loaded="PopupContextMenu_OnLoaded" Opened="PopupContextMenu_OnOpened">
+                 Loaded="PopupContextMenu_OnLoaded" Opened="PopupContextMenu_OnOpened"
+                 Closed="PopupContextMenu_OnClosed">
       <ContextMenu.Resources>
         <Style TargetType="MenuItem" BasedOn="{StaticResource PopupContextMenuItemStyle}"/>
       </ContextMenu.Resources>
@@ -35,6 +36,9 @@
         InputGestureText="Ctrl+Shift+C"
         Click="CopyAllVisibleMessages_OnClick" />
       <MenuItem Header="Copy selection" InputGestureText="Shift+left click" Click="CopySelectedMessages_OnClick" />
+      <MenuItem Header="Copy" Click="CopyCurrentMessage_OnClick" />
+      <MenuItem Header="Find" InputGestureText="Ctrl+F" Click="FindMessage_OnClick" />
+      <MenuItem Header="Clear" Click="ClearMessage_OnClick" />
       <MenuItem Header="Close all popups" Click="CloseAllMsgBoxes_OnClick" />
     </ContextMenu>
   </Window.ContextMenu>
@@ -133,29 +137,27 @@
             </ContentControl.Template>
 
             <Grid Name="MainGrid" HorizontalAlignment="Left" VerticalAlignment="Top">
-              <Grid
-                xamlFlair:Animations.Primary="{xamlFlair:Animate BasedOn={StaticResource FadeIn},Event=Visibility}"
-                Name="TipGlobal"
-                MinHeight="28"
-                SnapsToDevicePixels="True"
-                UseLayoutRounding="True"
-                TextOptions.TextFormattingMode="Display"
-                Visibility="Hidden"
-                HorizontalAlignment="Left"
-                VerticalAlignment="Top"
-                Panel.ZIndex="2">
-                <Border Style="{StaticResource NotificationShadowSurfaceStyle}" IsHitTestVisible="False" />
-                <Border Style="{StaticResource NotificationContentSurfaceStyle}">
-                  <TextBlock
-                    Name="TipTextGlobal"
-                    Padding="8,7,8,4"
-                    LineHeight="18"
-                    TextWrapping="Wrap"
-                    MaxWidth="300"
-                    Foreground="{DynamicResource ConsoleTextBrush}" Text="">
-                  </TextBlock>
-                </Border>
-              </Grid>
+              <Popup Name="TipPopup" Placement="Custom" AllowsTransparency="True"
+                     Focusable="False" IsHitTestVisible="False" StaysOpen="True" PopupAnimation="Fade">
+                <Grid Margin="8"
+                  MinHeight="28"
+                  SnapsToDevicePixels="True"
+                  UseLayoutRounding="True"
+                  TextOptions.TextFormattingMode="Display"
+                  IsHitTestVisible="False">
+                  <Border Style="{StaticResource NotificationShadowSurfaceStyle}" IsHitTestVisible="False" />
+                  <Border Style="{StaticResource NotificationContentSurfaceStyle}">
+                    <TextBlock
+                      Name="TipTextGlobal"
+                      Padding="8,7,8,4"
+                      LineHeight="18"
+                      TextWrapping="Wrap"
+                      MaxWidth="300"
+                      Foreground="{DynamicResource ConsoleTextBrush}" Text="">
+                    </TextBlock>
+                  </Border>
+                </Grid>
+              </Popup>
               <StackPanel 
                   Name="MainPanel" 
                   PreviewMouseUp="MainPanel_OnPreviewMouseUp"

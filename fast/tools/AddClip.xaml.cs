@@ -7,7 +7,7 @@ using fast.utils;
 
 namespace fast.tools {
   [Tool(Name = "添加快捷粘贴", Tip = "按名称保存并复用常用文字、图片",
-    Tips = "运行后打开编辑器：F24 选区预填正文，名称参数预填标题；`Ctrl+S` 保存，`F2` 编辑。\n在目标输入框键入标题，按 `Shift+Space` 粘贴；支持图片的应用也可接收图片。",
+    Tips = "标题填关键词，正文写粘贴内容，按 `Ctrl+S` 保存。\n在目标输入框输入关键词，按 `Shift+Space` 即可粘贴。",
     SearchAliases = new[] { "剪切板", "Clipboard", "클립보드", "剪貼簿", "クリップボード",
       "Portapapeles", "Zwischenablage", "Presse-papiers" }, canArgs = true)]
   public partial class AddClip : Window, IArgs {

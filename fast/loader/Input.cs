@@ -48,6 +48,8 @@ namespace fast.loader {
         Name = cmd.SourceName, IsInAndJscmd = true, FilePath = cmd.FilePath, IcoString = IconFont.js,
         WhatEnum = CmdWhatEnum.Js, Executor = cmd.Executor, OnlyForProcessName = cmd.OnlyForProcessName,
         IsUseForLastWindow = cmd.IsUseForLastWindow, titleRegexp = cmd.titleRegexp, Crontab = cmd.Crontab,
+        titleRegexpNot = cmd.titleRegexpNot, argRegexp = cmd.argRegexp, argRegexpNot = cmd.argRegexpNot,
+        argRegexpMust = cmd.argRegexpMust, argRegexpMustNot = cmd.argRegexpMustNot, hasSearchArg = cmd.hasSearchArg,
         Tip = cmd.Tip, Tips = cmd.Tips, doc = cmd.doc, canArgs = cmd.canArgs
       };
       alias.SetLocalizedName(cmd.Name,
@@ -82,28 +84,7 @@ namespace fast.loader {
           AppUpdates.MeasureStartup("input-js-aliases", () => {
             mCmdsForJscmd = mCmds.FindAll(v => v.IsInAndJscmd).ToList();
             if (mCmdsForJscmd.Count > 0) {
-              mCmdsForJscmd = CmdBean.WarmModelBatches(mCmdsForJscmd.ToArray()).Select(cmd => {
-                var cmdBean = new CmdBean {
-                  Name = cmd.SourceName,
-                  IsInAndJscmd = true,
-                  FilePath = cmd.FilePath,
-                  IcoString = IconFont.js,
-                  WhatEnum = CmdWhatEnum.Js,
-                  Executor = cmd.Executor,
-                  OnlyForProcessName = cmd.OnlyForProcessName,
-                  IsUseForLastWindow = cmd.IsUseForLastWindow,
-                  titleRegexp = cmd.titleRegexp,
-                  Crontab = cmd.Crontab,
-                  Tip = cmd.Tip,
-                  Tips = cmd.Tips,
-                  doc=cmd.doc,
-                  canArgs = cmd.canArgs,
-                };
-                cmdBean.SetLocalizedName(cmd.Name,
-                  I18nResources.ScriptCommandName(cmd.FilePath, cmd.SourceName, cmd.ExecutionChild, "en"));
-                cmdBean.EditEven += Cmd_EditEven;
-                return cmdBean;
-              }).ToList();
+              mCmdsForJscmd = CmdBean.WarmModelBatches(mCmdsForJscmd.ToArray()).Select(CreateJsAlias).ToList();
               Search.Default().Add(mCmdsForJscmd);
             }
           });
@@ -1005,18 +986,7 @@ namespace fast.loader {
       CodeEdit.Edit(file, (h, ee) => {
         // 向 NodeJS 服务发送清理对应文件缓存
         GrpcMessageBus.Publish(Channels.ToRefreshJsServer, file);
-        lock (initLock) {
-          childNameBindings = new Dictionary<int, CmdBean>();
-          cmd.isInvalid = true;
-          var list = cmdsOfFile[file];
-          foreach (var cmd2 in list) {
-            cmd2.isInvalid = true;
-          }
-          list.Clear();
-          Search.Default().Refresh();
-          Search.Default().Add(GetCmd(new FileInfo(file)));
-          SyncChildNameBindings();
-        }
+        ReloadFile(cmd.FilePath);
       });
     }
 

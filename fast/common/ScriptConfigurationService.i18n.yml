@@ -1,5 +1,13 @@
 defaultLocale: en
 text:
+  "Encryption key not set. Press F1 to set it in Script Configuration.":
+    zh-CN: "未设置加密密钥，按 F1 在脚本配置中设置"
+    zh-TW: "尚未設定加密金鑰，按 F1 在指令碼設定中設定"
+    ko: "암호화 키가 없습니다. F1을 눌러 스크립트 설정에서 지정하세요."
+    ja: "暗号鍵が未設定です。F1 キーでスクリプト設定を開いて設定してください。"
+    es: "Falta la clave de cifrado. Pulsa F1 para definirla en la configuración del script."
+    de: "Verschlüsselungsschlüssel fehlt. Mit F1 in den Skripteinstellungen festlegen."
+    fr: "Clé de chiffrement manquante. Appuyez sur F1 pour la définir dans les paramètres du script."
   "Script identity conflicts or needs verification. Press F1 to inspect configuration.":
     ko: "스크립트 식별 정보가 충돌하거나 확인이 필요합니다. F1을 눌러 구성을 확인하세요."
     zh-CN: "脚本身份冲突或归属待确认, 按 F1 查看配置详情."

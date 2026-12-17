@@ -106,6 +106,9 @@ namespace fast {
     [DllImport("user32.dll", SetLastError = true)]
     private static extern bool SetWindowPos(IntPtr hwnd, IntPtr after, int x, int y, int width, int height, uint flags);
 
+    private HoverTip hoverTip;
+    private HoverTip MessageTip => hoverTip ?? (hoverTip = new HoverTip(this, MainGrid, TipPopup, TipTextGlobal, 200));
+
     public MainWindow() {
       InitializeComponent();
       ShowActivated = false;
@@ -1492,7 +1495,7 @@ namespace fast {
       if (result.Info != null && Regex.IsMatch(result.Info, "[^\\s\n\r]+")) {
         lastResultView = GetResultBox(result.Title, msg, "ConsoleTextBrush", result.IsPlainText);
         if (result.Tag == "inList" || result.Tag == "inList auto")
-          F.RunUI(() => FormatInputMatches(lastResultView.Document));
+          F.RunUI(() => FormatInputMatches(lastResultView));
 
         if (result.IsLaterDisplay) {
           nonShowResults[result] = lastResultView;
@@ -1871,7 +1874,8 @@ namespace fast {
     }
 
     /// <summary>Keeps match markers at the original origin and makes the existing label inlines the source link.</summary>
-    private static void FormatInputMatches(FlowDocument document) {
+    private static void FormatInputMatches(RichTextBox box) {
+      var document = box.Document;
       var table = document.Blocks.OfType<Table>().LastOrDefault();
       if (table == null || table.Columns.Count != 3) return;
       var rows = table.RowGroups.SelectMany(group => group.Rows.Cast<TableRow>()).ToArray();
@@ -1904,6 +1908,47 @@ namespace fast {
       if (rows.Length > 1 && last.Cells.Cast<TableCell>().All(cell =>
           string.IsNullOrWhiteSpace(new TextRange(cell.ContentStart, cell.ContentEnd).Text)))
         ((TableRowGroup)last.Parent).Rows.Remove(last);
+      FitInputMatches(box, table);
+    }
+
+    /// <summary>Recompute the page after the source column is removed, preserving the label's line breaks.</summary>
+    private static void FitInputMatches(RichTextBox box, Table matches) {
+      var document = box.Document;
+      if (double.IsNaN(document.PageWidth) || !matches.Columns[1].Width.IsAbsolute) return;
+      // The renderer budgets a multi-line label as one string. Measure its displayed lines instead.
+      box.FontSize = MarkdownRenderer.fontSize;
+      box.SetResourceReference(System.Windows.Controls.Control.FontFamilyProperty, "AppFontFamily");
+      double labelWidth = 0;
+      foreach (var row in matches.RowGroups.SelectMany(group => group.Rows.Cast<TableRow>())) {
+        var cell = row.Cells[1];
+        if (cell.Blocks.Count != 1 || !(cell.Blocks.FirstBlock is Paragraph label) ||
+            findVisualChildren<InlineUIContainer>(label).Any()) return;
+        var text = new TextRange(label.ContentStart, label.ContentEnd).Text;
+        labelWidth = Math.Max(labelWidth, MeasureResultText(document, text));
+      }
+      labelWidth = Math.Min(matches.Columns[1].Width.Value, Math.Ceiling(labelWidth + 24));
+      double width = matches.Columns[0].Width.Value + labelWidth;
+      foreach (var block in document.Blocks) {
+        if (block == matches) continue;
+        var margin = block.Margin;
+        double inset = double.IsNaN(margin.Left) ? 0 : margin.Left + margin.Right;
+        if (block is Table table) {
+          if (table.Columns.Any(column => !column.Width.IsAbsolute)) return;
+          width = Math.Max(width, table.Columns.Sum(column => column.Width.Value) + inset);
+        } else if (block is Paragraph paragraph) {
+          if (findVisualChildren<InlineUIContainer>(paragraph).Any()) return;
+          var text = new TextRange(paragraph.ContentStart, paragraph.ContentEnd).Text;
+          width = Math.Max(width, MeasureResultText(document, text) + inset);
+        } else {
+          return;
+        }
+      }
+      var padding = document.PagePadding;
+      double pageWidth = width + (double.IsNaN(padding.Left) ? 0 : padding.Left + padding.Right) + 16;
+      if (pageWidth >= document.PageWidth) return;
+      matches.Columns[1].Width = new GridLength(labelWidth);
+      document.PageWidth = Math.Ceiling(pageWidth);
+      box.MaxWidth = document.PageWidth + box.Padding.Left + box.Padding.Right;
     }
 
     /// <summary>Connects mouse and selection handling once the result becomes interactive.</summary>
@@ -2180,9 +2225,10 @@ namespace fast {
       RichTextBox rbox = null;
       F.RunUI(() => {
         rbox = CopyView<RichTextBox>(RichBox);
+        rbox.MaxWidth = MarkdownRenderer.MaxWidth;
         TextBlock.SetLineHeight(rbox, MarkdownRenderer.lineHeight);
         if (literal) {
-          rbox.Document = CreateLiteralDocument(title, original);
+          SetLiteralResult(rbox, title, original);
         } else if (text.StartsWith(F.ImageStreamStarts)) {
           TextRange documentTextRange = new TextRange(rbox.Document.ContentStart,
             rbox.Document.ContentEnd);
@@ -2207,10 +2253,12 @@ namespace fast {
           xmlStr = ImageHandle(xmlStr);
           try {
             rbox.Document = XamlReader.Parse(xmlStr) as FlowDocument;
+            PrepareResultImages(rbox.Document);
+            if (width > 0) rbox.MaxWidth = width + 50;
             rbox.UpdateDefaultStyle();
           } catch (Exception e) {
             Log.Error(e);
-            rbox.Document = CreateLiteralDocument(title, original);
+            SetLiteralResult(rbox, title, original);
           }
         } else {
           text = MarkdownRenderer.FormatXml(text);
@@ -2266,6 +2314,8 @@ namespace fast {
 
           try {
             rbox.Document = XamlReader.Parse(xmlStr) as FlowDocument;
+            if (xmlStr.Contains("<Image ")) PrepareResultImages(rbox.Document);
+            if (width > 0) rbox.MaxWidth = width + 50;
             var xml = rbox.Document;
             F.handleDocment(xml, formulaChanged: () => {
               if (IsVisible && rbox.IsLoaded && ReferenceEquals(rbox.Document, xml)) ResizeResultView();
@@ -2286,12 +2336,46 @@ namespace fast {
             }
           } catch (Exception e) {
             Log.ErrorOnlyLog(e);
-            rbox.Document = CreateLiteralDocument(title, original);
+            SetLiteralResult(rbox, title, original);
           }
         }
-        rbox.MaxWidth = width > 0 ? width + 50 : MarkdownRenderer.MaxWidth;
       });
       return rbox;
+    }
+
+    /// <summary>Limit the first layout pass to the actual text width, even before the box is attached.</summary>
+    private static void SetLiteralResult(RichTextBox box, string title, string text) {
+      box.FontSize = MarkdownRenderer.fontSize;
+      box.SetResourceReference(System.Windows.Controls.Control.FontFamilyProperty, "AppFontFamily");
+      box.MaxWidth = MarkdownRenderer.MaxWidth;
+      box.Document = CreateLiteralDocument(title, text);
+      SizeLiteralDocument(box);
+      box.MaxWidth = box.Document.PageWidth + box.Padding.Left + box.Padding.Right;
+    }
+
+    /// <summary>Constrain the document to its natural width so a short result does not fill the stack.</summary>
+    internal static void SizeLiteralDocument(RichTextBox box) {
+      var document = box.Document;
+      var paragraph = (Paragraph)document.Blocks.FirstBlock;
+      var margin = paragraph.Margin;
+      double inset = double.IsNaN(margin.Left) ? 0 : margin.Left + margin.Right;
+      double padding = box.Padding.Left + box.Padding.Right;
+      double textWidth = MeasureResultText(document, ((Run)paragraph.Inlines.FirstInline).Text);
+      double width = Math.Ceiling(textWidth + inset + 24);
+      document.PageWidth = Math.Max(box.MinWidth - padding, Math.Min(box.MaxWidth - padding, width));
+    }
+
+    /// <summary>Measure the longest unwrapped line using the result document's font.</summary>
+    private static double MeasureResultText(FlowDocument document, string text) {
+      var measure = new TextBlock {
+        Text = text,
+        FontFamily = document.FontFamily,
+        FontSize = document.FontSize,
+        FontWeight = document.FontWeight,
+        FontStyle = document.FontStyle
+      };
+      measure.Measure(new System.Windows.Size(double.PositiveInfinity, double.PositiveInfinity));
+      return measure.DesiredSize.Width;
     }
 
     /// <summary>Keep untrusted diagnostics and non-Markdown text literal, including whitespace.</summary>
@@ -2338,6 +2422,21 @@ namespace fast {
       return false;
     }
 
+
+    /// <summary>Keep native-size note bitmaps independent of the window's default enlargement.</summary>
+    private static void PrepareResultImages(FlowDocument document) {
+      foreach (var block in findVisualChildren<BlockUIContainer>(document)) {
+        if (!(block.Child is Image image) || !(image.Source is BitmapSource bitmap)) continue;
+        RenderOptions.SetBitmapScalingMode(image, BitmapScalingMode.HighQuality);
+        if (image.Width != bitmap.PixelWidth ||
+            image.Height != bitmap.PixelHeight || !image.LayoutTransform.Value.IsIdentity) continue;
+
+        // Apply once on document creation. Monitor DPI and Ctrl+wheel still scale the entire view.
+        var scale = 1.0 / DefaultWindowEnlargement;
+        image.LayoutTransform = new ScaleTransform(scale, scale);
+        image.SnapsToDevicePixels = true;
+      }
+    }
 
     const string toImageStr = "RenderOptions.BitmapScalingMode=\"NearestNeighbor\" UseLayoutRounding=\"True\"";
 
@@ -3936,6 +4035,7 @@ namespace fast {
     bool isOpen = false;
 
     private FocusCmdContentBean commandBrowserContext;
+    private FocusCmdContentBean commandWindowContext;
     internal string CommandBrowserUrl { get; private set; } = "";
     internal (IntPtr Window, uint Thread, uint Process) SearchSource { get; private set; }
     private bool hasPresentedSearch;
@@ -3946,10 +4046,34 @@ namespace fast {
         SearchSource = WindowApi.CaptureSearchSource();
         if (SearchSource.Window == IntPtr.Zero && !hasPresentedSearch && WindowApi.IsLiveSearchSource(App.StartupSearchSource))
           SearchSource = App.StartupSearchSource;
-        if (SearchSource.Window != IntPtr.Zero) GetLastWindow(SearchSource.Window);
+        commandWindowContext = null;
+        if (SearchSource.Window != IntPtr.Zero) {
+          GetLastWindow(SearchSource.Window);
+          var source = SearchSource.Window;
+          var process = WindowApi.GetProcessName(source);
+          if (!string.IsNullOrEmpty(process) && !string.Equals(process, "chrome", StringComparison.OrdinalIgnoreCase) &&
+              !string.Equals(process, "msedge", StringComparison.OrdinalIgnoreCase)) {
+            commandWindowContext = new FocusCmdContentBean {
+              hwnd = source.ToString(), title = WindowApi.GetTitle(source), process = process,
+              className = WindowApi.GetClassName(source)
+            };
+          }
+        }
         hasPresentedSearch = true;
       }
       Show();
+    }
+
+    /// <summary>Exposes the invoking non-browser window only while the same search and source are live.</summary>
+    internal FocusCmdContentBean CommandWindowContext {
+      get {
+        var context = commandWindowContext;
+        var source = SearchSource;
+        if (context == null || source.Window != App.LastWindowHwnd || source.Window.ToString() != context.hwnd ||
+            WindowApi.GetForegroundWindow() != Hwnd || !WindowApi.IsLiveSearchSource(source) ||
+            WindowApi.GetTitle(source.Window) != context.title) return null;
+        return context;
+      }
     }
 
     /// <summary>Retains the invoking browser only for searches in this foreground command window.</summary>
@@ -5093,6 +5217,14 @@ namespace fast {
       RunSelectedCmdCore(ConfigurationRuntimeEffects.NativeApiDeviceLaunch.Capture(SelectedCmd));
     }
 
+    /// <summary>Routes F1 and execution of the setup-only encryption candidate to the password field.</summary>
+    private bool OpenMissingEncryptionPassword() {
+      if (SelectedCmd?.NeedsEncryptionPassword != true || SelectedCmd.isInvalid) return false;
+      Hide(restorePreviousWindow: false);
+      ConfigurationRuntimeEffects.Open(scriptId: LocalContentEncryption.FeatureId, fieldKey: LocalContentEncryption.Field);
+      return true;
+    }
+
     /// <summary>Preserves generic command execution without granting remote callers native preparation authority.</summary>
     private void RunSelectedCmdCore(ConfigurationRuntimeEffects.NativeApiDeviceLaunch nativeApiLaunch) {
       if (selectedCommandPending) return;
@@ -5101,6 +5233,7 @@ namespace fast {
         return;
       }
 
+      if (OpenMissingEncryptionPassword()) return;
       if (SelectedCmd.WhatEnum != CmdWhatEnum.Tool ||
           (SelectedCmd.SourceName != "添加快捷粘贴" && SelectedCmd.SourceName != "剪切板"))
         TakeF24SelectionForClip();
@@ -5920,6 +6053,10 @@ namespace fast {
         App.mainWindow.showToast("run demo.js", false);
         PublishRequest.of("runDemo", null);
       } else if (e.Key == Key.F1) {
+        if (OpenMissingEncryptionPassword()) {
+          e.Handled = true;
+          return;
+        }
         if (SelectedCmd?.ContentBinding != null) {
           var scriptId = SelectedCmd.ContentBinding.ScriptId;
           Hide(restorePreviousWindow: false);
@@ -6026,6 +6163,16 @@ namespace fast {
           }
         }
       }
+    }
+
+    /// <summary>Start a fresh search on the requested message without using the last displayed result.</summary>
+    internal void FindMessage(RichTextBox box) {
+      if (!IsVisible || !box.IsVisible) return;
+      if (isCtrlF) ExitRichSearch();
+      lastDoc = box;
+      CtrlF();
+      Activate();
+      CmdTextBox.Focus();
     }
 
     public void CtrlF() {
@@ -6223,7 +6370,7 @@ namespace fast {
           PublishRequest.of("isFastVisible", null, (dict) => { });
         }
 
-        hideGlobalTip();
+        hoverTip?.Hide();
         hideTime = DateTime.Now;
         // info → 变暗
         List<UIElement> removes = new List<UIElement>();
@@ -6718,6 +6865,7 @@ namespace fast {
       lastTimeTopHwndChanged = DateTime.Now;
       if (topWindow.Hwnd != App.topHwnd) GrpcMessageBus.Publish(Channels.ToFocusCmdCancel, "");
       topExplorerPath = null;
+      var returningFromMain = App.topHwnd == Hwnd && Hwnd != IntPtr.Zero;
       App.topHwnd = topWindow.Hwnd;
       App.topTitle = topWindow.GetTitle();
       var process = "";
@@ -6755,37 +6903,24 @@ namespace fast {
         App.lastIdeaHwnd = topWindow.Hwnd;
       }
 
-      ToWindow.Add(new TaskThread.WindowInfo() {
-        windowName = topWindow.GetTitle(),
-        hwnd = topWindow.Hwnd
-      });
-
       isTopMsgBox = process == App.ProcessName && topWindow.GetTitle() == "MsgBox";
 
       if (topWindow.Hwnd == Hwnd) {
-        var ownRect = new WindowApi.RECT();
-        WindowApi.GetWindowRect(Hwnd, ref ownRect);
-        App.topWindow = new FocusCmdContentBean {
-          hwnd = Hwnd.ToString(),
-          process = process,
-          title = topWindow.GetTitle(),
-          className = topWindow.GetClassName(),
-          x = ownRect.Left,
-          y = ownRect.Top,
-          width = ownRect.Right - ownRect.Left,
-          height = ownRect.Bottom - ownRect.Top,
-          clipboard = LastClipbaordContent,
-        };
-        CaptureWindowScreens(App.topWindow, topWindow.Hwnd);
+        // Keep the external snapshot for search and Node reconnects. Hotkeys use real focus.
         RefreshForegroundWindowHotkeys(topWindow);
         isFastVisible = true;
         PublishRequest.of("isFastVisible", "true", (dict) => { });
         return;
       }
 
+      ToWindow.Add(new TaskThread.WindowInfo() {
+        windowName = topWindow.GetTitle(),
+        hwnd = topWindow.Hwnd
+      });
+
       if (!isChanged) {
         if (isTopMsgBox ||
-            topWindow.GetTitle() == lastTopWindowTitle && App.topWindow?.hwnd == topWindow.Hwnd.ToString()) {
+            !returningFromMain && topWindow.GetTitle() == lastTopWindowTitle && App.topWindow?.hwnd == topWindow.Hwnd.ToString()) {
           try {
             if (!isTopMsgBox) RefreshForegroundWindowHotkeys(topWindow);
           } catch (Exception) {
@@ -6843,6 +6978,7 @@ namespace fast {
       }
 
       if (!(content.process == "explorer" && string.IsNullOrWhiteSpace(content.title))) {
+        content.RememberPrevious(App.topWindow);
         App.topWindow = content;
         try {
           RefreshForegroundWindowHotkeys(topWindow);
@@ -6918,7 +7054,8 @@ namespace fast {
             //   }
             // }
 
-            GrpcMessageBus.Publish(Channels.ToFocusCmdContent, Json.ToJson(content));
+            if (ReferenceEquals(App.topWindow, content))
+              GrpcMessageBus.Publish(Channels.ToFocusCmdContent, Json.ToJson(content));
           } catch (Exception e) {
             Log.Error(I18n.T("Publishing foreground window information failed:") + " " + e.Message + "\n" + e.StackTrace);
           }
@@ -7400,7 +7537,6 @@ namespace fast {
     }
 
 
-    DateTime timeShowTip = DateTime.MinValue;
     HashSet<TableCell> cells = new HashSet<TableCell>();
 
     static IEnumerable<T> FindVisualChildren<T>(DependencyObject d)
@@ -7420,6 +7556,7 @@ namespace fast {
     }
 
     public void tip(object sender, MouseEventArgs e) {
+      if (!(sender is UIElement source) || !source.IsMouseOver) return;
       bool isVisibleTip = false;
 
       if (sender is RichTextBox rbox) {
@@ -7477,15 +7614,6 @@ namespace fast {
             if (span != null) {
               var tip = span.ToolTip?.ToString();
 
-              var sb = new StringBuilder();
-
-              using (var writer = XmlWriter.Create(sb, new XmlWriterSettings {
-                  Indent = true,
-                  OmitXmlDeclaration = true
-                })) {
-                XamlWriter.Save(span, writer);
-              }
-
               if (string.IsNullOrWhiteSpace(tip)) {
                 tip = (span.Parent as Span)?.ToolTip?.ToString();
               }
@@ -7495,17 +7623,14 @@ namespace fast {
                 tip = Regex.Replace(tip, @"\\\(", "(");
                 tip = Regex.Replace(tip, @"\\\)", ")");
                 isVisibleTip = true;
-                showGlobalTip(e, tip);
+                MessageTip.Show(rbox, tip);
               }
             }
           }
         }
       }
 
-      if (!isVisibleTip) {
-        timeShowTip = DateTime.MinValue;
-        hideGlobalTip();
-      }
+      if (!isVisibleTip) hoverTip?.Hide();
     }
 
 
@@ -7636,63 +7761,6 @@ namespace fast {
       );
     }
 
-
-    private void showGlobalTip(MouseEventArgs e, string tip, bool isLeft = false) {
-      if (TipGlobal.Visibility != Visibility.Visible || lastTip != tip) {
-        timeShowTip = DateTime.Now;
-        Runner.aThread = () => {
-          Thread.Sleep(150);
-          F.RunUI(() => {
-            if (DateTime.Now.Subtract(timeShowTip).TotalMilliseconds >= 1500) return;
-            TipTextGlobal.Text = MarkdownRenderer.HTMLDeCode(tip);
-            UpdateLayout();
-            var tipGlobalMargin = TipGlobal.Margin;
-            var position = e.GetPosition((IInputElement)TipGlobal.Parent);
-            var cursorBounds = GetHoverCursorBounds((UIElement)TipGlobal.Parent, position);
-            var x = cursorBounds.Right + 3;
-            var y = position.Y + 13;
-            lastTip = tip;
-            if (isLeft) {
-              Runner.aThread = () => {
-                Thread.Sleep(50);
-                F.RunUI(() => {
-                  TipGlobal.Visibility = Visibility.Visible;
-                  UpdateLayout();
-                  tipGlobalMargin.Left = cursorBounds.Left - 3 - TipGlobal.ActualWidth;
-                  tipGlobalMargin.Top = y;
-                  TipGlobal.Margin = tipGlobalMargin;
-                });
-              };
-
-              return;
-            }
-
-            Runner.aThread = () => {
-              Thread.Sleep(50);
-              F.RunUI(() => {
-                TipGlobal.Visibility = Visibility.Visible;
-                UpdateLayout();
-                if (TipGlobal.ActualWidth + x > MainGrid.ActualWidth - 20) {
-                  var left = MainGrid.ActualWidth - 20 - TipGlobal.ActualWidth;
-                  x = left < 10 ? 10 : left;
-                  y = cursorBounds.Bottom + 3;
-                }
-
-                var tipH = TipGlobal.ActualHeight;
-                if (y + tipH > MainGrid.ActualHeight) {
-                  y = Math.Max(0, cursorBounds.Top - tipH - 3);
-                }
-
-                tipGlobalMargin.Left = x;
-                tipGlobalMargin.Top = y;
-
-                TipGlobal.Margin = tipGlobalMargin;
-              });
-            };
-          });
-        };
-      }
-    }
 
     /// <summary>Normalizes stack locations and resolves filesystem aliases for command source matching.</summary>
     private static string NormalizeCommandSourcePath(string source) {
@@ -7901,19 +7969,6 @@ namespace fast {
     }
 
 
-    string lastTip = null;
-
-    private void hideGlobalTip() {
-      if (TipGlobal.Visibility != Visibility.Visible) return;
-      F.RunUI(() => {
-        TipGlobal.Visibility = Visibility.Hidden;
-        var tipGlobalMargin = TipGlobal.Margin;
-        tipGlobalMargin.Left = 0;
-        tipGlobalMargin.Top = 0;
-        TipGlobal.Margin = tipGlobalMargin;
-      });
-    }
-
     bool checkRightEdgePending;
 
     private void MainGrid_OnSizeChanged(object sender, SizeChangedEventArgs e) {
@@ -7942,18 +7997,8 @@ namespace fast {
 
 
     private void SelectedTip_OnMouseMove(object sender, MouseEventArgs e) {
-      var tb = sender as TextBlock;
-      string tag = null;
-      if (tb != null) {
-        tag = tb.Tag.ToString();
-      }
-
-      if (!string.IsNullOrWhiteSpace(tag)) {
-        showGlobalTip(e, tag, true);
-        return;
-      }
-
-      showGlobalTip(e, SelectedTip.Tag.ToString(), true);
+      var tag = (sender as TextBlock)?.Tag?.ToString();
+      MessageTip.Show((UIElement)sender, string.IsNullOrWhiteSpace(tag) ? SelectedTip.Tag?.ToString() : tag, true);
     }
 
     private void UIElement_OnPreviewMouseLeftButtonUp(object sender, MouseButtonEventArgs e) {
@@ -8000,7 +8045,8 @@ namespace fast {
     private double? defaultWindowScale;
     public float scaleManual = 1.0f;
     /// <summary>Converts the displayed scale to the main window rendering scale.</summary>
-    private float EffectiveManualScale { get { return scaleManual * 1.1f * (float)(defaultWindowScale ?? 1); } }
+    private const float DefaultWindowEnlargement = 1.1f;
+    private float EffectiveManualScale { get { return scaleManual * DefaultWindowEnlargement * (float)(defaultWindowScale ?? 1); } }
     float scaleManualMin = 0.7f;
     float scaleManualMax = 2.0f;
 
@@ -8049,11 +8095,22 @@ namespace fast {
         box.Background = Brushes.Transparent;
     }
 
+    /// <summary>Refresh both rows even when the shared menu reopens without an intervening Closed event.</summary>
+    internal void SetMenuResultHighlight(RichTextBox next) {
+      var previous = highlightedMenuResult;
+      highlightedMenuResult = next;
+      if (previous != next) UpdateResultBackground(previous);
+      UpdateResultBackground(next);
+    }
+
+    /// <summary>Ignore late close events from a menu that no longer owns the highlight.</summary>
+    internal void ReleaseMenuResultHighlight(RichTextBox box) {
+      if (highlightedMenuResult == box) SetMenuResultHighlight(null);
+    }
+
     /// <summary>Release the highlight without dropping the target needed by a pending menu click.</summary>
     private void ResultContextMenu_OnClosed(object sender, RoutedEventArgs e) {
-      var previous = highlightedMenuResult;
-      highlightedMenuResult = null;
-      UpdateResultBackground(previous);
+      if (!((System.Windows.Controls.ContextMenu)sender).IsOpen) SetMenuResultHighlight(null);
     }
 
     /// <summary>Tracks the result item under the context-menu click.</summary>
@@ -8076,11 +8133,30 @@ namespace fast {
       var copySelected = (System.Windows.Controls.MenuItem)menu.Items[1];
       copySelected.Header = I18n.T("Copy selected results");
       copySelected.InputGestureText = I18n.T("Shift+left click");
-      var clear = (System.Windows.Controls.MenuItem)menu.Items[2];
-      clear.Header = I18n.T("Clear current message");
-      clear.IsEnabled = IsCurrentMessage(resultContextTarget);
-      highlightedMenuResult = clear.IsEnabled ? resultContextTarget : null;
-      UpdateResultBackground(highlightedMenuResult);
+      bool current = IsCurrentMessage(resultContextTarget);
+      ConfigureMessageActions(menu, 2, current, current);
+      SetMenuResultHighlight(current ? resultContextTarget : null);
+    }
+
+    /// <summary>Share message action labels and availability between both result menus.</summary>
+    internal static void ConfigureMessageActions(System.Windows.Controls.ContextMenu menu, int index,
+      bool canFind, bool canClear) {
+      var copy = (System.Windows.Controls.MenuItem)menu.Items[index];
+      copy.Header = I18n.T("Copy");
+      copy.IsEnabled = canFind;
+      var find = (System.Windows.Controls.MenuItem)menu.Items[index + 1];
+      find.Header = I18n.T("Find");
+      find.IsEnabled = canFind;
+      var clear = (System.Windows.Controls.MenuItem)menu.Items[index + 2];
+      clear.Header = I18n.T("Clear");
+      clear.IsEnabled = canClear;
+    }
+
+    /// <summary>Search only the result that opened the menu, provided it is still present.</summary>
+    private void FindCurrentMessage_OnClick(object sender, RoutedEventArgs e) {
+      var box = resultContextTarget;
+      resultContextTarget = null;
+      if (IsCurrentMessage(box)) FindMessage(box);
     }
 
     /// <summary>Rejects clicks on empty space and results replaced while the menu was open.</summary>
@@ -8123,6 +8199,21 @@ namespace fast {
       if (lastBox == box) lastBox = InfoPanel.Children.OfType<RichTextBox>().FirstOrDefault();
       RowBg.Visibility = Visibility.Collapsed;
       HideDoubleLine();
+    }
+
+    /// <summary>Copy the whole rendered message, keeping temporary previews out of clipboard history.</summary>
+    private void CopyCurrentMessage_OnClick(object sender, RoutedEventArgs e) {
+      var box = resultContextTarget;
+      resultContextTarget = null;
+      if (!IsCurrentMessage(box)) return;
+      if (box == temporaryInfoText) {
+        CopyTemporaryInfo();
+      } else {
+        var text = new TextRange(box.Document.ContentStart, box.Document.ContentEnd).Text.TrimEnd('\r', '\n');
+        if (text.Length == 0) return;
+        WindowApi.copy(text, true);
+      }
+      F.showOk();
     }
 
     /// <summary>Navigates to the source file associated with the selected result.</summary>

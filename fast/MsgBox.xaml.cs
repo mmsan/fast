@@ -90,8 +90,11 @@ namespace fast {
     internal static bool IsSelectingScreenArea { get; private set; }
 
 
+    private readonly HoverTip hoverTip;
+
     public MsgBox() {
       InitializeComponent();
+      hoverTip = new HoverTip(this, MainGrid, TipPopup, TipTextGlobal, 1);
       temporaryCloseTimer.Tick += (sender, args) => Close();
 
       TextBlock.SetLineHeight(rich, MarkdownRenderer.lineHeight);
@@ -469,33 +472,19 @@ namespace fast {
     private void ShowLiteralMessage(string title, string text) {
       rich.MinWidth = 433;
       rich.Document = MainWindow.CreateLiteralDocument(title, text);
-      SizeLiteralDocument(rich);
+      MainWindow.SizeLiteralDocument(rich);
       rich.Visibility = Visibility.Visible;
-    }
-
-    /// <summary>Constrain the document to its natural width so a short popup does not fill the stack.</summary>
-    private static void SizeLiteralDocument(RichTextBox box) {
-      var document = box.Document;
-      var paragraph = (Paragraph)document.Blocks.FirstBlock;
-      var measure = new TextBlock {
-        Text = ((Run)paragraph.Inlines.FirstInline).Text,
-        FontFamily = document.FontFamily,
-        FontSize = document.FontSize,
-        FontWeight = document.FontWeight,
-        FontStyle = document.FontStyle
-      };
-      measure.Measure(new System.Windows.Size(double.PositiveInfinity, double.PositiveInfinity));
-      var margin = paragraph.Margin;
-      double inset = double.IsNaN(margin.Left) ? 0 : margin.Left + margin.Right;
-      double padding = box.Padding.Left + box.Padding.Right;
-      double width = Math.Ceiling(measure.DesiredSize.Width + inset + 8);
-      document.PageWidth = Math.Max(box.MinWidth - padding, Math.Min(box.MaxWidth - padding, width));
     }
 
     /// <summary>Drop the popup reference before closing it or replacing it with an image.</summary>
     private void ReleaseSearchTarget() {
+      App.mainWindow?.ReleaseMenuResultHighlight(rich);
       if (App.mainWindow?.lastDoc != rich) return;
-      if (App.mainWindow.isCtrlF) App.mainWindow.ExitRichSearch();
+      if (App.mainWindow.isCtrlF) {
+        App.mainWindow.ExitRichSearch();
+        App.mainWindow.CmdTextBox.Clear();
+        App.mainWindow.setCmdTip("");
+      }
       App.mainWindow.lastDoc = null;
     }
 
@@ -549,6 +538,7 @@ namespace fast {
     }
 
     public void tip(object sender, MouseEventArgs e) {
+      if (!(sender is UIElement source) || !source.IsMouseOver) return;
       bool isVisibleTip = false;
       var rbox = sender as RichTextBox;
       if (rbox != null) {
@@ -613,52 +603,14 @@ namespace fast {
                 tip = Regex.Replace(tip, @"\\\(", "(");
                 tip = Regex.Replace(tip, @"\\\)", ")");
                 isVisibleTip = true;
-                if (TipGlobal.Visibility != Visibility.Visible) {
-                  Dispatcher.Invoke(() => {
-                    TipTextGlobal.Text = MarkdownRenderer.HTMLDeCode(tip);
-                    UpdateLayout();
-                    TipGlobal.Visibility = Visibility.Visible;
-                    var tipGlobalMargin = TipGlobal.Margin;
-                    var position = e.GetPosition((IInputElement)TipGlobal.Parent);
-                    var cursorBounds = WindowHelper.GetHoverCursorBounds((UIElement)TipGlobal.Parent, position);
-                    var positionX = cursorBounds.Right + 3;
-                    var positionY = position.Y + 13;
-                    UpdateLayout();
-                    if (TipGlobal.ActualWidth + positionX > MainGrid.ActualWidth - 20) {
-                      var left = MainGrid.ActualWidth - 20 - TipGlobal.ActualWidth;
-                      positionX = left > 10 ? left : 10;
-                      positionY = cursorBounds.Bottom + 3;
-                    }
-
-                    if (positionY + TipGlobal.ActualHeight > MainGrid.ActualHeight) {
-                      positionY = Math.Max(0, cursorBounds.Top - TipGlobal.ActualHeight - 3);
-                    }
-
-                    tipGlobalMargin.Left = positionX;
-                    tipGlobalMargin.Top = positionY;
-                    TipGlobal.Margin = tipGlobalMargin;
-                  });
-                }
+                hoverTip.Show(rbox, tip);
               }
             }
           }
         }
       }
 
-      if (!isVisibleTip) {
-        hideGlobalTip();
-      }
-    }
-
-    private void hideGlobalTip() {
-      if (TipGlobal.Visibility != Visibility.Visible) return;
-      Dispatcher.Invoke(() => {
-        TipGlobal.Visibility = Visibility.Hidden;
-        var tipGlobalMargin = TipGlobal.Margin;
-        tipGlobalMargin.Left = 0;
-        tipGlobalMargin.Top = 0;
-        TipGlobal.Margin = tipGlobalMargin;
-      });
+      if (!isVisibleTip) hoverTip.Hide();
     }
 
     public MsgBox SetMsgAotoClose(string title, string msg, int afterSecondsClose = 2 * 3600) {
@@ -984,7 +936,36 @@ namespace fast {
       var copySelected = (System.Windows.Controls.MenuItem)menu.Items[2];
       copySelected.Header = I18n.T("Copy selection");
       copySelected.InputGestureText = I18n.T("Shift+left click");
-      ((System.Windows.Controls.MenuItem)menu.Items[3]).Header = I18n.T("Close all popups");
+      MainWindow.ConfigureMessageActions(menu, 3, rich.IsVisible, IsVisible);
+      ((System.Windows.Controls.MenuItem)menu.Items[6]).Header = I18n.T("Close all popups");
+      if (rich.IsVisible) App.mainWindow.SetMenuResultHighlight(rich);
+      else MainPanel.SetResourceReference(System.Windows.Controls.Panel.BackgroundProperty, "ActiveMessageBrush");
+    }
+
+    /// <summary>Keep the search background if the user chose Find.</summary>
+    private void PopupContextMenu_OnClosed(object sender, RoutedEventArgs e) {
+      if (((System.Windows.Controls.ContextMenu)sender).IsOpen) return;
+      App.mainWindow?.ReleaseMenuResultHighlight(rich);
+      MainPanel.ClearValue(System.Windows.Controls.Panel.BackgroundProperty);
+    }
+
+    /// <summary>Copy only this popup, omitting the generated trailing-whitespace marker.</summary>
+    private void CopyCurrentMessage_OnClick(object sender, RoutedEventArgs e) {
+      if (!IsVisible) return;
+      var text = GetCopyText().TrimEnd('\r', '\n');
+      if (text.Length == 0) return;
+      WindowApi.copy(text, tag != MainWindow.TemporaryInfoTag);
+      F.showOk();
+    }
+
+    /// <summary>Close just this popup, leaving other notifications in place.</summary>
+    private void ClearMessage_OnClick(object sender, RoutedEventArgs e) {
+      if (IsVisible) Close();
+    }
+
+    /// <summary>Use the same search target as Ctrl+F in this popup.</summary>
+    private void FindMessage_OnClick(object sender, RoutedEventArgs e) {
+      FindPopupMessage();
     }
 
     /// <summary>
@@ -1150,31 +1131,23 @@ namespace fast {
       } else if (e.Key == Key.F3) {
         App.mainWindow.F3();
       } else if (hasCtrl && e.Key == Key.F) {
-        if (!rich.IsVisible) return;
         e.Handled = true;
-        if (App.mainWindow.IsVisible) {
-          App.mainWindow.CtrlF();
-          App.mainWindow.setCurrentFind(rich);
-          App.mainWindow.CmdTextBox.Focus();
-          return;
-        }
-        var lastTimeShow = App.mainWindow.timeShow;
-        App.mainWindow.Open();
-        App.mainWindow.isOpenPassive = false;
-
-        Runner.aThread = () => {
-          DateTime t_ = DateTime.Now;
-          while (lastTimeShow == App.mainWindow.timeShow) {
-            if (DateTime.Now.Subtract(t_).TotalMilliseconds > 1_000) break;
-            Thread.Sleep(60);
-          }
-          F.RunUI(() => {
-            if (!rich.IsVisible) return;
-            App.mainWindow.CtrlF();
-            App.mainWindow.setCurrentFind(rich);
-          });
-        };
+        FindPopupMessage();
       }
+    }
+
+    /// <summary>Wait for the main search field only when it needs to be opened.</summary>
+    private async void FindPopupMessage() {
+      if (!rich.IsVisible) return;
+      var main = App.mainWindow;
+      if (!main.IsVisible) {
+        var previousShow = main.timeShow;
+        main.Open();
+        main.isOpenPassive = false;
+        for (int i = 0; i < 20 && previousShow == main.timeShow && rich.IsVisible; i++)
+          await System.Threading.Tasks.Task.Delay(50);
+      }
+      main.FindMessage(rich);
     }
 
     /// <summary>

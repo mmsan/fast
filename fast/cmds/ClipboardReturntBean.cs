@@ -16,6 +16,7 @@ namespace fast.cmds
         public string icon { get; set; }
         public bool isShowLater { get; set; }
         public bool canArgs { get; set; }
+        public bool needsEncryptionPassword { get; set; }
         public bool isDefault { get; set; } // 不用过滤就显示
 
       
