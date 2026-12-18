@@ -168,11 +168,14 @@ namespace fast.utils {
     private static extern uint GetCurrentProcessId();
 
     /// <summary>Captures a usable external foreground window before search takes focus.</summary>
-    internal static (IntPtr Window, uint Thread, uint Process) CaptureSearchSource() {
+    internal static (IntPtr Window, uint Thread, uint Process) CaptureSearchSource(bool includeMessageWindow = false) {
       var window = GetForegroundWindow();
       var owner = GetWindowThreadIdentity(window);
       var source = (window, owner.Thread, owner.Process);
-      if (!IsLiveSearchSource(source) || GetForegroundWindow() != window) return default;
+      var isMessageWindow = includeMessageWindow && owner.Process == GetCurrentProcessId() &&
+        System.Windows.Interop.HwndSource.FromHwnd(window)?.RootVisual is MsgBox;
+      if (!IsLiveSearchSource(source, isMessageWindow) || GetForegroundWindow() != window) return default;
+      if (isMessageWindow) return source;
       switch (GetClassName(window)) {
         case "MultitaskingViewFrame":
         case "ForegroundStaging":
@@ -189,9 +192,11 @@ namespace fast.utils {
     }
 
     /// <summary>Rejects missing, hidden, minimized and reassigned search source handles.</summary>
-    internal static bool IsLiveSearchSource((IntPtr Window, uint Thread, uint Process) source) {
+    internal static bool IsLiveSearchSource((IntPtr Window, uint Thread, uint Process) source,
+        bool includeCapturedMessageWindow = false) {
       return source.Window != IntPtr.Zero && source.Thread != 0 && source.Process != 0 &&
-        source.Process != GetCurrentProcessId() && IsWindowVisible(source.Window) && !IsIconic(source.Window) &&
+        (includeCapturedMessageWindow || source.Process != GetCurrentProcessId()) &&
+        IsWindowVisible(source.Window) && !IsIconic(source.Window) &&
         GetWindowThreadIdentity(source.Window) == (source.Thread, source.Process);
     }
 

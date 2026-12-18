@@ -55,10 +55,13 @@ namespace fast {
     }
 
     /// <summary>Publishes only the saved language choice for a future initiating-user installer, without changing protected state.</summary>
-    internal static void PublishLocaleHint(string rawLocale) {
+    internal static void PublishLocaleHint(string rawLocale, bool atStartup = false) {
       try {
-        JapaneseSearchPackage.WriteLocaleHint(string.IsNullOrWhiteSpace(rawLocale) ? null : I18n.NormalizeLocale(rawLocale));
+        var locale = string.IsNullOrWhiteSpace(rawLocale) ? "system" : I18n.NormalizeLocale(rawLocale);
+        if (JapaneseSearchPackage.ReadLocaleHint() == locale) return;
+        JapaneseSearchPackage.WriteLocaleHint(locale);
       } catch (Exception) {
+        if (atStartup && !AppUpdates.DiagnosticTimingEnabled) return;
         try { Log.log.Warn("JAPANESE-SEARCH code=locale-hint-write"); }
         catch { }
       }

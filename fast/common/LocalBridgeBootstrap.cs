@@ -40,14 +40,17 @@ namespace fast {
       }
       _ = Task.Run(async () => {
         var publicationFailed = false;
+        var publicationFailure = new Stopwatch();
         while (!stopped) {
           try {
             LocalBridgePipe.Publish();
             break;
           } catch (Exception error) {
-            if (!stopped && !publicationFailed)
-              Log.ErrorOnlyLog("Local bridge discovery unavailable; retrying: " + error.GetType().Name);
-            publicationFailed = true;
+            publicationFailure.Start();
+            if (!stopped && !publicationFailed && publicationFailure.Elapsed >= GrpcMessageBus.RecoveryGrace) {
+              publicationFailed = true;
+              Log.ErrorOnlyLog("Local bridge discovery still unavailable: " + error.GetType().Name);
+            }
             await Task.Delay(1000).ConfigureAwait(false);
           }
         }

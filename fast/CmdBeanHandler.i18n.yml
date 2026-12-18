@@ -1,13 +1,5 @@
 defaultLocale: en
 text:
-  "FastGoTo could not return to the original window. Switch to that window, reopen search, and run the command again.":
-    ko: "FastGoTo가 원래 창으로 돌아가지 못했습니다. 해당 창으로 전환한 후 검색을 다시 열고 명령을 실행하세요."
-    zh-CN: "FastGoTo 没能切回原窗口。请切到该窗口，再重新打开搜索并执行命令。"
-    zh-TW: "FastGoTo 無法切回原視窗。請切到該視窗，再重新開啟搜尋並執行命令。"
-    es: "FastGoTo no pudo volver a la ventana original. Cambia a esa ventana, vuelve a abrir la búsqueda y ejecuta el comando."
-    ja: "FastGoTo が元のウィンドウに戻れませんでした。そのウィンドウに切り替え、検索を開き直してコマンドを実行してください。"
-    de: "FastGoTo konnte nicht zum ursprünglichen Fenster zurückkehren. Wechseln Sie zu diesem Fenster, öffnen Sie die Suche erneut und führen Sie den Befehl aus."
-    fr: "FastGoTo n’a pas pu revenir à la fenêtre d’origine. Basculez vers cette fenêtre, rouvrez la recherche et exécutez la commande."
   "This command type has no registered execution handler":
     ko: "이 명령 유형에 등록된 실행 처리기가 없습니다"
     zh-CN: "该命令类型没有注册执行处理程序"

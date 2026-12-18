@@ -16,6 +16,7 @@ namespace fast {
   /// <summary>Fixed external-editor and loopback-page effects. Never accepts a browser path or executable.</summary>
   internal static class ConfigurationRuntimeEffects {
     internal const string EditorDraftDirectoryName = "ScriptConfigurationDrafts";
+    private static int queryExecutionSessionUnavailableLogged;
     private sealed class EditorDocument {
       internal string Id, Generation, File, PendingText;
       internal bool Sending;
@@ -155,9 +156,18 @@ namespace fast {
         status = "LOCAL_GENERATION_CHANGED";
         if (epoch != ConfigurationRuntimeBridge.Generation) throw new InvalidOperationException("ConfigurationRuntimeUnavailable");
         phase = "complete"; status = "ok"; return value;
+      } catch (InvalidOperationException error) when (operation == "queryExecution" &&
+          status == "HEADERS_FAILED" && error.Message == "NodeServiceUnavailable") {
+        status = "NODE_SESSION_UNAVAILABLE";
+        throw;
       } catch (RpcException error) {
         status = "rpc-" + (Enum.IsDefined(typeof(StatusCode), error.StatusCode) ? error.StatusCode.ToString() : "Unknown"); throw;
-      } finally { rpc.Stop(); TraceTiming(operation, 0, rpc.ElapsedMilliseconds, status, phase, code); }
+      } finally {
+        rpc.Stop();
+        if (status != "NODE_SESSION_UNAVAILABLE" || AppUpdates.DiagnosticTimingEnabled ||
+            System.Threading.Interlocked.Exchange(ref queryExecutionSessionUnavailableLogged, 1) == 0)
+          TraceTiming(operation, 0, rpc.ElapsedMilliseconds, status, phase, code);
+      }
     }
 
     internal sealed class CredentialEdit {

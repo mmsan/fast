@@ -52,7 +52,8 @@ namespace fast {
     internal static void StartupDiagnostic(string phase, long elapsedMilliseconds, string status = "ok",
       string code = "NONE", string pathSource = "none", int ancestorDepth = -1,
       string principalType = "none", long rightsMask = 0, bool inherited = false) {
-      if (!DiagnosticTimingEnabled && code == "NONE" && (status == "begin" || status == "ok")) return;
+      if (!DiagnosticTimingEnabled && code == "NONE" &&
+          (status is "begin" or "ok" or "pending" or "ready" or "dialog" or "confirmed" || phase == "launch")) return;
       try {
         Log.log.Info("STARTUP-TIMING phase=" + phase + ";elapsedMs=" + Math.Max(0, elapsedMilliseconds) +
           ";sinceStartMs=" + Program.StartupClock.ElapsedMilliseconds + ";status=" + status +

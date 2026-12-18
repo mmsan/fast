@@ -11,14 +11,15 @@ namespace fast {
   internal static class GrpcMessageBus {
     private static readonly ConcurrentDictionary<string, (int Id, string Kind, long Start)> diagnosticCalls = new();
     private static int diagnosticCallCount, diagnosticRecordCount;
-    private static readonly ConcurrentDictionary<string, byte> delayedNotifications = new();
+    internal static readonly TimeSpan RecoveryGrace = TimeSpan.FromSeconds(10);
+    private static readonly ConcurrentDictionary<string, long> delayedNotifications = new();
     private static int recoveryNotificationPending;
 
     /// <summary>Checks bus dispatch after a recovery grace period without replaying the failed command.</summary>
     private static async Task ReportPersistentTransportFailure() {
       if (Interlocked.CompareExchange(ref recoveryNotificationPending, 1, 0) != 0) return;
       try {
-        await Task.Delay(TimeSpan.FromSeconds(10)).ConfigureAwait(false);
+        await Task.Delay(RecoveryGrace).ConfigureAwait(false);
         // An empty topic is rejected before dispatch to receivers, so this probe has no command effects.
         ClientWhenBound?.Publish(new BusMessage(), headers: OpenServiceAuth.Headers(), deadline: DateTime.UtcNow.AddSeconds(2));
       } catch (RpcException ex) {
@@ -40,6 +41,16 @@ namespace fast {
     /// <summary>Recognizes temporary transport failures without hiding authentication or protocol errors.</summary>
     internal static bool IsTemporaryTransportFailure(StatusCode code) {
       return code is StatusCode.Unavailable or StatusCode.DeadlineExceeded or StatusCode.Cancelled;
+    }
+
+    /// <summary>Logs a background delivery problem only if another failure confirms it after the grace period.</summary>
+    private static void ReportBackgroundFailure(string topic, string reason) {
+      var key = topic ?? "";
+      var now = Stopwatch.GetTimestamp();
+      var first = delayedNotifications.GetOrAdd(key, now);
+      if (first >= 0 && now - first >= RecoveryGrace.TotalSeconds * Stopwatch.Frequency &&
+          delayedNotifications.TryUpdate(key, -1, first))
+        Log.ErrorOnlyLog("gRPC background delivery still failing: " + key + "; " + reason);
     }
 
     /// <summary>Tracks only bounded locally issued calls, without exposing bus payloads or caller-provided identifiers.</summary>
@@ -113,19 +124,17 @@ namespace fast {
         if (!reply.Ok && !string.IsNullOrWhiteSpace(reply.Error)) {
           if (background && (reply.Error == "Receiver write failed." || reply.Error == "Clipboard transport is busy." ||
               reply.Error == "Clipboard receiver timed out.")) {
-            if (delayedNotifications.TryAdd(topic, 0)) Log.ErrorOnlyLog("gRPC background receiver reconnecting: " + topic);
+            ReportBackgroundFailure(topic, reply.Error);
           } else Log.Error(PublishFailed + reply.Error);
         }
-        if (reply.Ok && background) delayedNotifications.TryRemove(topic, out _);
+        if (reply.Ok && background) delayedNotifications.TryRemove(topic ?? "", out _);
         TraceDiagnostic(messageId, "client-end", reply.Ok ? "ok" : "rejected");
         return reply.Ok ? 1 : 0;
       } catch (RpcException ex) {
         TraceDiagnostic(messageId, "client-end", ex.StatusCode == StatusCode.DeadlineExceeded ? "deadline" : "rpc-failed");
         if (background && IsTemporaryTransportFailure(ex.StatusCode)) {
-          if (delayedNotifications.TryAdd(topic, 0))
-            Log.ErrorOnlyLog("gRPC background notification delayed: " + topic + "; status=" + ex.StatusCode);
+          ReportBackgroundFailure(topic, "status=" + ex.StatusCode);
         } else if (IsTemporaryTransportFailure(ex.StatusCode)) {
-          Log.ErrorOnlyLog("gRPC publication interrupted; status=" + ex.StatusCode);
           _ = ReportPersistentTransportFailure();
         } else Log.Error(BusUnavailable + ex.Status.ToString(), "gRPC_err");
         return 0;
@@ -167,6 +176,7 @@ namespace fast {
 
     private async Task Listen(List<string> topics, CancellationToken token) {
       var transportFailureReported = false;
+      var disconnected = new Stopwatch();
       while (!token.IsCancellationRequested) {
         try {
           var client = GrpcMessageBus.ClientWhenBound;
@@ -177,8 +187,10 @@ namespace fast {
           var request = new SubscribeRequest {ClientId = "csharp-" + Guid.NewGuid().ToString("N")};
           request.Topics.AddRange(topics);
           using (var call = client.Subscribe(request, headers: OpenServiceAuth.Headers(), cancellationToken: token)) {
+            await call.ResponseHeadersAsync.ConfigureAwait(false);
+            transportFailureReported = false;
+            disconnected.Reset();
             while (await call.ResponseStream.MoveNext(token).ConfigureAwait(false)) {
-              transportFailureReported = false;
               var message = call.ResponseStream.Current;
               try {
                 OnMessage?.Invoke(message.Topic, message.Data);
@@ -190,9 +202,10 @@ namespace fast {
         } catch (RpcException) when (token.IsCancellationRequested) {
           return;
         } catch (RpcException ex) when (GrpcMessageBus.IsTemporaryTransportFailure(ex.StatusCode)) {
-          if (!transportFailureReported) {
+          disconnected.Start();
+          if (!token.IsCancellationRequested && !transportFailureReported && disconnected.Elapsed >= GrpcMessageBus.RecoveryGrace) {
             transportFailureReported = true;
-            Log.ErrorOnlyLog("gRPC subscription reconnecting; status=" + ex.StatusCode);
+            Log.ErrorOnlyLog("gRPC subscription still unavailable; status=" + ex.StatusCode);
           }
         } catch (RpcException ex) {
           Log.Error(SubscriptionInterrupted + ex.Status.ToString(), "gRPC_subscription_err");

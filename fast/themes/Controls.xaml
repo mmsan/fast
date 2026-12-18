@@ -58,6 +58,15 @@
   <Style x:Key="NotificationContentSurfaceStyle" TargetType="Border" BasedOn="{StaticResource NotificationSurfaceStyle}">
     <Setter Property="Effect" Value="{x:Null}"/><Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/><Setter Property="BorderThickness" Value="1"/>
   </Style>
+  <Style x:Key="MessageCloseButtonStyle" TargetType="Button">
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+    <Setter Property="Opacity" Value="0.3"/>
+    <Style.Triggers>
+      <Trigger Property="IsMouseOver" Value="True">
+        <Setter Property="Opacity" Value="1"/>
+      </Trigger>
+    </Style.Triggers>
+  </Style>
   <Style x:Key="PopupContextMenuItemStyle" TargetType="MenuItem">
     <Setter Property="Padding" Value="16,7.5"/>
     <Setter Property="Template">

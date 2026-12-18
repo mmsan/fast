@@ -2217,8 +2217,6 @@ namespace fast {
         var failure = DismissSearchForCommand(cmd.WhatEnum == CmdWhatEnum.Js && !cmd.IsAuto, searchSource);
         if (failure != null) {
           Log.log.Warn("JS-SEARCH-FOCUS code=" + failure);
-          Log.Info(I18n.T("FastGoTo could not return to the original window. Switch to that window, reopen search, and run the command again."));
-          return false;
         }
       }
 
@@ -2271,7 +2269,7 @@ namespace fast {
             return;
           }
           if (source.Window == IntPtr.Zero) failure = "source-missing";
-          else if (!WindowApi.IsLiveSearchSource(source)) failure = "source-unavailable";
+          else if (!WindowApi.IsLiveSearchSource(source, includeCapturedMessageWindow: true)) failure = "source-unavailable";
           else if (foreground == window.Hwnd) WindowApi.RequestForegroundHandoff(source.Window, source.Process);
           else if (foreground != IntPtr.Zero && foreground != source.Window) {
             failure = "foreground-changed";
@@ -2282,7 +2280,8 @@ namespace fast {
       });
       if (!verifySource || failure != null) return failure;
       if (!WindowApi.WaitForeground(source.Window)) return "handoff-timeout";
-      return WindowApi.IsLiveSearchSource(source) && WindowApi.GetForegroundWindow() == source.Window
+      return WindowApi.IsLiveSearchSource(source, includeCapturedMessageWindow: true) &&
+        WindowApi.GetForegroundWindow() == source.Window
         ? null : "source-changed";
     }
 

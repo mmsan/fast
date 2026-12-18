@@ -583,7 +583,7 @@ namespace fast {
           if (!CheckUsageBeforeStartup(InstanceHandoff.Start)) { Shutdown(2); return; }
           stage = "first-use-consent";
           if (!ConfirmFirstUse(e.Args)) { firstUseDeclined = true; Shutdown(0); return; }
-          JapaneseSearchManager.PublishLocaleHint(SettingsService.Snapshot().Locale);
+          JapaneseSearchManager.PublishLocaleHint(SettingsService.Snapshot().Locale, atStartup: true);
           if (!JapaneseSearchManager.EnsureLocale(Settings.Locale)) { Shutdown(0); return; }
         }
         catch (Exception error) {

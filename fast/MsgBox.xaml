@@ -56,7 +56,7 @@
         <Setter Property="TextBlock.FontSize" Value="10"></Setter>
       </Style>
 
-      <Style TargetType="Button">
+      <Style x:Key="PopupCloseButtonStyle" TargetType="Button" BasedOn="{StaticResource MessageCloseButtonStyle}">
         <Setter Property="TextBlock.FontFamily" Value="./Resources/#iconfont" />
         <Setter Property="TextBlock.TextAlignment" Value="Center"></Setter>
         <Setter Property="TextBlock.FontSize" Value="10"></Setter>
@@ -81,19 +81,6 @@
                   </TextBlock>
                 </Border>
               </Grid>
-              <!--触发器-->
-              <ControlTemplate.Triggers>
-                <Trigger Property="Button.IsMouseOver" Value="True">
-                  <!--<Setter TargetName="content" Property="Background" Value="#3555"></Setter>-->
-                  <Setter TargetName="content" Property="Foreground" Value="{DynamicResource ConsoleHoverTextBrush}"></Setter>
-                </Trigger>
-
-
-                <!--<Trigger Property="Button.IsMouseOver" Value="False">-->
-                <!--<Setter TargetName="back" Property="Visibility" Value="Hidden"></Setter>-->
-                <!--</Trigger>-->
-
-              </ControlTemplate.Triggers>
             </ControlTemplate>
           </Setter.Value>
         </Setter>
@@ -213,7 +200,7 @@
             FontSize="12"
             BorderThickness="0"
             Background="#0000"
-            Foreground="{DynamicResource ConsoleQuietTextBrush}"
+            Style="{StaticResource PopupCloseButtonStyle}"
             Click="Button_Click"
             MouseMove="Close_OnMouseMove"
             Content="&#xe63a;"

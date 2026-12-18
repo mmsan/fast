@@ -396,7 +396,8 @@ namespace fast.loader {
         ProcessStartInfo start;
         try {
           start = CreatePythonStartInfo(pyDir, ExecutablePath);
-          Log.log.Info("PYTHON-RUNTIME " + CheckPythonRuntime(start.FileName));
+          var runtime = CheckPythonRuntime(start.FileName);
+          if (AppUpdates.DiagnosticTimingEnabled) Log.log.Info("PYTHON-RUNTIME " + runtime);
         } catch (Exception error) { Log.Error(error); return; }
         var proc = new Process { StartInfo = start };
         proc.StartInfo.EnvironmentVariables.Remove(OpenServiceAuth.EnvironmentKey);

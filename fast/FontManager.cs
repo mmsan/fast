@@ -288,12 +288,14 @@ namespace fast {
 
     /// <summary>Records fixed family/status identifiers without paths, settings or network exception text.</summary>
     static void ReportStatus(string variant, string status, string source, string code) {
+      if (!AppUpdates.DiagnosticTimingEnabled) return;
       try { Log.log.Info("FONT-ASSET font=noto-sans;variant=" + variant + ";status=" + status + ";source=" + source + ";code=" + code); }
       catch { }
     }
 
     /// <summary>Records the selected verified fallback only after reading the published resource chains.</summary>
     static void ReportSelection() {
+      if (!AppUpdates.DiagnosticTimingEnabled) return;
       try {
         string message;
         lock (DownloadGate) {

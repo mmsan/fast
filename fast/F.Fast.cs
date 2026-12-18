@@ -480,6 +480,15 @@ namespace fast {
       return text;
     }
 
+    /// <summary>Drop trailing blank lines while preserving whitespace on the last content line.</summary>
+    internal static string TrimMessageEnd(string text) {
+      int end = text.Length;
+      for (int i = end - 1; i >= 0 && char.IsWhiteSpace(text[i]); i--) {
+        if (text[i] == '\r' || text[i] == '\n') end = i;
+      }
+      return text.Substring(0, end);
+    }
+
     /// <summary>按指定时间和显示选项创建或更新消息窗口</summary>
     /// <param name="title">消息标题</param>
     /// <param name="msg">消息正文</param>
@@ -495,7 +504,7 @@ namespace fast {
         F.RunUI(() => { MsgBox.allMsgBoxes[99].Close(); });
       }
 
-      msg = RemoveFromFileTag(msg, out string fromFile);
+      msg = TrimMessageEnd(RemoveFromFileTag(msg, out string fromFile));
       string whitespaceMarker = null;
 
 

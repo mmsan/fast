@@ -490,21 +490,17 @@
                     AutomationProperties.Name="Esc"
                     HorizontalAlignment="Right" VerticalAlignment="Top"
                     Width="22" Height="22" Margin="0,3,3,0"
-                    Focusable="False" Cursor="Hand" Foreground="{DynamicResource TextPrimaryBrush}">
+                    Focusable="False" Cursor="Hand">
               <Button.ToolTip>
                 <TextBlock x:Name="HideWindowTip" MaxWidth="310" TextWrapping="Wrap" />
               </Button.ToolTip>
               <Button.Style>
-                <Style TargetType="Button">
+                <Style TargetType="Button" BasedOn="{StaticResource MessageCloseButtonStyle}">
                   <Setter Property="Visibility" Value="Hidden" />
-                  <Setter Property="Opacity" Value="0.5" />
                   <Style.Triggers>
                     <DataTrigger Binding="{Binding IsMouseOver, ElementName=Border4}" Value="True">
                       <Setter Property="Visibility" Value="Visible" />
                     </DataTrigger>
-                    <Trigger Property="IsMouseOver" Value="True">
-                      <Setter Property="Opacity" Value="1" />
-                    </Trigger>
                   </Style.Triggers>
                 </Style>
               </Button.Style>

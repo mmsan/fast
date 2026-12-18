@@ -1219,7 +1219,8 @@ namespace fast.loader {
           if (Settings.UsesBundledNodeExecutable && (!File.Exists(System.IO.Path.Combine(Settings.NodeProjectRoot, "fast.js")) ||
               !File.Exists(System.IO.Path.Combine(Settings.NodeRuntimePackageRoot, "fast.js"))))
             throw new FileNotFoundException("Default Node.js service entry or runtime library is missing; preserve and verify the existing application-local service directories.");
-          Log.log.Info("NODE-RUNTIME " + AppUpdates.MeasureStartup("node-interpreter-check", () => CheckNodeRuntime(nodeExecutable, Settings.UsesBundledNodeExecutable)));
+          var runtime = AppUpdates.MeasureStartup("node-interpreter-check", () => CheckNodeRuntime(nodeExecutable, Settings.UsesBundledNodeExecutable));
+          if (AppUpdates.DiagnosticTimingEnabled) Log.log.Info("NODE-RUNTIME " + runtime);
         }
         catch (Exception error) { refreshTimeJsServer = DateTime.Now; Log.Error(error); return; }
         if ((!isSure && isJsServerStart) || NodeServiceSession.IsNodeProtocolBlocked()) return;
@@ -1229,8 +1230,8 @@ namespace fast.loader {
         }
 
         if (NodeServiceSession.IsNodeProtocolBlocked()) return;
-        if (refreshTimeJsServer != DateTime.MinValue) {
-          Log.ErrorOnlyLog("Node service did not respond; attempting recovery.");
+        if (refreshTimeJsServer != DateTime.MinValue && AppUpdates.DiagnosticTimingEnabled) {
+          Log.log.Info("Node service did not respond; attempting recovery.");
         }
 
         isFirstSartJs = true;

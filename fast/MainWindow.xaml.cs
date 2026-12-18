@@ -2203,6 +2203,7 @@ namespace fast {
 
     /// <summary>Uses one read-only result template for Markdown, images and literal content.</summary>
     private RichTextBox CreateResultView(string title, string text, bool literal = false) {
+      text = F.TrimMessageEnd(text);
       if (!string.IsNullOrWhiteSpace(title) && title.Contains("\n")) {
         title = Regex.Replace(title, @"\r?\n", " ");
       }
@@ -4044,11 +4045,11 @@ namespace fast {
     /// <summary>Binds each new search presentation to the window actually in front just before showing it.</summary>
     private void ShowWithSearchSource() {
       if (!IsVisible) {
-        SearchSource = WindowApi.CaptureSearchSource();
+        SearchSource = WindowApi.CaptureSearchSource(includeMessageWindow: true);
         if (SearchSource.Window == IntPtr.Zero && !hasPresentedSearch && WindowApi.IsLiveSearchSource(App.StartupSearchSource))
           SearchSource = App.StartupSearchSource;
         commandWindowContext = null;
-        if (SearchSource.Window != IntPtr.Zero) {
+        if (WindowApi.IsLiveSearchSource(SearchSource)) {
           GetLastWindow(SearchSource.Window);
           var source = SearchSource.Window;
           var process = WindowApi.GetProcessName(source);
@@ -4305,7 +4306,7 @@ namespace fast {
       ToMiddle_();
       UpdateLayout();
 
-      var decision = FastBroker.CoreClient.Layout(new FastContracts.LayoutState {
+      var placement = new FastContracts.LayoutState {
         Operation = FastContracts.LayoutOperation.FinishPlacement,
         CurrentScreen = CurrentLayoutScreen(), Left = left, Top = top,
         WindowLeft = Left, WindowTop = Top, ActualWidth = ActualWidth, ActualHeight = ActualHeight,
@@ -4314,11 +4315,17 @@ namespace fast {
         InputPanelHeight = InputControl.ActualHeight, CommandsHeight = CmdsPanel.ActualHeight,
         BorderHeight = BorderHeith, PanelMinHeight = MainPanel.MinHeight,
         PanelActualHeight = MainPanel.ActualHeight
-      });
+      };
+      MeasureMessageWindowPlacement(placement);
+      var decision = FastBroker.CoreClient.Layout(placement);
       left = decision.Left;
       top = decision.Top;
       limitLeft = decision.LimitLeft;
       limitTop = decision.LimitTop;
+      CurrentScreenLeft = decision.CurrentScreen.Left;
+      CurrentScreenTop = decision.CurrentScreen.Top;
+      CurrentScreenWidth = decision.CurrentScreen.Right - decision.CurrentScreen.Left;
+      CurrentScreenHight = decision.CurrentScreen.Bottom - decision.CurrentScreen.Top;
       if (decision.ApplyPreliminaryTop) Top = decision.PreliminaryWindowTop;
       Left = decision.WindowLeft;
       Top = decision.FinalWindowTop;
@@ -4326,6 +4333,31 @@ namespace fast {
       hasInitScreenSize = true;
       MainPanel.MinHeight = decision.PanelMinHeight;
       setMinHeight();
+    }
+
+    /// <summary>Measures the visible message and search surfaces in physical pixels.</summary>
+    private void MeasureMessageWindowPlacement(FastContracts.LayoutState placement) {
+      if (App.topTitle != "MsgBox" || App.topHwnd == IntPtr.Zero ||
+          !(HwndSource.FromHwnd(App.topHwnd)?.RootVisual is MsgBox message) || !message.IsVisible) return;
+
+      var border = message.MainBorder;
+      var messageStart = border.PointToScreen(new Point(0, 0));
+      var messageEnd = border.PointToScreen(new Point(border.ActualWidth, border.ActualHeight));
+      var surfaceStart = WindowSurface.TranslatePoint(new Point(0, 0), this);
+      var surfaceEnd = WindowSurface.TranslatePoint(new Point(WindowSurface.ActualWidth, WindowSurface.ActualHeight), this);
+      var dpi = VisualTreeHelper.GetDpi(this);
+      var area = Screen.FromHandle(App.topHwnd).WorkingArea;
+      placement.Target = new FastContracts.LayoutRect {
+        Left = (int)Math.Floor(messageStart.X), Top = (int)Math.Floor(messageStart.Y),
+        Right = (int)Math.Ceiling(messageEnd.X), Bottom = (int)Math.Ceiling(messageEnd.Y)
+      };
+      placement.Own = new FastContracts.LayoutRect {
+        Left = (int)Math.Floor(surfaceStart.X * dpi.DpiScaleX), Top = (int)Math.Floor(surfaceStart.Y * dpi.DpiScaleY),
+        Right = (int)Math.Ceiling(surfaceEnd.X * dpi.DpiScaleX), Bottom = (int)Math.Ceiling(surfaceEnd.Y * dpi.DpiScaleY)
+      };
+      placement.Screen = new FastContracts.LayoutRect {
+        Left = area.Left, Top = area.Top, Right = area.Right, Bottom = area.Bottom
+      };
     }
 
     /// <summary>Captures the current screen bounds for a typed layout request.</summary>
@@ -4488,7 +4520,7 @@ namespace fast {
           InitializeExtents = !hasInitScreenSize,
           MinLeft = minScreenLeft, MinTop = minScreenTop, MaxRight = maxScreenRight, MaxBottom = maxScreenBottom,
           MouseX = xFromMouseRight, MouseY = yFromMouseRight,
-          RecentMouse = DateTime.Now.Subtract(InputHook.rightDownTime).TotalMilliseconds < 8000,
+          RecentMouse = App.topTitle != "MsgBox" && DateTime.Now.Subtract(InputHook.rightDownTime).TotalMilliseconds < 8000,
           InputHeight = InputControl.ActualHeight, Left = left, Top = top,
           WindowLeft = Left, ActualWidth = ActualWidth, ActualHeight = ActualHeight,
           SurfaceMarginTop = WindowSurface.Margin.Top, MaxHeight = maxHeight,

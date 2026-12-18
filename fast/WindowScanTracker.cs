@@ -148,12 +148,14 @@ namespace fast {
           else if (!requested && quiet) matches = 0;
           if (incremental && !requested && quiet && !same) {
             fallback = true;
-            Log.log.Info("[window-scan] calibration mismatch; full-scan fallback");
+            if (AppUpdates.DiagnosticTimingEnabled)
+              Log.log.Info("[window-scan] calibration mismatch; full-scan fallback");
           } else if (!incremental && matches >= 3) {
             incremental = true;
           } else if (!incremental && comparisons >= 6) {
             fallback = true;
-            Log.log.Info("[window-scan] validation inconclusive; full-scan fallback");
+            if (AppUpdates.DiagnosticTimingEnabled)
+              Log.log.Info("[window-scan] validation inconclusive; full-scan fallback");
           }
         }
         changed |= !same;

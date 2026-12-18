@@ -614,6 +614,7 @@ namespace fast {
     }
 
     public MsgBox SetMsgAotoClose(string title, string msg, int afterSecondsClose = 2 * 3600) {
+      msg = F.TrimMessageEnd(msg);
       var t = 0;
 
       void CloseAction() {

@@ -595,7 +595,6 @@ namespace fast {
         token.ThrowIfCancellationRequested();
         try {
           using var response = await send(token).ConfigureAwait(false);
-          LicenseRuntime.TraceLicenseRecovery($"account-logout response-attempt={attempt} http={response.Status}");
           RequireAccountSuccess(response);
           var body = ReadAccountJson(response);
           if (body.Count != 2 || !JToken.DeepEquals(body["completed"], new JValue(true)))

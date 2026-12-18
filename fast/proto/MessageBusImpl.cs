@@ -94,11 +94,13 @@ namespace fastGrpc {
       ServerCallContext context) {
       IEnumerable<string> topics=request.Topics;
       var id = string.IsNullOrWhiteSpace(request.ClientId) ? Guid.NewGuid().ToString("N") : request.ClientId;
-      var subscription = new Subscription(id, responseStream, topics, context.CancellationToken);
+      var responseHeaders = context.WriteResponseHeadersAsync(new Metadata());
+      var subscription = new Subscription(id, responseStream, responseHeaders, topics, context.CancellationToken);
       if (subscriptions.TryGetValue(id, out var previous)) previous.Stop();
       subscriptions[id] = subscription;
       var diagnostic = NodeServiceSession.ObserveSubscription(context, subscription.Cancellation);
       try {
+        await responseHeaders.ConfigureAwait(false);
         await Task.Delay(Timeout.Infinite, subscription.Cancellation).ConfigureAwait(false);
       } catch (OperationCanceledException) {
       } finally {
@@ -111,6 +113,7 @@ namespace fastGrpc {
 
     private sealed class Subscription {
       private readonly IServerStreamWriter<BusMessage> responseStream;
+      private readonly Task responseHeaders;
       private readonly SemaphoreSlim writeLock = new SemaphoreSlim(1, 1);
       private readonly CancellationToken cancellation;
       private readonly CancellationTokenSource lifetime;
@@ -119,10 +122,11 @@ namespace fastGrpc {
       public string ClientId { get; }
       public SemaphoreSlim ClipboardPublish { get; } = new SemaphoreSlim(1, 1);
 
-      public Subscription(string clientId, IServerStreamWriter<BusMessage> responseStream, IEnumerable<string> topics,
+      public Subscription(string clientId, IServerStreamWriter<BusMessage> responseStream, Task responseHeaders, IEnumerable<string> topics,
         CancellationToken cancellation) {
         ClientId = clientId;
         this.responseStream = responseStream;
+        this.responseHeaders = responseHeaders;
         lifetime = CancellationTokenSource.CreateLinkedTokenSource(cancellation);
         this.cancellation = lifetime.Token;
         Topics = new HashSet<string>(topics ?? Enumerable.Empty<string>());
@@ -150,6 +154,7 @@ namespace fastGrpc {
         await writeLock.WaitAsync(cancellation).ConfigureAwait(false);
         TraceDiagnostic(message, "stream-write");
         try {
+          await responseHeaders.ConfigureAwait(false);
           await responseStream.WriteAsync(message).ConfigureAwait(false);
           TraceDiagnostic(message, "stream-end", "ok");
         } catch (Exception) {

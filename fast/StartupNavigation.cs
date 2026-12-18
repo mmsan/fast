@@ -35,7 +35,8 @@ namespace fast {
       bool offer;
       try {
         var access = await Task.Run(() => LicenseRuntime.Perform(LicenseSessionOperation.Inspect)).ConfigureAwait(false);
-        LicenseRuntime.TraceLicenseRecovery("startup status=" + access?.Status);
+        if (AppUpdates.DiagnosticTimingEnabled)
+          Log.log.Info("[license-recovery] startup status=" + access?.Status);
         if (access?.Status == LicenseAccessStatus.LoginRequired) {
           using (var timeout = new CancellationTokenSource(LicenseRuntime.GoogleRecoveryTimeout)) {
             try {
