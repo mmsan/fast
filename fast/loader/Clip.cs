@@ -133,20 +133,6 @@ namespace fast.loader {
       }
     }
 
-    public static bool ReplaceSelection(CmdBean cmd, string value, string expectedValue) {
-      lock (gate) {
-        try {
-          if (cmd == null || cmd.isInvalid || !keys.TryGetValue(cmd, out var key)) return false;
-          CurrentStore().Update(key, value, expectedValue);
-          Add(key);
-          return true;
-        } catch (Exception e) {
-          Log.Error(e, "Selected content could not replace the clipboard value.");
-          return false;
-        }
-      }
-    }
-
     public static bool Delete(CmdBean cmd, string expectedValue) {
       lock (gate) {
         try {

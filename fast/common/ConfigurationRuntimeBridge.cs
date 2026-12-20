@@ -136,8 +136,8 @@ namespace fast {
             case "apiDeviceRead":
               Shape(body, "protocol", "operation", "session", "generation", "ledgerVersion", "zeroScope");
               Require(body["zeroScope"] == null || body["zeroScope"].Type == JTokenType.Boolean && (bool)body["zeroScope"], "INVALID_FIELD");
-              Require(body["ledgerVersion"] == null || body["ledgerVersion"].Type == JTokenType.Integer && (int)body["ledgerVersion"] == 2, "INVALID_FIELD");
-              deferred = () => ApiDeviceGrantLedger.Shared.Read(body["ledgerVersion"] == null ? 1 : 2, (bool?)body["zeroScope"] == true); result = new JObject(); break;
+              Require(body["ledgerVersion"] == null || body["ledgerVersion"].Type == JTokenType.Integer && ((int)body["ledgerVersion"] == 2 || (int)body["ledgerVersion"] == 3), "INVALID_FIELD");
+              deferred = () => ApiDeviceGrantLedger.Shared.Read((int?)body["ledgerVersion"] ?? 1, (bool?)body["zeroScope"] == true); result = new JObject(); break;
             case "apiDeviceCertificateCopy":
               Shape(body, "protocol", "operation", "session", "generation", "format", "owner", "authorizationExpiresAt");
               RequireEffectDeadline(body);
@@ -170,9 +170,15 @@ namespace fast {
               Require(linkRequest!=null,"INVALID_FIELD");
               var linkAction=Text(linkRequest,"action",10);
               Require(new[]{"open","update","lease","cancel","reconcile"}.Contains(linkAction),"INVALID_FIELD");
+              var addDeviceToken=linkRequest["deviceId"]!=null;
               var linkId=linkAction=="open" || linkAction=="reconcile"?null:Text(linkRequest,"id",32);
               Require(linkId==null || Regex.IsMatch(linkId,"^[a-f0-9]{32}$"),"INVALID_FIELD");
-              if(linkAction=="open" || linkAction=="update"){
+              if(addDeviceToken){
+                Shape(linkRequest,"action","deviceId","operationId","revision","scan");
+                Require(linkAction=="open" && linkRequest.Count==5 && Uuid(Text(linkRequest,"deviceId",36)) &&
+                  Uuid(Text(linkRequest,"operationId",36)) && linkRequest["scan"].Type==JTokenType.Boolean && (bool)linkRequest["scan"],"INVALID_FIELD");
+                Revision(Text(linkRequest,"revision",16));
+              } else if(linkAction=="open" || linkAction=="update"){
                 Shape(linkRequest,"action","id","operationId","revision","name","apis","autoName","zeroScope","registerOnly","scan");
                 Require(linkRequest["registerOnly"] == null || linkRequest["registerOnly"].Type == JTokenType.Boolean && (bool)linkRequest["registerOnly"] && (bool?)linkRequest["zeroScope"] == true && linkRequest["apis"] is JArray registrationApis && registrationApis.Count == 0, "INVALID_FIELD");
                 Require(linkRequest["zeroScope"] == null || linkRequest["zeroScope"].Type == JTokenType.Boolean && (bool)linkRequest["zeroScope"], "INVALID_FIELD");
@@ -186,7 +192,7 @@ namespace fast {
                 Require(Guid.TryParseExact(Text(linkRequest,"operationId",36),"D",out _),"INVALID_FIELD");
               } else Shape(linkRequest,"action","id");
               var immutableLinkRequest=(JObject)linkRequest.DeepClone();
-              immutableLinkRequest.Remove("id");immutableLinkRequest["action"]="create";immutableLinkRequest["flow"]="link";
+              immutableLinkRequest.Remove("id");immutableLinkRequest["action"]=addDeviceToken?"addToken":"create";immutableLinkRequest["flow"]="link";
               deferred=()=>{
                 RevalidateDeferredEffect(body,context);
                 var authorityScope=session+":"+requestedGeneration;
@@ -202,7 +208,17 @@ namespace fast {
                     effect=>{RevalidateDeferredEffect(body,context);inlineCommit(effect);});
                 if(linkAction=="reconcile")return ApiDevicePairBroker.ReconcileLink(linkOwner,authorityScope,(string)linkRequest["operationId"],
                   effect=>{RevalidateDeferredEffect(body,context);inlineCommit(effect);});
-                return ApiDevicePairBroker.Begin(immutableLinkRequest,(long)body["authorizationExpiresAt"],
+                var approvedLink=(JObject)immutableLinkRequest.DeepClone();
+                if(addDeviceToken){
+                  var target=ApiDeviceGrantLedger.Shared.Read(3,true)["devices"].SingleOrDefault(device =>
+                    (string)device["id"]==(string)approvedLink["deviceId"]);
+                  Require(target!=null && ((long)target["revision"]).ToString(System.Globalization.CultureInfo.InvariantCulture)==(string)approvedLink["revision"] &&
+                    (!(target["tokens"] is JArray tokenList) || tokenList.Count<32),"INVALID_FIELD");
+                  approvedLink["name"]=target["name"].DeepClone();
+                  approvedLink["apis"]=target["apis"].DeepClone();
+                  approvedLink["zeroScope"]=true;
+                }
+                return ApiDevicePairBroker.Begin(approvedLink,(long)body["authorizationExpiresAt"],
                   ()=>RevalidateDeferredEffect(body,context),()=>inlineCommit(()=>{}),inlineCommit,linkOwner,authorityScope);
               };
               result=new JObject();break;
@@ -274,6 +290,11 @@ namespace fast {
                 Shape(deviceRequest, "action", "operationId", "revision", "id");
                 Require(deviceRequest.Count == 4 && Uuid(Text(deviceRequest, "id", 36)) && Uuid(Text(deviceRequest, "operationId", 36)), "INVALID_FIELD");
                 Revision(Text(deviceRequest, "revision", 16)); RequireApiDeviceInventory(deviceScopeInventory);
+              } else if (deviceAction == "dropToken") {
+                Shape(deviceRequest, "action", "operationId", "revision", "id", "tokenId");
+                Require(deviceWindow != null && deviceRequest.Count == 5 && Uuid(Text(deviceRequest, "id", 36)) &&
+                  Uuid(Text(deviceRequest, "tokenId", 36)) && Uuid(Text(deviceRequest, "operationId", 36)), "INVALID_FIELD");
+                Revision(Text(deviceRequest, "revision", 16));
               } else if (inlineRevoke) {
                 Shape(deviceRequest, "action", "operationId", "revision", "id");
                 Require(deviceRequest.Count == 4 && Uuid(Text(deviceRequest, "id", 36)) && Uuid(Text(deviceRequest, "operationId", 36)), "INVALID_FIELD");
@@ -396,7 +417,7 @@ namespace fast {
                 ["identityRecoveryPending"] = identityRecoveryPending,
                 ["theme"] = ThemeManager.Current, ["locale"] = Settings.Locale,
                 // A pending identity journal exposes only bounded reconciliation, never protected data/effects.
-                ["capabilities"] = new JObject { ["apiDevices"] = !identityRecoveryPending, ["apiDeviceScopeEdit"] = !identityRecoveryPending, ["apiDeviceSingleSave"] = !identityRecoveryPending, ["apiDeviceInlineName"] = !identityRecoveryPending, ["apiDeviceInlineRevoke"] = !identityRecoveryPending, ["apiDeviceSingleState"] = !identityRecoveryPending, ["apiDeviceEffectOwner"] = !identityRecoveryPending, ["apiDeviceZeroScope"] = !identityRecoveryPending, ["apiDeviceZeroRegistration"] = !identityRecoveryPending, ["apiDeviceLinkReconcile"] = !identityRecoveryPending, ["apiDeviceLinkScan"] = !identityRecoveryPending, ["apiDevicePause"] = !identityRecoveryPending, ["apiTlsSetup"] = false, ["apiTlsAutomatic"] = !identityRecoveryPending, ["apiDevicePair"] = !identityRecoveryPending, ["apiDeviceLink"] = !identityRecoveryPending, ["apiDeviceInlineLink"] = !identityRecoveryPending, ["apiDeviceCodePairing4"] = !identityRecoveryPending, ["apiDeviceCertificateFileCopy"] = !identityRecoveryPending, ["snapshot"] = !identityRecoveryPending, ["commit"] = !identityRecoveryPending, ["editor"] = !identityRecoveryPending, ["pickPath"] = !identityRecoveryPending, ["backup"] = !identityRecoveryPending, ["backupUnified"] = !identityRecoveryPending, ["backupPasswordManagement"] = !identityRecoveryPending, ["backupDirectoryDraft"] = !identityRecoveryPending, ["scriptPackage"] = !identityRecoveryPending,
+                ["capabilities"] = new JObject { ["apiDevices"] = !identityRecoveryPending, ["apiDeviceScopeEdit"] = !identityRecoveryPending, ["apiDeviceSingleSave"] = !identityRecoveryPending, ["apiDeviceInlineName"] = !identityRecoveryPending, ["apiDeviceInlineRevoke"] = !identityRecoveryPending, ["apiDeviceSingleState"] = !identityRecoveryPending, ["apiDeviceEffectOwner"] = !identityRecoveryPending, ["apiDeviceZeroScope"] = !identityRecoveryPending, ["apiDeviceZeroRegistration"] = !identityRecoveryPending, ["apiDeviceLinkReconcile"] = !identityRecoveryPending, ["apiDeviceLinkScan"] = !identityRecoveryPending, ["apiDeviceTokens"] = !identityRecoveryPending, ["apiDevicePause"] = !identityRecoveryPending, ["apiTlsSetup"] = false, ["apiTlsAutomatic"] = !identityRecoveryPending, ["apiDevicePair"] = !identityRecoveryPending, ["apiDeviceLink"] = !identityRecoveryPending, ["apiDeviceInlineLink"] = !identityRecoveryPending, ["apiDeviceCodePairing4"] = !identityRecoveryPending, ["apiDeviceCertificateFileCopy"] = !identityRecoveryPending, ["snapshot"] = !identityRecoveryPending, ["commit"] = !identityRecoveryPending, ["editor"] = !identityRecoveryPending, ["pickPath"] = !identityRecoveryPending, ["backup"] = !identityRecoveryPending, ["backupUnified"] = !identityRecoveryPending, ["backupPasswordManagement"] = !identityRecoveryPending, ["backupDirectoryDraft"] = !identityRecoveryPending, ["scriptPackage"] = !identityRecoveryPending,
                   ["identityReconciliation"] = true, ["sourceIdentityRepair"] = !identityRecoveryPending, ["sourceIdentityRepairOwners"] = !identityRecoveryPending, ["sourceIdentityAssignment"] = !identityRecoveryPending,
                   ["contentEncryptionV1"] = true,
                   ["secretWrite"] = secretWrite } };

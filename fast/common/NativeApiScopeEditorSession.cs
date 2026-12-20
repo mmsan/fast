@@ -104,7 +104,7 @@ namespace fast {
         Guard(() => { inventory = copyInventory; RequireApiDeviceInventory(inventory); });
         var catalog = Catalog(inventory);
         Guard(() => RequireApiDeviceInventory(inventory));
-        var value = ledger.Read(2, true);
+        var value = ledger.Read(3, true);
         Guard(() => RequireApiDeviceInventory(inventory));
         return Project(inventory, catalog, value);
       }

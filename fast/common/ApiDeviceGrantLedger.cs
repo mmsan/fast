@@ -238,12 +238,12 @@ namespace fast {
     }
 
     private static void Validate(JObject state) {
-      Check(state["version"]?.Type == JTokenType.Integer && ((int?)state["version"] == 1 || (int?)state["version"] == 2) && state["revision"]?.Type == JTokenType.Integer && (long)state["revision"] >= 0);
+      Check(state["version"]?.Type == JTokenType.Integer && (int)state["version"] >= 1 && (int)state["version"] <= 3 && state["revision"]?.Type == JTokenType.Integer && (long)state["revision"] >= 0);
       Check(state["devices"] is JArray && state["receipts"] is JArray && ((JArray)state["devices"]).Count <= 100 && ((JArray)state["receipts"]).Count <= 2048);
       foreach (var d in (JArray)state["devices"]) {
         Check((int)state["version"] == 1 ? d["paused"] == null : d["paused"]?.Type == JTokenType.Boolean);
         Check(Guid.TryParseExact((string)d["id"], "D", out _) && d["revision"]?.Type == JTokenType.Integer && (long)d["revision"] > 0);
-        Check(d["digest"]?.Type == JTokenType.String && System.Text.RegularExpressions.Regex.IsMatch((string)d["digest"], "^[a-f0-9]{64}$"));
+        ValidateCredentials(d, (int)state["version"] == 3);
         Check(d["name"]?.Type == JTokenType.String && ((string)d["name"]).Length > 0 && ((string)d["name"]).Length <= 80);
         Check(d["category"] == null || (d["category"].Type == JTokenType.String && System.Text.RegularExpressions.Regex.IsMatch((string)d["category"], "^(iphone|ipad|android|windows|macos|linux|unknown)$")));
         Check(IsOptionalConnectedAt(d["connectedAt"]));
@@ -254,6 +254,38 @@ namespace fast {
       foreach (var r in (JArray)state["receipts"]) Check(Guid.TryParseExact((string)r["id"], "D", out _) &&
         r["fingerprint"]?.Type == JTokenType.String && System.Text.RegularExpressions.Regex.IsMatch((string)r["fingerprint"], "^[a-f0-9]{64}$"));
       Check(state["receipts"].Select(x => (string)x["id"]).Distinct(StringComparer.Ordinal).Count() == ((JArray)state["receipts"]).Count);
+    }
+
+    /// <summary>Validates one legacy digest or a bounded list of independently revocable credentials.</summary>
+    private static void ValidateCredentials(JToken device, bool multiple) {
+      if (device["tokens"] == null) {
+        Check(IsDigest(device["digest"]) && IsOptionalConnectedAt(device["tokenCreatedAt"]));
+        return;
+      }
+      var tokens = device["tokens"] as JArray;
+      Check(multiple && device["digest"] == null && device["tokenCreatedAt"] == null && tokens != null && tokens.Count <= 32);
+      foreach (var token in tokens) {
+        Check(token is JObject item && (item.Count == 2 || item.Count == 3) &&
+          IsCanonicalGuid(item["id"]) && IsDigest(item["digest"]) && IsOptionalConnectedAt(item["createdAt"]) &&
+          item.Properties().All(p => p.Name == "id" || p.Name == "digest" || p.Name == "createdAt"));
+      }
+      Check(tokens.Select(t => (string)t["id"]).Distinct(StringComparer.Ordinal).Count() == tokens.Count);
+      Check(tokens.Select(t => (string)t["digest"]).Distinct(StringComparer.Ordinal).Count() == tokens.Count);
+    }
+
+    /// <summary>Checks the exact persisted token digest representation.</summary>
+    private static bool IsDigest(JToken token) {
+      return token?.Type == JTokenType.String && System.Text.RegularExpressions.Regex.IsMatch((string)token, "^[a-f0-9]{64}$");
+    }
+
+    /// <summary>Uses the stable device ID for its original credential and preserves any verified creation time.</summary>
+    private static JArray UpgradeCredentials(JObject device) {
+      if (device["tokens"] is JArray tokens) return tokens;
+      var legacy = new JObject { ["id"] = device["id"].DeepClone(), ["digest"] = device["digest"].DeepClone() };
+      if (device["tokenCreatedAt"] != null) legacy["createdAt"] = device["tokenCreatedAt"].DeepClone();
+      device.Remove("digest"); device.Remove("tokenCreatedAt");
+      device["tokens"] = new JArray(legacy);
+      return (JArray)device["tokens"];
     }
     /// <summary>Commits the encrypted CAS, backup marker and authenticated readback in one SQLite transaction.</summary>
     private void Save(JObject state) {
@@ -285,20 +317,21 @@ namespace fast {
     /// <summary>Validates the bounded portable device projection.</summary>
     internal static void ValidateBackup(JObject snapshot) {
       Check(snapshot != null && snapshot.Count == 3 && snapshot.Properties().All(p => new[] { "format", "revision", "devices" }.Contains(p.Name, StringComparer.Ordinal)));
-      Check(snapshot["format"]?.Type == JTokenType.Integer && (long)snapshot["format"] == 1 &&
+      Check(snapshot["format"]?.Type == JTokenType.Integer && ((long)snapshot["format"] == 1 || (long)snapshot["format"] == 2) &&
         snapshot["revision"]?.Type == JTokenType.Integer && (long)snapshot["revision"] >= 0 && snapshot["devices"] is JArray);
       var devices = (JArray)snapshot["devices"];
       Check(devices.Count <= 100 && Encoding.UTF8.GetByteCount(snapshot.ToString(Formatting.None)) <= 1024 * 1024);
       foreach (var token in devices) {
         var d = token as JObject;
-        Check(d != null && (d.Count == 6 || d.Count == 7) &&
-          d.Properties().All(p => new[] { "id", "name", "category", "digest", "apis", "paused", "revision" }.Contains(p.Name, StringComparer.Ordinal)));
+        var multiple = (long)snapshot["format"] == 2;
+        Check(d != null && d.Properties().All(p => new[] { "id", "name", "category", "digest", "apis", "paused", "revision" }.Contains(p.Name, StringComparer.Ordinal) ||
+          multiple && (p.Name == "tokens" || p.Name == "tokenCreatedAt")));
+        ValidateCredentials(d, multiple);
         Check(IsCanonicalGuid(d["id"]) && d["name"]?.Type == JTokenType.String &&
           ((string)d["name"]).Length > 0 && ((string)d["name"]).Length <= 80 && !((string)d["name"]).Any(char.IsControl));
         Check(d["category"] == null || (d["category"].Type == JTokenType.String &&
           System.Text.RegularExpressions.Regex.IsMatch((string)d["category"], "^(iphone|ipad|android|windows|macos|linux|unknown)$")));
-        Check(d["digest"]?.Type == JTokenType.String && System.Text.RegularExpressions.Regex.IsMatch((string)d["digest"], "^[a-f0-9]{64}$") &&
-          d["paused"]?.Type == JTokenType.Boolean && d["revision"]?.Type == JTokenType.Integer && (long)d["revision"] > 0);
+        Check(d["paused"]?.Type == JTokenType.Boolean && d["revision"]?.Type == JTokenType.Integer && (long)d["revision"] > 0);
         Check(d["apis"] is JArray && ((JArray)d["apis"]).Count <= 100);
         var apis = (JArray)d["apis"];
         Check(apis.All(IsCanonicalGuid) && apis.Select(x => (string)x).Distinct(StringComparer.Ordinal).Count() == apis.Count);
@@ -321,16 +354,26 @@ namespace fast {
     /// <summary>Builds a detached allowlisted device projection.</summary>
     private static JObject ProjectBackup(JObject state) {
       var devices = new JArray();
+      var multiple = (int?)state["version"] == 3 || (int?)state["format"] == 2;
       foreach (JObject d in (JArray)state["devices"]) {
         var copy = new JObject { ["id"] = d["id"].DeepClone(), ["name"] = d["name"].DeepClone() };
         if (d["category"] != null) copy["category"] = d["category"].DeepClone();
-        copy["digest"] = d["digest"].DeepClone();
+        if (d["tokens"] is JArray tokens) {
+          copy["tokens"] = new JArray(tokens.Select(t => {
+            var credential = new JObject { ["id"] = t["id"].DeepClone(), ["digest"] = t["digest"].DeepClone() };
+            if (t["createdAt"] != null) credential["createdAt"] = t["createdAt"].DeepClone();
+            return credential;
+          }));
+        } else {
+          copy["digest"] = d["digest"].DeepClone();
+          if (multiple && d["tokenCreatedAt"] != null) copy["tokenCreatedAt"] = d["tokenCreatedAt"].DeepClone();
+        }
         copy["apis"] = d["apis"].DeepClone();
         copy["paused"] = (bool?)d["paused"] == true;
         copy["revision"] = d["revision"].DeepClone();
         devices.Add(copy);
       }
-      var result = new JObject { ["format"] = 1, ["revision"] = state["revision"].DeepClone(), ["devices"] = devices };
+      var result = new JObject { ["format"] = multiple ? 2 : 1, ["revision"] = state["revision"].DeepClone(), ["devices"] = devices };
       ValidateBackup(result);
       return result;
     }
@@ -371,7 +414,7 @@ namespace fast {
 
     /// <summary>Produces a stable property order for comparison and restore fingerprints.</summary>
     private static JObject CanonicalBackup(JObject snapshot) {
-      return ProjectBackup(new JObject { ["revision"] = snapshot["revision"].DeepClone(), ["devices"] = snapshot["devices"].DeepClone() });
+      return ProjectBackup(snapshot);
     }
 
     /// <summary>Restores a backup into a pristine ledger with every device paused.</summary>
@@ -380,7 +423,7 @@ namespace fast {
       Check(IsCanonicalGuid(new JValue(operationId)));
       var canonical = CanonicalBackup(snapshot);
       var fingerprint = Digest(Encoding.UTF8.GetBytes(new JObject { ["purpose"] = "api-device-restore", ["snapshot"] = canonical.DeepClone() }.ToString(Formatting.None)));
-      var restored = new JObject { ["version"] = 2, ["revision"] = checked((long)canonical["revision"] + 1),
+      var restored = new JObject { ["version"] = (int)canonical["format"] == 2 ? 3 : 2, ["revision"] = checked((long)canonical["revision"] + 1),
         ["devices"] = canonical["devices"].DeepClone(), ["receipts"] = new JArray(new JObject { ["id"] = operationId, ["fingerprint"] = fingerprint }) };
       foreach (JObject device in (JArray)restored["devices"]) {
         device["paused"] = true;
@@ -417,7 +460,7 @@ namespace fast {
     internal JObject Read(int supportedVersion = 1, bool supportsZeroScope = false) {
       lock (gate) {
         JObject state; try { state = Load(); } catch { failed = true; throw; }
-        Check((supportedVersion == 1 || supportedVersion == 2) && (int)state["version"] <= supportedVersion);
+        Check(supportedVersion >= 1 && supportedVersion <= 3 && (int)state["version"] <= supportedVersion);
         // Load validated the complete authoritative state. Filter only this detached response; never save it.
         if (!supportsZeroScope) {
           foreach (var device in ((JArray)state["devices"]).Where(d => ((JArray)d["apis"]).Count == 0).ToArray()) device.Remove();
@@ -456,7 +499,16 @@ namespace fast {
       try {
         lock (gate) {
           validateSession(); var state = Load();
-          var action = (string)request["action"]; Check(action == "create" || action == "rotate" || action == "revoke" || action == "rename" || action == "scopes" || action == "pause" || action == "resume");
+          var action = (string)request["action"];
+          var addToken = action == "addToken";
+          var dropToken = action == "dropToken";
+          var changeTokens = addToken || dropToken;
+          Check(action == "create" || action == "rotate" || action == "revoke" || action == "rename" || action == "scopes" || action == "pause" || action == "resume" || changeTokens);
+          if (changeTokens) {
+            Check(request.Count == (dropToken ? 5 : 4) && IsCanonicalGuid(request["id"]) && IsCanonicalGuid(request["operationId"]) &&
+              request["revision"]?.Type == JTokenType.String &&
+              (!dropToken || IsCanonicalGuid(request["tokenId"])) && (preparedBearer != null) == addToken);
+          }
           var inlineName = action == "scopes" && request["name"] != null;
           Check(!inlineName || allowScopeName);
           if (action == "scopes" || action == "pause" || action == "resume") {
@@ -465,7 +517,7 @@ namespace fast {
               request["id"]?.Type == JTokenType.String && request["revision"]?.Type == JTokenType.String && request["operationId"]?.Type == JTokenType.String);
           }
           Check(request["zeroScope"] == null || action == "scopes" && request["zeroScope"].Type == JTokenType.Boolean && (bool)request["zeroScope"]);
-          Check(!allowEmptyPairing || action == "create" && preparedBearer != null);
+          Check(!allowEmptyPairing || (action == "create" || addToken) && preparedBearer != null);
           var op = (string)request["operationId"]; Check(Guid.TryParseExact(op, "D", out _));
           var fingerprint = RequestFingerprint(request);
           var receipts = (JArray)state["receipts"];
@@ -482,6 +534,11 @@ namespace fast {
           Check(action == "create" ? (string)request["revision"] == ((long)state["revision"]).ToString(System.Globalization.CultureInfo.InvariantCulture) : record != null && (string)request["revision"] == ((long)record["revision"]).ToString(System.Globalization.CultureInfo.InvariantCulture));
           var paused = (bool?)record?["paused"] == true;
           Check((action != "pause" || !paused) && (action != "resume" || paused));
+          var credentials = changeTokens ? UpgradeCredentials((JObject)record) : null;
+          var credentialToRemove = dropToken ? credentials.SingleOrDefault(token => (string)token["id"] == (string)request["tokenId"]) : null;
+          Check(!dropToken || credentialToRemove != null);
+          Check(!addToken || credentials.Count < 32);
+          Check(action != "rotate" || record["tokens"] == null);
           Check(!inlineName || request["name"].Type == JTokenType.String && !((string)request["name"]).Any(char.IsControl));
           var name = action == "create" || action == "rename" || inlineName ? ((string)request["name"] ?? "").Trim() : (string)record["name"];
           Check(name.Length > 0 && name.Length <= 80 && !name.Any(char.IsControl));
@@ -493,18 +550,24 @@ namespace fast {
           var category = action == "create" ? (string)request["category"] : (string)record["category"];
           Check(category == null || (preparedBearer != null && action == "create" || action != "create") && System.Text.RegularExpressions.Regex.IsMatch(category, "^(iphone|ipad|android|windows|macos|linux|unknown)$"));
           var summary = new JObject { ["action"] = action, ["name"] = name, ["apis"] = apis.DeepClone() };
-          if (action == "scopes" || action == "pause" || action == "resume" || action == "revoke") summary["id"] = record["id"].DeepClone();
+          if (action == "scopes" || action == "pause" || action == "resume" || action == "revoke" || changeTokens) summary["id"] = record["id"].DeepClone();
+          if (dropToken && credentialToRemove["createdAt"] != null) summary["createdAt"] = credentialToRemove["createdAt"].DeepClone();
           if (action == "scopes") summary["oldApis"] = record["apis"].DeepClone();
           var accepted = confirm(summary); validateSession();
           if (!accepted) return new JObject { ["committed"] = false, ["replayed"] = false };
-          Check(preparedBearer == null || (action == "create" && System.Text.RegularExpressions.Regex.IsMatch(preparedBearer,"^[A-Za-z0-9_-]{43}$")));
+          Check(preparedBearer == null || ((action == "create" || addToken) && System.Text.RegularExpressions.Regex.IsMatch(preparedBearer,"^[A-Za-z0-9_-]{43}$")));
           string bearer = null;
           // Upgrade only at an approved pause; the same file/DPAPI binding makes old Hosts reject v2.
-          if (action == "pause" && (int)state["version"] == 1) {
+          if ((action == "pause" || changeTokens) && (int)state["version"] == 1) {
             state["version"] = 2; foreach (JObject device in devices) device["paused"] = false;
           }
+          if (changeTokens) state["version"] = 3;
           if (record != null) devices.Remove(record);
-          if (action == "rename" || action == "scopes" || action == "pause" || action == "resume") {
+          if (changeTokens) {
+            if (dropToken) credentialToRemove.Remove();
+            record["revision"] = checked((long)record["revision"] + 1);
+            devices.Add(record);
+          } else if (action == "rename" || action == "scopes" || action == "pause" || action == "resume") {
             if (action == "rename") record["name"] = name;
             else if (action == "scopes") { if (inlineName) record["name"] = name; record["apis"] = apis; }
             else record["paused"] = action == "pause";
@@ -519,15 +582,22 @@ namespace fast {
               ["apis"] = apis, ["digest"] = Digest(Encoding.UTF8.GetBytes(bearer)), ["revision"] = record == null ? 1L : checked((long)record["revision"] + 1) });
           }
           if (action != "revoke" && category != null) ((JObject)devices.Last)["category"] = category;
-          if (action != "revoke" && (int)state["version"] == 2 && action != "pause" && action != "resume") ((JObject)devices.Last)["paused"] = paused;
+          if (action != "revoke" && (int)state["version"] >= 2 && action != "pause" && action != "resume") ((JObject)devices.Last)["paused"] = paused;
           state["revision"] = checked((long)state["revision"] + 1);
           receipts.Add(new JObject { ["id"] = op, ["fingerprint"] = fingerprint });
           while (receipts.Count > 2048) receipts.RemoveAt(0);
           validateSession();
           try {
             guardedCommit(() => {
-              if (action == "create") devices.Last["connectedAt"] = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+              var issuedAt = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+              if (action == "create") devices.Last["connectedAt"] = issuedAt;
               else if (action == "rotate" && record["connectedAt"] != null) devices.Last["connectedAt"] = record["connectedAt"].DeepClone();
+              if (action == "create" || action == "rotate") devices.Last["tokenCreatedAt"] = issuedAt;
+              if (addToken) {
+                var digest = Digest(Encoding.UTF8.GetBytes(preparedBearer));
+                Check(!credentials.Any(token => (string)token["digest"] == digest));
+                credentials.Add(new JObject { ["id"] = Guid.NewGuid().ToString("D"), ["digest"] = digest, ["createdAt"] = issuedAt });
+              }
               Save(state);
               committed = true;
             });

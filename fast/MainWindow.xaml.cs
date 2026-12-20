@@ -5309,13 +5309,15 @@ namespace fast {
       }
 
       var selectedCmd = SelectedCmd;
-      (IntPtr Window, uint Thread, uint Process)? searchSource = selectedCmd.WhatEnum == CmdWhatEnum.Js &&
-        !selectedCmd.IsAuto && WindowApi.GetForegroundWindow() == Hwnd ? SearchSource : null;
+      var usesSearchSource = selectedCmd.WhatEnum == CmdWhatEnum.Clip && IsVisible ||
+        selectedCmd.WhatEnum == CmdWhatEnum.Js && !selectedCmd.IsAuto && WindowApi.GetForegroundWindow() == Hwnd;
+      (IntPtr Window, uint Thread, uint Process)? searchSource = usesSearchSource
+        ? SearchSource : null;
       selectedCommandPending = true;
       Runner.aThread = () => {
         try {
           if (nativeApiLaunch != null) CmdBeanHandler.RunNativeSelection(selectedCmd, nativeApiLaunch);
-          else if (searchSource.HasValue) CmdBeanHandler.RunSearchJavaScript(selectedCmd, searchSource.Value);
+          else if (searchSource.HasValue) CmdBeanHandler.RunSearchSelection(selectedCmd, searchSource.Value);
           else selectedCmd.Run();
         } finally {
           F.RunUI(() => {

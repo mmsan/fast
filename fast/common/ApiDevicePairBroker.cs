@@ -196,13 +196,17 @@ namespace fast {
     }
     /// <summary>Validates inline empty scopes and the explicitly opted-in, strictly powerless registration mode.</summary>
     private static void ValidateSelection(JObject request,bool allowEmpty) {
-      if((string)request["action"]!="create" || !(request["apis"] is JArray) || string.IsNullOrWhiteSpace((string)request["name"]) ||
+      var addToken=(string)request["action"]=="addToken";
+      if(addToken && (!allowEmpty || !Guid.TryParseExact((string)request["deviceId"],"D",out _) || (bool?)request["scan"]!=true ||
+        (string)request["flow"]!="link" || (bool?)request["zeroScope"]!=true || request["registerOnly"]!=null ||
+        request["autoName"]!=null))throw new InvalidOperationException("API_PAIR_INVALID");
+      if(!addToken && (string)request["action"]!="create" || !(request["apis"] is JArray) || string.IsNullOrWhiteSpace((string)request["name"]) ||
         request["autoName"]!=null && request["autoName"].Type!=JTokenType.Boolean ||
         request["flow"]!=null && (request["flow"].Type!=JTokenType.String || (string)request["flow"]!="link"))throw new InvalidOperationException("API_PAIR_INVALID");
       if(request["zeroScope"]!=null && (!allowEmpty || request["zeroScope"].Type!=JTokenType.Boolean || (bool)request["zeroScope"]!=true))throw new InvalidOperationException("API_PAIR_INVALID");
       if(request["registerOnly"]!=null && (!allowEmpty || request["registerOnly"].Type!=JTokenType.Boolean || (bool)request["registerOnly"]!=true || (bool?)request["zeroScope"]!=true || ((JArray)request["apis"]).Count!=0))throw new InvalidOperationException("API_PAIR_INVALID");
       if(request["scan"]!=null && (!allowEmpty || request["scan"].Type!=JTokenType.Boolean || (bool)request["scan"]!=true ||
-        (bool?)request["registerOnly"]!=true || (bool?)request["zeroScope"]!=true))throw new InvalidOperationException("API_PAIR_INVALID");
+        !addToken && (bool?)request["registerOnly"]!=true || (bool?)request["zeroScope"]!=true))throw new InvalidOperationException("API_PAIR_INVALID");
       var name=(string)request["name"];var scopes=(JArray)request["apis"];long revision;
       if(name.Length>80 || name.Any(char.IsControl) || !Guid.TryParseExact((string)request["operationId"],"D",out _) ||
         !long.TryParse((string)request["revision"],out revision) || revision<0 || (!allowEmpty && scopes.Count<1) || scopes.Count>100 ||
@@ -214,7 +218,8 @@ namespace fast {
       var result=new JObject{["id"]=item.Id,["url"]=item.Url,["expiresAt"]=item.ExpiresAt,
         ["status"]=ReferenceEquals(reserved,item)?"reserved":item.Approving?"approving":item.CodeVerified?"waiting":"pending",
         ["pairingCode"]=item.Code??"",
-        ["apis"]=item.Request["apis"].DeepClone(),["name"]=item.Request["name"],["autoName"]=item.AutoName};
+        ["apis"]=(string)item.Request["action"]=="addToken"?new JArray():item.Request["apis"].DeepClone(),
+        ["name"]=item.Request["name"],["autoName"]=item.AutoName};
       if(revealScan && item.ScanProof!=null)result["scanProof"]=item.ScanProof;
       return result;
     }
@@ -237,7 +242,8 @@ namespace fast {
         if(item!=null && (!item.Inline || item.Owner!=owner))throw new InvalidOperationException("API_PAIR_UNAVAILABLE");
         if(item!=null){
           // Never convert an existing intent into preapproved registration or add scopes to it.
-          if(action=="update" && item.RegisterOnly!=((bool?)request["registerOnly"]==true))throw new InvalidOperationException("API_PAIR_INVALID");
+          if(action=="update" && (item.RegisterOnly!=((bool?)request["registerOnly"]==true) ||
+            (string)item.Request["action"]=="addToken"))throw new InvalidOperationException("API_PAIR_INVALID");
           if(action=="cancel"){lock(item.CommitGate)item.Cancelled=true;Expire();}
           else {
             if(Unavailable(item)){Clear(item);Expire();}
@@ -289,7 +295,8 @@ namespace fast {
           item.Binding!=null&&item.Binding!=binding)return new JObject{["status"]="denied"};
         // Invalid scan proofs have no side effect, including binding or consuming a
         // manual-code attempt. The generated proof is one-time across both modes.
-        if(scan && (!item.RegisterOnly || !item.Inline || !item.ZeroScope || item.ScanProof==null || item.CodeVerified ||
+        var addToken=(string)item.Request["action"]=="addToken";
+        if(scan && (!item.RegisterOnly && !addToken || !item.Inline || !item.ZeroScope || item.ScanProof==null || item.CodeVerified ||
           item.ScanProof.Length!=scanProof.Length || !SameScanProof(item.ScanProof,scanProof)))return new JObject{["status"]="denied"};
         try {
           validatePeer();if(Unavailable(item))throw new InvalidOperationException("API_PAIR_CANCELLED");
@@ -372,10 +379,15 @@ namespace fast {
         Action validate=()=>{validatePeer();item.Peer();item.Validate();if(item.RegisterOnly && (!item.Inline || !item.ZeroScope || ((JArray)item.Request["apis"]).Count!=0))throw new InvalidOperationException("API_PAIR_INVALID");if(item.Cancelled||Clock.ElapsedMilliseconds>=item.Until||Clock.ElapsedMilliseconds>=item.Lease||(!item.ZeroScope && ((JArray)item.Request["apis"]).Count==0))throw new InvalidOperationException("API_PAIR_EXPIRED");};
         try {
           validate();
-          var result=ApiDeviceGrantLedger.Shared.Change(item.Request,_=>true,(_,secret)=>{},validate,
+          var request=item.Request;
+          if((string)request["action"]=="addToken")request=new JObject {
+            ["action"]="addToken",["id"]=request["deviceId"].DeepClone(),["revision"]=request["revision"].DeepClone(),
+            ["operationId"]=request["operationId"].DeepClone()
+          };
+          var result=ApiDeviceGrantLedger.Shared.Change(request,_=>true,(_,secret)=>{},validate,
             action=>commitPeer(()=>item.Commit(()=>{lock(item.CommitGate){validate();attempted=true;action();committed=true;}})),item.Token,allowEmptyPairing:item.ZeroScope);
           if(!committed || !(bool)result["committed"] || (bool?)result["replayed"]==true)throw new InvalidOperationException("API_PAIR_UNAVAILABLE");
-          if(item.ScanClaim && item.Op!=null){
+          if((item.ScanClaim || (string)request["action"]=="addToken") && item.Op!=null){
             // Retain only a terminal signal for the same local owner. The
             // registration deadline and all proof material remain expired.
             item.Op.ScanCompleted=true;

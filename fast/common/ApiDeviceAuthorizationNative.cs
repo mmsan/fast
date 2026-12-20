@@ -32,7 +32,7 @@ namespace fast {
       return (bool)App.Current.Dispatcher.Invoke(new Func<bool>(()=>{
         if(expired())return false;
         var accepted=false;
-        var current=new Window{Title=I18n.T("Authorize device"),Width=540,Height=550,WindowStartupLocation=WindowStartupLocation.CenterScreen};
+        var current=new Window{Title=(string)summary["action"]=="addToken"?I18n.T("Add authorization code"):I18n.T("Authorize device"),Width=540,Height=550,WindowStartupLocation=WindowStartupLocation.CenterScreen};
         ApplyDialogTheme(current);
         InputHook.RequireManualInput(current);
         var panel=new StackPanel();
@@ -68,6 +68,11 @@ namespace fast {
       return (bool)App.Current.Dispatcher.Invoke(new Func<bool>(() => {
         if (expired?.Invoke() == true) return false;
         var action = (string)summary["action"];
+        if (action == "dropToken") {
+          var issuedAt = (long?)summary["createdAt"];
+          var when = issuedAt.HasValue ? DateTimeOffset.FromUnixTimeMilliseconds(issuedAt.Value).ToLocalTime().ToString("g") : I18n.T("Unknown creation time");
+          return ConfirmDialog.ShowYesNo(I18n.T("Delete authorization code"), (string)summary["name"] + "\n\n" + when);
+        }
         var verb = action == "create" ? I18n.T("Authorize device") : action == "rotate" ? I18n.T("Replace authorization code") : action == "rename" ? I18n.T("Rename device") : action == "scopes" ? I18n.T("Change allowed APIs") : action == "pause" ? I18n.T("Pause device access") : action == "resume" ? I18n.T("Resume device access") : I18n.T("Revoke device");
         var text = verb + "\n\n" + (string)summary["name"] + (action == "pause" || action == "resume" ? "\n" + (string)summary["id"] : "") + (action == "scopes" ? "\n" + (string)summary["id"] + "\n\n" + I18n.T("Previously allowed APIs") + ":\n" +
           DescribeApis((JArray)summary["oldApis"]) + "\n\n" + I18n.T("New allowed APIs") + ":\n" : "\n\nAPI:\n") +
@@ -107,7 +112,7 @@ namespace fast {
         ApplyDialogTheme(window);
         var panel = new StackPanel { Margin = new Thickness(20) };
         panel.Children.Add(new TextBlock { Text = name, Margin = new Thickness(0,0,0,12) });
-        var value = new TextBox { Text = "Bearer " + token, IsReadOnly = true, TextWrapping = TextWrapping.Wrap };
+        var value = new TextBox { Text = token, IsReadOnly = true, TextWrapping = TextWrapping.Wrap };
         panel.Children.Add(value);
         panel.Children.Add(new TextBlock { Text = I18n.T("Save this code now. It will not be shown again."), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0,12,0,12) });
         var copy = new Button { Content = I18n.T("Copy authorization code"), HorizontalAlignment = HorizontalAlignment.Left };

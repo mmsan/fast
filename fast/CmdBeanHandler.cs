@@ -164,8 +164,8 @@ namespace fast {
       catch (Exception error) { Log.Error(error); return null; }
     }
 
-    /// <summary>Keeps the search presentation's source bound to the queued JavaScript selection.</summary>
-    internal static ResultBean RunSearchJavaScript(CmdBean command, (IntPtr Window, uint Thread, uint Process) source) {
+    /// <summary>Keeps the search presentation's source bound to the queued command.</summary>
+    internal static ResultBean RunSearchSelection(CmdBean command, (IntPtr Window, uint Thread, uint Process) source) {
       try { return RunOwned(command, null, searchSource: source); }
       catch (Exception error) { Log.Error(error); return null; }
     }
@@ -373,7 +373,7 @@ namespace fast {
           case CmdWhatEnum.Input:
           case CmdWhatEnum.Clip:
           case CmdWhatEnum.Shortcut:
-            result = RunInput(cmd, callback);
+            result = RunInput(cmd, callback, true, null, cmd.WhatEnum == CmdWhatEnum.Clip ? searchSource : null);
             FinishAutoDotRoot(true);
             callback = null;
             break;
@@ -650,9 +650,17 @@ namespace fast {
 
     public static ResultBean RunInput(CmdBean cmdBean, Runner.Handler callback = null, bool isWait = true,
       Action<bool> completedCallback = null) {
+      return RunInput(cmdBean, callback, isWait, completedCallback, null);
+    }
+
+    /// <summary>Queues input and preserves the original search target for a saved clip.</summary>
+    private static ResultBean RunInput(CmdBean cmdBean, Runner.Handler callback, bool isWait,
+      Action<bool> completedCallback, (IntPtr Window, uint Thread, uint Process)? clipSource) {
       var inputTiming = InputTiming.Capture();
       var autoDotToken = autoDotContext.Value;
-      var autoDotInput = autoDotRuns.TryGetValue(autoDotToken, out var inputRun) ? new AutoDotInput(inputRun, cmdBean.WhatEnum == CmdWhatEnum.Clip ? cmdBean.IsRunFromHide : !string.IsNullOrWhiteSpace(cmdBean.Executor), cmdBean.WhatEnum != CmdWhatEnum.Clip) : null;
+      var isClip = cmdBean.WhatEnum == CmdWhatEnum.Clip;
+      var autoDotInput = autoDotRuns.TryGetValue(autoDotToken, out var inputRun)
+        ? new AutoDotInput(inputRun, isClip || !string.IsNullOrWhiteSpace(cmdBean.Executor), !isClip) : null;
       var queuedAt = InputTiming.Point("input-enqueue");
       var terminalTarget = WindowsTerminalInput.CaptureInputTarget();
       if (DateTime.Now.Subtract(MainWindow.lastRunCopyCmd).TotalMilliseconds < 500) {
@@ -662,7 +670,7 @@ namespace fast {
       if (cmdBean.SourceName != scriptSync) {
         utils.Runner.aThread = () => {
           InputTiming.Point("input-worker-start", queuedAt);
-          RunInput_(cmdBean, callback, isWait, completedCallback, terminalTarget, autoDotInput);
+          RunInput_(cmdBean, callback, isWait, completedCallback, terminalTarget, autoDotInput, clipSource);
           if (cmdBean.WhatEnum == CmdWhatEnum.Shortcut) {
             F.reBackCtrl();
           }
@@ -675,7 +683,7 @@ namespace fast {
       Interlocked.Increment(ref pendingScriptInputs);
       cbs.Enqueue(() => InputTiming.Run(inputTiming, () => {
         InputTiming.Point("input-queue-dequeued", queuedAt);
-        RunInput_(cmdBean, callback, isWait, completedCallback, terminalTarget, autoDotInput);
+        RunInput_(cmdBean, callback, isWait, completedCallback, terminalTarget, autoDotInput, clipSource);
         return true;
       }));
       if (cbsThread == null || cbsThread?.ThreadState == ThreadState.Stopped) {
@@ -715,7 +723,8 @@ namespace fast {
 
 
     private static void RunInput_(CmdBean cmdBean, Runner.Handler callback, bool isWait, Action<bool> completedCallback,
-        WindowsTerminalInput.Snapshot terminalTarget, AutoDotInput autoDotInput) {
+        WindowsTerminalInput.Snapshot terminalTarget, AutoDotInput autoDotInput,
+        (IntPtr Window, uint Thread, uint Process)? clipSource) {
       WindowsTerminalInput.SetInputTarget(terminalTarget);
       var succeeded = false;
       try {
@@ -739,6 +748,8 @@ namespace fast {
 
         if ((cmdBean.SourceName == scriptSync || !cmdBean.IsNotChangeUI) && !PrepareInputForeground(cmdBean.SourceName == scriptSync))
           throw new SilenceException("Input stopped because no external foreground window was ready after hiding FastGoTo.");
+        if (clipSource.HasValue && WindowApi.GetForegroundWindow() != clipSource.Value.Window)
+          throw new SilenceException("The original search window is no longer the paste target.");
         WindowsTerminalInput.BeforeInputStep();
         if (terminalTarget != null && CountCtrlShiftW > 0)
           throw new InvalidOperationException("Windows Terminal completion cannot use editor deletion commands.");
@@ -755,7 +766,7 @@ namespace fast {
         try {
           var inputStarted = InputTiming.Point("input-execute-begin");
           InputKeys.UnsafeDeleteBlocked = false;
-          succeeded = RunInput__(cmdBean, isWait, autoDotInput);
+          succeeded = RunInput__(cmdBean, isWait, autoDotInput, clipSource);
           InputTiming.Point("input-execute-end", inputStarted);
         } catch (SilenceException) {
         } catch (Exception e) {
@@ -873,7 +884,57 @@ namespace fast {
       InputTiming.Point("input-start-delay-end");
     }
 
-    private static bool RunInput__(CmdBean cmdBean, bool isWait = true, AutoDotInput autoDotInput = null) {
+    /// <summary>Pastes a saved clip while its destination and the clipboard remain valid.</summary>
+    private static bool PasteSavedClip(CmdBean cmdBean, IntPtr targetHwnd,
+        (IntPtr Window, uint Thread, uint Process)? clipSource) {
+      if (clipSource.HasValue && (clipSource.Value.Window != targetHwnd ||
+          !WindowApi.IsLiveSearchSource(clipSource.Value, includeCapturedMessageWindow: true))) return false;
+
+      var observedClipboardSequence = ManualClipboard.SequenceNumber;
+      if (!Clip.TryRead(cmdBean, out var clipValue) || WindowApi.GetForegroundWindow() != targetHwnd) return false;
+      var pasted = false;
+      uint pasteSequence = 0;
+      ClipPastePayload payload = null;
+      try {
+        F.ClipThread(() => {
+          if (WindowApi.GetForegroundWindow() != targetHwnd) return;
+          if (ManualClipboard.SequenceNumber != observedClipboardSequence && !ManualClipboard.IsAutomaticWrite) return;
+          var preparationSequence = ManualClipboard.SequenceNumber;
+          if (ClipPastePayload.IsRich(clipValue)) {
+            payload = ClipPastePayload.Create(clipValue, cmdBean.Arguments);
+            if (WindowApi.GetForegroundWindow() != targetHwnd) return;
+            if (ManualClipboard.SequenceNumber != preparationSequence && !ManualClipboard.IsAutomaticWrite) return;
+            ManualClipboard.MarkAutomaticWrite();
+            try { System.Windows.Forms.Clipboard.SetDataObject(payload.Data, true, 10, 20); }
+            finally { ManualClipboard.MarkAutomaticWrite(); }
+          } else {
+            WindowApi.copy(cmdBean.Arguments + clipValue);
+          }
+          pasteSequence = ManualClipboard.SequenceNumber;
+          if (WindowApi.GetForegroundWindow() != targetHwnd ||
+              ManualClipboard.SequenceNumber != pasteSequence) return;
+          Keyboard.Press(Key.RightCtrl);
+          try {
+            if (WindowApi.GetForegroundWindow() != targetHwnd ||
+                ManualClipboard.SequenceNumber != pasteSequence) return;
+            try { Keyboard.Press(Key.V); }
+            finally { Keyboard.Release(Key.V); }
+          }
+          finally { Keyboard.Release(Key.RightCtrl); }
+          pasted = true;
+        });
+        if (pasted) Thread.Sleep(100);
+      } catch (Exception e) {
+        Log.Error(e, "Clipboard value could not be prepared or pasted.");
+      } finally {
+        payload?.Dispose();
+        F.RebackClipboardIfSequence(pasteSequence);
+      }
+      return pasted;
+    }
+
+    private static bool RunInput__(CmdBean cmdBean, bool isWait = true, AutoDotInput autoDotInput = null,
+        (IntPtr Window, uint Thread, uint Process)? clipSource = null) {
       WindowsTerminalInput.PrepareQueuedInput(cmdBean.Executor);
       var inputTimingPhase = InputTiming.Point("input-target-begin");
       // > publishRequest
@@ -931,63 +992,7 @@ namespace fast {
       if (cmdBean.WhatEnum == CmdWhatEnum.Clip) {
         var targetHwnd = WindowApi.GetForegroundWindow();
         if (targetHwnd == IntPtr.Zero || targetHwnd == App.mainWindow.Hwnd) return false;
-        var observedClipboardSequence = ManualClipboard.SequenceNumber;
-        if (!Clip.TryRead(cmdBean, out var clipValue) || WindowApi.GetForegroundWindow() != targetHwnd) return false;
-        if (cmdBean.IsRunFromHide) { // 输入到当前目标窗口
-          var pasted = false;
-          uint pasteSequence = 0;
-          ClipPastePayload payload = null;
-          try {
-            F.ClipThread(() => {
-              if (WindowApi.GetForegroundWindow() != targetHwnd) return;
-              if (ManualClipboard.SequenceNumber != observedClipboardSequence && !ManualClipboard.IsAutomaticWrite) return;
-              var preparationSequence = ManualClipboard.SequenceNumber;
-              if (ClipPastePayload.IsRich(clipValue)) {
-                payload = ClipPastePayload.Create(clipValue, cmdBean.Arguments);
-                if (WindowApi.GetForegroundWindow() != targetHwnd) return;
-                if (ManualClipboard.SequenceNumber != preparationSequence && !ManualClipboard.IsAutomaticWrite) return;
-                ManualClipboard.MarkAutomaticWrite();
-                try { System.Windows.Forms.Clipboard.SetDataObject(payload.Data, true, 10, 20); }
-                finally { ManualClipboard.MarkAutomaticWrite(); }
-              } else {
-                WindowApi.copy(cmdBean.Arguments + clipValue);
-              }
-              pasteSequence = ManualClipboard.SequenceNumber;
-              if (WindowApi.GetForegroundWindow() != targetHwnd ||
-                  ManualClipboard.SequenceNumber != pasteSequence) return;
-              Keyboard.Press(Key.RightCtrl);
-              try {
-                if (WindowApi.GetForegroundWindow() != targetHwnd ||
-                    ManualClipboard.SequenceNumber != pasteSequence) return;
-                try { Keyboard.Press(Key.V); }
-                finally { Keyboard.Release(Key.V); }
-              }
-              finally { Keyboard.Release(Key.RightCtrl); }
-              pasted = true;
-            });
-            if (pasted) Thread.Sleep(100);
-          } catch (Exception e) {
-            Log.Error(e, "Clipboard value could not be prepared or pasted.");
-          } finally {
-            payload?.Dispose();
-            F.RebackClipboardIfSequence(pasteSequence);
-          }
-          return pasted;
-        }
-
-        // Ordinary execution still replaces this value with an explicit selection.
-        Thread.Sleep(100);
-        if (WindowApi.GetForegroundWindow() != targetHwnd) return false;
-        var text = App.mainWindow.ctrlC(selectionOnly: true);
-        if (WindowApi.GetForegroundWindow() != targetHwnd) return false;
-        if (!string.IsNullOrWhiteSpace(text)) {
-          return Clip.ReplaceSelection(cmdBean, text, clipValue);
-        }
-        App.mainWindow.ResultHandler(new ResultBean {
-          Title = $"{cmdBean.IcoString} {cmdBean.Name}",
-          Error = I18n.T("No content is selected"), IsLaterDisplay = false
-        });
-        return true;
+        return PasteSavedClip(cmdBean, targetHwnd, clipSource);
       }
 
 
@@ -2214,8 +2219,13 @@ namespace fast {
       }
 
       if (preparation.HideWindow) { // Only the open host applies changes to its own UI.
-        var failure = DismissSearchForCommand(cmd.WhatEnum == CmdWhatEnum.Js && !cmd.IsAuto, searchSource);
+        var pasteFromSearch = cmd.WhatEnum == CmdWhatEnum.Clip && searchSource.HasValue;
+        var failure = DismissSearchForCommand(pasteFromSearch || (cmd.WhatEnum == CmdWhatEnum.Js && !cmd.IsAuto), searchSource);
         if (failure != null) {
+          if (pasteFromSearch) {
+            Log.log.Warn("CLIP-SEARCH-FOCUS code=" + failure);
+            return false;
+          }
           Log.log.Warn("JS-SEARCH-FOCUS code=" + failure);
         }
       }
@@ -2253,7 +2263,7 @@ namespace fast {
     }
 
     /// <summary>Hands focus back to the captured source before the search window loses its foreground rights.</summary>
-    private static string DismissSearchForCommand(bool restoreJavaScriptSource,
+    private static string DismissSearchForCommand(bool restoreSearchSource,
         (IntPtr Window, uint Thread, uint Process)? selectionSource) {
       var verifySource = false;
       (IntPtr Window, uint Thread, uint Process) source = default;
@@ -2261,7 +2271,7 @@ namespace fast {
       var window = App.mainWindow;
       F.RunUI(() => {
         var foreground = WindowApi.GetForegroundWindow();
-        verifySource = restoreJavaScriptSource && (selectionSource.HasValue || foreground == window.Hwnd);
+        verifySource = restoreSearchSource && (selectionSource.HasValue || foreground == window.Hwnd);
         if (verifySource) {
           source = selectionSource ?? window.SearchSource;
           if (window.IsVisible && source != window.SearchSource) {
