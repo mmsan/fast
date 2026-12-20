@@ -147,24 +147,27 @@ function Get-ConfigurationWebFiles {
         $total += [long]$file.bytes
         $records += [pscustomobject]@{ path = $relative; source = $source; sha256 = (Get-FileHash -LiteralPath $source -Algorithm SHA256).Hash }
     }
-    if ($total -gt 33554432 -or $report.totalBytes -ne $total -or !$names.Contains('index.html') -or
-        !@($names | Where-Object { $_ -cmatch '\.js$' }).Count -or !@($names | Where-Object { $_ -cmatch '\.css$' }).Count) {
+    if ($total -gt 33554432 -or $report.totalBytes -ne $total) {
         throw 'Incomplete or oversized configuration UI emission.'
     }
-    $html = Get-Content -LiteralPath (Join-Path $webRoot 'index.html') -Raw -Encoding UTF8
-    $references = [regex]::Matches($html, '(?i)\b(?:src|href)\s*=\s*["'']?([^\s"''>]+)')
-    $hasScript = $false; $hasStyle = $false
-    foreach ($reference in $references) {
-        $url = $reference.Groups[1].Value
-        # The configuration HTTP handler serves this stylesheet before the bundled UI loads.
-        if ($url -ceq '/config/startup.css') { continue }
-        if ($url -cnotmatch '^/config/(assets/[A-Za-z0-9_.-]+\.[A-Za-z0-9]+)$' -or !$names.Contains($Matches[1])) {
-            throw "Undeclared or nonlocal configuration UI reference: $url"
+    foreach ($page in @('index.html', 'api-device.html')) {
+        if (!$names.Contains($page)) { throw "Missing configuration UI page: $page" }
+        $html = Get-Content -LiteralPath (Join-Path $webRoot $page) -Raw -Encoding UTF8
+        $references = [regex]::Matches($html, '(?i)\b(?:src|href)\s*=\s*["'']?([^\s"''>]+)')
+        $hasScript = $false
+        $hasStyle = $false
+        foreach ($reference in $references) {
+            $url = $reference.Groups[1].Value
+            # The configuration HTTP handler serves this stylesheet before the bundled UI loads.
+            if ($url -ceq '/config/startup.css') { continue }
+            if ($url -cnotmatch '^/config/(assets/[A-Za-z0-9_.-]+\.[A-Za-z0-9]+)$' -or !$names.Contains($Matches[1])) {
+                throw "Undeclared or nonlocal configuration UI reference in ${page}: $url"
+            }
+            if ($url.EndsWith('.js')) { $hasScript = $true }
+            if ($url.EndsWith('.css')) { $hasStyle = $true }
         }
-        if ($url.EndsWith('.js')) { $hasScript = $true }
-        if ($url.EndsWith('.css')) { $hasStyle = $true }
+        if (!$hasScript -or !$hasStyle) { throw "Configuration UI page $page must reference production JavaScript and CSS." }
     }
-    if (!$hasScript -or !$hasStyle) { throw 'Configuration UI index must reference production JavaScript and CSS.' }
     $notice = Join-Path $webRoot 'THIRD-PARTY-NOTICES.txt'
     Assert-NoLink $notice
     if (![IO.File]::Exists($notice) -or (Get-Item -LiteralPath $notice).Length -le 0 -or (Get-Item -LiteralPath $notice).Length -gt 1048576) {
