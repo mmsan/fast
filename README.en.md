@@ -4,7 +4,7 @@
 
 [FastGoTo website](https://fastgoto.com) · [Installation and quick start](https://github.com/mmsan/fastjs/blob/main/docs/foundation/setup.en.md)
 
-FastGoTo is a Windows shortcut tool. Through keyboard shortcuts and search, you can find and run commands, open applications and files, process text, or automate everyday tasks with scripts. It also supports screenshots, OCR, image matching, and displaying Markdown content.
+This repository contains the source for the FastGoTo Windows host and installer. Fast Core source is excluded. Use FastGoTo to find files quickly, open apps, run commands with custom keyboard shortcuts, and automate desktop tasks with scripts. It also supports text processing, screenshots, OCR, image matching, and Markdown display.
 
 **To get started and write your own commands, visit [fastjs](https://github.com/mmsan/fastjs/blob/main/README.en.md).** This repository describes the source scope, privacy boundaries, and review methods for the Windows host application.
 

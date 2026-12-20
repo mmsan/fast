@@ -4,7 +4,7 @@
 
 [FastGoTo 官网](https://fastgoto.com) · [安装与快速上手](https://github.com/mmsan/fastjs/blob/main/docs/foundation/setup.md)
 
-FastGoTo 是 Windows 上的快捷操作工具。你可以通过快捷键和搜索查找并执行命令、打开程序和文件、处理文本，也可以用脚本自动完成日常操作。它还支持截图、OCR、图像匹配和 Markdown 显示。
+这里是 FastGoTo 的 Windows 主程序与安装器源码，不含 Fast Core 源码。FastGoTo 支持快速找文件、打开应用、使用自定义快捷键执行命令，以及用脚本自动完成桌面操作。它还支持文本处理、截图、OCR、图像匹配和 Markdown 显示。
 
 **开始使用和编写自己的命令，请前往 [fastjs](https://github.com/mmsan/fastjs)。** 本仓库介绍 Windows 主程序的源码范围、隐私边界和审查方法。
 
