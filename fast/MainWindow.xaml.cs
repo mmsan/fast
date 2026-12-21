@@ -4933,14 +4933,7 @@ namespace fast {
         }
 
         CmdTextBoxBackground.Text = cmdString;
-        CmdTextBoxBackgroundClone.Text = cmdString;
-        Runner.aThread = () => {
-          Thread.Sleep(150);
-          F.RunUI(() => {
-            CmdTextBoxBackgroundBorder.Visibility = Visibility.Visible;
-            CmdTextBoxBackgroundBorder.Width = CmdTextBoxBackgroundClone.ActualWidth - 3.5;
-          });
-        };
+        CmdTextBoxBackgroundBorder.Visibility = Visibility.Visible;
 
         F.Debounce(() => {
           if (SelectedCmd?.WhatEnum == CmdWhatEnum.Js && !SelectedCmd.IsContentItem) {
@@ -4962,6 +4955,7 @@ namespace fast {
         }
 
         CmdTextBoxBackgroundBorder.Visibility = Visibility.Collapsed;
+        CmdTextBoxBackground.Text = "";
       }
 
       d1 = null;
