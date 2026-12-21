@@ -153,11 +153,11 @@ namespace fast {
       }
     }
 
-    /// <summary>Python's identified f.log keeps its existing info UI while persisting an INFO record.</summary>
+    /// <summary>Persist explicit f.log output once, with a script prefix only for verified identities.</summary>
     internal static void PersistScriptResultInfo(ResultBean result) {
       if (result == null || string.IsNullOrWhiteSpace(result.Info)) return;
       CaptureResultScriptIdentity(result);
-      if (!resultIdentities.TryGetValue(result, out var identity) || identity.SourceId == null) return;
+      if (!resultIdentities.TryGetValue(result, out var identity)) return;
       lock (identity) {
         if (identity.Persisted) return;
         log.Info(ProtectSecrets(WithLogSourceId(I18n.Resolve(result.Info), identity.SourceId)));
