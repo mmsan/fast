@@ -487,6 +487,7 @@
     <Compile Include="controls\SettingsFormControls.cs" />
     <Compile Include="controls\ColorSpectrumPicker.cs" />
     <Compile Include="controls\GroupedValuesEditor.cs" />
+    <Compile Include="controls\InputCaret.cs" />
     <Compile Include="controls\NativePathPicker.cs" />
     <Compile Include="controls\WindowTitleButtons.xaml.cs">
       <DependentUpon>WindowTitleButtons.xaml</DependentUpon>

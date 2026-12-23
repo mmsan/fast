@@ -202,7 +202,6 @@
                     x:Name="CmdTextBox"
                     AutomationProperties.AutomationId="FastGoTo.SearchInput"
                     Foreground="{DynamicResource ConsoleTextBrush}"
-                    CaretBrush="{DynamicResource ConsoleTextBrush}"
                     MinWidth="260"
                     MaxWidth="875"
                     HorizontalAlignment="Left"

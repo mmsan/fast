@@ -4,6 +4,7 @@
   <SolidColorBrush x:Key="SettingsValueCardBrush" Color="#E5E1DA"/>
   <SolidColorBrush x:Key="CardSurfaceBrush" Color="#E5E1DA"/>
   <SolidColorBrush x:Key="InputSurfaceBrush" Color="#EEEAE4"/>
+  <SolidColorBrush x:Key="InputCaretBrush" Color="#1F2023"/>
   <SolidColorBrush x:Key="InputSurfaceBorderBrush" Color="#C8C1B8"/>
   <SolidColorBrush x:Key="TextPrimaryBrush" Color="#292724"/>
   <SolidColorBrush x:Key="TextSecondaryBrush" Color="#292724" Opacity="0.85"/>

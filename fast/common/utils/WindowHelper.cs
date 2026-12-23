@@ -68,9 +68,6 @@ namespace fast.utils {
       var position = System.Windows.Input.Mouse.GetPosition(target);
       var cursor = WindowHelper.GetHoverCursorBounds(target, position);
       cursor.Union(position);
-      // Above/left placements must also clear the popup's 8-DIP shadow margin.
-      const double clearance = 8 + 4;
-      cursor.Inflate(clearance, clearance);
       popup.PlacementRectangle = cursor;
       popup.IsOpen = true;
     }
@@ -86,17 +83,28 @@ namespace fast.utils {
       MsgBox.SetWindowLong(handle, extendedStyle, style | clickThrough | noActivate);
     }
 
-    /// <summary>Let WPF choose the best screen fit, preferring the requested side of the cursor.</summary>
+    /// <summary>Places the visible hint next to the cursor and lets WPF choose a screen fit.</summary>
     private CustomPopupPlacement[] Place(Size size, Size cursor, Point offset) {
-      double left = -size.Width;
-      double right = cursor.Width;
+      // WPF supplies screen-pixel sizes for the visible child and the cursor rectangle.
+      // Comparing the child size with its local render size accounts for both DPI and Viewbox scaling.
+      var content = (FrameworkElement)popup.Child;
+      var renderSize = content.RenderSize;
+      double scaleX = renderSize.Width > 0 ? size.Width / renderSize.Width : 1;
+      double scaleY = renderSize.Height > 0 ? size.Height / renderSize.Height : 1;
+      const double gap = 4;
+      double insetX = content.Margin.Left * scaleX;
+      double insetY = content.Margin.Top * scaleY;
+      double left = -size.Width - gap * scaleX - insetX;
+      double right = cursor.Width + gap * scaleX - insetX;
       double first = preferLeft ? left : right;
       double second = preferLeft ? right : left;
+      double centerY = (cursor.Height - size.Height) / 2 - insetY;
+      double centerX = (cursor.Width - size.Width) / 2 - insetX;
       return new[] {
-        new CustomPopupPlacement(new Point(first, cursor.Height), PopupPrimaryAxis.Horizontal),
-        new CustomPopupPlacement(new Point(second, cursor.Height), PopupPrimaryAxis.Horizontal),
-        new CustomPopupPlacement(new Point(first, -size.Height), PopupPrimaryAxis.Horizontal),
-        new CustomPopupPlacement(new Point(second, -size.Height), PopupPrimaryAxis.Horizontal)
+        new CustomPopupPlacement(new Point(first, centerY), PopupPrimaryAxis.Vertical),
+        new CustomPopupPlacement(new Point(second, centerY), PopupPrimaryAxis.Vertical),
+        new CustomPopupPlacement(new Point(centerX, cursor.Height + gap * scaleY - insetY), PopupPrimaryAxis.Horizontal),
+        new CustomPopupPlacement(new Point(centerX, -size.Height - gap * scaleY - insetY), PopupPrimaryAxis.Horizontal)
       };
     }
 
