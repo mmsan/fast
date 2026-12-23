@@ -336,8 +336,11 @@
                                  VerticalAlignment="Center" FontSize="{DynamicResource UiFontSizeDialogTitle}" FontWeight="SemiBold"/>
                     </Grid>
                   </Border>
-                  <TextBlock x:Name="GoogleSubscriptionNotice" Margin="0,16,0,17" Style="{StaticResource LoginSupportTextStyle}"/>
+                  <TextBlock x:Name="GoogleSubscriptionNotice" Margin="0,16,0,0" Style="{StaticResource LoginSupportTextStyle}"/>
                 </StackPanel>
+                <TextBlock x:Name="GooglePurchaseRefundHint" Margin="0,4,0,0" Style="{StaticResource LoginSupportTextStyle}"/>
+                <TextBlock x:Name="GoogleVerificationHint" Margin="0,6,0,17" Style="{StaticResource LoginSupportTextStyle}"
+                           Foreground="{DynamicResource StatusWarningBrush}" FontWeight="SemiBold"/>
                 <Button x:Name="SubscribeButton" MinWidth="400" MinHeight="46" Background="{DynamicResource AccentBrush}"
                         Foreground="{DynamicResource AccentForegroundBrush}" FontSize="{DynamicResource UiFontSizeDialogTitle}"
                         FontWeight="SemiBold" Click="Subscribe_Click">
@@ -412,7 +415,10 @@
                                FontSize="{DynamicResource UiFontSizeDialogTitle}" FontWeight="SemiBold"/>
                   </Grid>
                 </Border>
-                <Button x:Name="WeChatSubscriptionPayButton" Height="50" Margin="0,20,0,0"
+                <TextBlock x:Name="WeChatPurchaseRefundHint" Margin="0,16,0,0" Style="{StaticResource LoginSupportTextStyle}"/>
+                <TextBlock x:Name="WeChatVerificationHint" Margin="0,6,0,17" Style="{StaticResource LoginSupportTextStyle}"
+                           Foreground="{DynamicResource StatusWarningBrush}" FontWeight="SemiBold"/>
+                <Button x:Name="WeChatSubscriptionPayButton" Height="50"
                         Style="{StaticResource PrimaryActionButtonStyle}" Click="WeChatPay_Click"
                         AutomationProperties.Name="{Binding Text, ElementName=WeChatSubscriptionPayLabel}">
                   <StackPanel Orientation="Horizontal">

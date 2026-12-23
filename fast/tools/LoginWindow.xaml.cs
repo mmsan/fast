@@ -54,7 +54,6 @@ namespace fast.tools {
     private ForegroundStatusPoll weChatPaymentStatusPoll;
     private bool checkingWeChatPayment;
     private bool weChatPaymentAvailable;
-    private LicenseRuntime.AccountStatus weChatPaymentAfterLogin;
     private bool choosingSubscriptionLogin;
     private CancellationTokenSource weChatPaymentCancellation;
     private LicenseRuntime.WeChatCheckoutStatus weChatCheckout;
@@ -260,7 +259,6 @@ namespace fast.tools {
         if (!closed) {
           RefreshText();
           TryStartDefaultWeChat();
-          TryContinueWeChatPayment();
         }
       }
     }
@@ -350,7 +348,6 @@ namespace fast.tools {
       if (!CanSwitchSubscriptionLogin) return;
       googleCheckoutPolling?.Cancel();
       var provider = SubscriptionLoginProvider;
-      weChatPaymentAfterLogin = null;
       weChatPaymentNotice = null;
       choosingSubscriptionLogin = true;
       providerChosen = true;
@@ -463,8 +460,6 @@ namespace fast.tools {
 
     /// <summary>Shows the subscription view after sign-in and clears details from earlier sessions.</summary>
     private void SetConnectedAccount(LicenseRuntime.AccountStatus connected) {
-      if (weChatPaymentAfterLogin != null && connected?.MatchesAccount(weChatPaymentAfterLogin) != true)
-        weChatPaymentAfterLogin = null;
       if (account?.MatchesAccount(connected) != true) {
         googleCheckoutPolling?.Cancel();
         googleSubscriptionDetails = null;
@@ -677,6 +672,10 @@ namespace fast.tools {
         googleDetails.MirrorCheckedAt == 0 && !googleDetails.RenewalOff && !previouslySubscribed &&
         subscriptionInfo?.PreviouslySubscribed != true;
       SubscribeButton.Content = showTrial ? Translate("Start free trial") : Translate("Subscribe");
+      GooglePurchaseRefundHint.Text = Translate("Refunds are available within 14 days of payment.");
+      WeChatPurchaseRefundHint.Text = Translate("Refunds are available within 7 days of payment.");
+      GoogleVerificationHint.Text = WeChatVerificationHint.Text =
+        Translate("Your subscription requires online verification every 7 days. Fully offline use is not supported.");
       GoogleSubscriptionNotice.Text = showTrial || !showGoogleSubscription ? Translate("Eligible first subscriptions get 30 days free, then renew annually.") :
         Translate("Renews automatically every year.");
       GoogleSubscriptionRefresh.IsEnabled = GoogleSubscriptionSignOut.IsEnabled = CanUseLoginAlternatives && !startingLogin;
@@ -1068,7 +1067,7 @@ namespace fast.tools {
       var canAct = CanUseLoginAlternatives;
       SwitchSubscriptionLoginButton.IsEnabled = CanSwitchSubscriptionLogin;
       WeChatSubscriptionRefresh.IsEnabled = canAct;
-      WeChatSubscriptionPayButton.IsEnabled = CanStartWeChatPayment && weChatPaymentAfterLogin == null;
+      WeChatSubscriptionPayButton.IsEnabled = CanStartWeChatPayment;
       var checkingPayment = checkingWeChatPayment && !weChatPaymentAvailable;
       RenderSubscriptionProgress(WeChatSubscriptionStatusBadge, WeChatSubscriptionSpinner,
         request ?? (checkingPayment ? "Checking WeChat Pay availability…" : null));
@@ -1127,31 +1126,15 @@ namespace fast.tools {
       finally {
         checkingWeChatPayment = false;
         if (!closed) {
-          if (!weChatPaymentAvailable) weChatPaymentAfterLogin = null;
-          TryContinueWeChatPayment();
           RenderState();
         }
       }
     }
 
-    /// <summary>Starts one checkout for the WeChat session just authenticated from the subscription window.</summary>
-    private void TryContinueWeChatPayment() {
-      var connected = weChatPaymentAfterLogin;
-      if (connected == null || checkingWeChatPayment) return;
-      if (account?.MatchesAccount(connected) != true || !CanOfferWeChatPurchase()) {
-        weChatPaymentAfterLogin = null;
-        return;
-      }
-      if (!CanStartWeChatPayment) return;
-      weChatPaymentAfterLogin = null;
-      _ = RunWeChatPaymentAsync(connected);
-    }
-
-    /// <summary>Starts or resumes checkout explicitly after an unavailable, closed, or dismissed payment screen.</summary>
+    /// <summary>Starts or resumes checkout only when the user selects WeChat Pay.</summary>
     private async void WeChatPay_Click(object sender, RoutedEventArgs e) {
       if (!await PrepareInteractiveSubscriptionActionAsync()) return;
       if (!CanStartWeChatPayment) return;
-      weChatPaymentAfterLogin = null;
       await RunWeChatPaymentAsync(account);
     }
 
@@ -1614,7 +1597,6 @@ namespace fast.tools {
 
     /// <summary>Runs a single authorization flow and updates the window after the server returns an account.</summary>
     private async Task RunLoginAsync(string provider) {
-      var reconnectingSubscription = account == null && choosingSubscriptionLogin;
       weChatPaymentNotice = null;
       startingLogin = true;
       loginProvider = provider;
@@ -1659,7 +1641,6 @@ namespace fast.tools {
         lastLoginProvider = connected.Provider;
         choosingSubscriptionLogin = false;
         status = LoginStatus.Success;
-        weChatPaymentAfterLogin = openedForSubscription && !reconnectingSubscription && CanOfferWeChatPurchase() ? connected : null;
         if (provider == "google") {
           verifiedGoogle = connected;
           keepSubscriptionOpen = openedForSubscription;
@@ -1689,8 +1670,7 @@ namespace fast.tools {
         if (!closed) RefreshText();
       }
       if (!closed && status == LoginStatus.Success && CanOfferWeChatPurchase()) {
-        if (weChatPaymentAfterLogin != null || !weChatPaymentAvailable) await ProbeWeChatPaymentAsync();
-        TryContinueWeChatPayment();
+        await ProbeWeChatPaymentAsync();
       }
       if (!closed && status == LoginStatus.Success && subscriptionMode && account != null)
         await RefreshSubscriptionAsync(true);

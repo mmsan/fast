@@ -880,7 +880,44 @@ namespace fast.proto {
       }
 
       JObject jObj = JObject.Parse(request);
-      WindowApi.copyFiles(jObj["files"].ToObject<string[]>());
+      var files = jObj["files"].ToObject<string[]>();
+      if (files?.Length == 1 && jObj["pngBase64"] != null) {
+        bool publishing = false;
+        try {
+          WithClipboardPng(jObj["pngBase64"], (png, image) => {
+            publishing = true;
+            WindowApi.CopyFilesWithImage(files, png, image);
+          });
+          return;
+        } catch (Exception ex) when (!publishing && (ex is InvalidDataException || ex is FormatException ||
+            ex is ArgumentException || ex is OutOfMemoryException || ex is ExternalException)) {
+          // Invalid optional preview. Never retry a clipboard write with an unknown outcome.
+        }
+      }
+      WindowApi.copyFiles(files);
+    }
+
+    /// <summary>Keep the validated PNG and its backing stream alive until the clipboard has copied both formats.</summary>
+    private static void WithClipboardPng(JToken token, Action<byte[], Image> publish) {
+      var encoded = token?.Type == JTokenType.String ? token.Value<string>() : null;
+      if (string.IsNullOrEmpty(encoded) || encoded.Length > ((ClipboardTransfer.MaxPngBytes + 2) / 3) * 4)
+        throw new InvalidDataException("Clipboard PNG exceeds 16 MiB or is missing.");
+      byte[] png = Convert.FromBase64String(encoded);
+      if (png.Length > ClipboardTransfer.MaxPngBytes || png.Length < 24 ||
+          png[0] != 137 || png[1] != 80 || png[2] != 78 || png[3] != 71 ||
+          png[4] != 13 || png[5] != 10 || png[6] != 26 || png[7] != 10 ||
+          png[12] != 73 || png[13] != 72 || png[14] != 68 || png[15] != 82)
+        throw new InvalidDataException("A valid PNG image is required.");
+      long width = ((long)png[16] << 24) | ((long)png[17] << 16) | ((long)png[18] << 8) | png[19];
+      long height = ((long)png[20] << 24) | ((long)png[21] << 16) | ((long)png[22] << 8) | png[23];
+      if (width == 0 || height == 0 || width > 50_000_000 || height > 50_000_000 || width * height > 50_000_000)
+        throw new InvalidDataException("Clipboard image dimensions exceed the limit.");
+      using (var stream = new MemoryStream(png, false))
+      using (var image = Image.FromStream(stream, false, true)) {
+        if (image.Width != width || image.Height != height)
+          throw new InvalidDataException("Clipboard PNG dimensions are invalid.");
+        publish(png, image);
+      }
     }
 
     /// <summary>Copies a bounded PNG supplied by an explicit image command to the clipboard.</summary>
@@ -901,23 +938,7 @@ namespace fast.proto {
 
       try {
         var token = JObject.Parse(request)["pngBase64"];
-        var encoded = token?.Type == JTokenType.String ? token.Value<string>() : null;
-        if (string.IsNullOrEmpty(encoded) || encoded.Length > ((ClipboardTransfer.MaxPngBytes + 2) / 3) * 4)
-          throw new InvalidDataException("Clipboard PNG exceeds 16 MiB or is missing.");
-        byte[] png = Convert.FromBase64String(encoded);
-        if (png.Length > ClipboardTransfer.MaxPngBytes || png.Length < 24 ||
-            png[0] != 137 || png[1] != 80 || png[2] != 78 || png[3] != 71 ||
-            png[4] != 13 || png[5] != 10 || png[6] != 26 || png[7] != 10 ||
-            png[12] != 73 || png[13] != 72 || png[14] != 68 || png[15] != 82)
-          throw new InvalidDataException("A valid PNG image is required.");
-        long width = ((long)png[16] << 24) | ((long)png[17] << 16) | ((long)png[18] << 8) | png[19];
-        long height = ((long)png[20] << 24) | ((long)png[21] << 16) | ((long)png[22] << 8) | png[23];
-        if (width == 0 || height == 0 || width > 50_000_000 || height > 50_000_000 || width * height > 50_000_000)
-          throw new InvalidDataException("Clipboard image dimensions exceed the limit.");
-        using (var stream = new MemoryStream(png, false))
-        using (var image = Image.FromStream(stream, false, true)) {
-          if (image.Width != width || image.Height != height)
-            throw new InvalidDataException("Clipboard PNG dimensions are invalid.");
+        WithClipboardPng(token, (png, image) => {
           F.ClipThread(() => {
             ManualClipboard.MarkAutomaticWrite();
             try {
@@ -926,7 +947,7 @@ namespace fast.proto {
               ManualClipboard.MarkAutomaticWrite();
             }
           });
-        }
+        });
         response["ok"] = true;
       } catch (Exception error) when (error is Newtonsoft.Json.JsonException || error is FormatException ||
           error is InvalidDataException || error is ArgumentException) {

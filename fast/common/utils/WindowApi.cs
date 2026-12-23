@@ -752,8 +752,13 @@ namespace fast.utils {
     /// <summary>
     /// 向剪贴板中添加文件
     /// </summary>
-    /// <param name="text">文本</param>
+    /// <param name="files">文件路径</param>
     public static void copyFiles(string[] files) {
+      CopyFilesWithImage(files, null, null);
+    }
+
+    /// <summary>Publish file drops and an optional single PNG as one persistent clipboard object.</summary>
+    internal static void CopyFilesWithImage(string[] files, byte[] png, Image image) {
       var validFiles = ValidateFiles(files);
       if (validFiles.Count == 0) {
         return;
@@ -764,6 +769,11 @@ namespace fast.utils {
         DataObject data = new DataObject();
 
         data.SetFileDropList(validFiles);
+        using var stream = image == null ? null : new MemoryStream(png, false);
+        if (stream != null && validFiles.Count == 1) {
+          data.SetData("PNG", stream);
+          data.SetImage(image);
+        }
 
         // 设置剪贴板
         ManualClipboard.MarkAutomaticWrite();
