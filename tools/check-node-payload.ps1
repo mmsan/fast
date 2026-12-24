@@ -26,7 +26,7 @@ foreach ($path in $inventory.paths) {
         $path -match '^fastjs-runtime/(?:fastkey|hosts)\.js$') { throw "Development or personal payload: $path" }
 }
 $formulaPolicy = Join-Path $PSScriptRoot 'FormulaRuntimeMetadata.ps1'
-if ((Get-FileHash -LiteralPath $formulaPolicy -Algorithm SHA256).Hash -ine 'd13276bdc16edb19a736db1d4f410048ff55b29bcc7bd260ec10d998977ef4d4') { throw 'Reviewed Formula policy changed.' }
+if ((Get-FileHash -LiteralPath $formulaPolicy -Algorithm SHA256).Hash -ine '3bf4ee0273f7d87b469f25b044c0b2d72a0f750bb79696759515f5d816df09b6') { throw 'Reviewed Formula policy changed.' }
 . $formulaPolicy
 $formula = $inventory.formulaRuntime
 if (!$formula -or $formula.version -cnotmatch '^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$' -or

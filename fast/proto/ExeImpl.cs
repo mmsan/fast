@@ -157,9 +157,18 @@ namespace fastGrpc {
         throw VisionLicenseError(error);
       } catch (Exception e) {
         if (request.Capture || request.ImageBytes.Length > 0) {
-          var origin = (e as FastBroker.CoreRequestException)?.FailureOrigin;
-          Log.Error("In-memory OCR failed: " + e.GetType().Name + (origin == null ? "" : "; cause=" + origin));
-          Log.Error(e.StackTrace ?? "OCR stack unavailable");
+          var failure = e as FastBroker.CoreRequestException;
+#if !RELEASE
+          if (!string.IsNullOrEmpty(failure?.DisplayDetail)) {
+            // Log.Error keeps Core details in the local plain-text view only.
+            Log.Error(failure, title: "In-memory OCR failed");
+          } else
+#endif
+          {
+            var origin = failure?.FailureOrigin;
+            Log.Error("In-memory OCR failed: " + e.GetType().Name + (origin == null ? "" : "; cause=" + origin));
+            Log.Error(e.StackTrace ?? "OCR stack unavailable");
+          }
           reply.Error = "In-memory OCR failed";
         } else {
           if (e.Message.IndexOf("free community edition", StringComparison.OrdinalIgnoreCase) < 0 ||
