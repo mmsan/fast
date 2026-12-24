@@ -3464,6 +3464,17 @@ namespace fast {
       return text;
     }
 
+    /// <summary>Identify spreadsheet windows without treating an entire office suite as a grid.</summary>
+    private static bool IsSpreadsheetWindow(string process, string title) {
+      var name = (process ?? "").ToLowerInvariant();
+      if (name.EndsWith(".exe", StringComparison.Ordinal)) name = name.Substring(0, name.Length - 4);
+      if (name == "excel" || name == "et" || name == "scalc") return true;
+      if (name == "wps" || name == "wpsoffice")
+        return Regex.IsMatch(title ?? "", @"WPS\s*(表格|Spreadsheets?)\s*$", RegexOptions.IgnoreCase);
+      return (name == "soffice" || name == "soffice.bin") &&
+        Regex.IsMatch(title ?? "", @"(LibreOffice|OpenOffice) Calc\s*$", RegexOptions.IgnoreCase);
+    }
+
     public void handleF13(bool isForCode = false) {
       if (isForCode) {
         // 代码块 补全 ➞ only code
@@ -3496,7 +3507,8 @@ namespace fast {
         hasEditorSelection = !string.IsNullOrEmpty(editorSelection);
       }
 
-      if (App.topHwnd != Hwnd &&
+      // A single cell can include a trailing newline. Ctrl+Shift+Left would extend the range.
+      if (App.topHwnd != Hwnd && !IsSpreadsheetWindow(App.topWindow.process, App.topWindow.title) &&
           (hasEditorSelection.HasValue ? !hasEditorSelection.Value : InputHook.isPositionLast)) {
         Runner.aThread = () => {
           bool isSelectedBefore = false;
@@ -3583,6 +3595,11 @@ namespace fast {
           : isForCodeValue.HasValue || isForCodeOnlyValue.HasValue
             ? getTextFromClipboard(null, isForCodeValue, isForCodeOnlyValue)
             : null;
+        // Alphabetic cell values also need the full set of text commands on F24.
+        if (textForDoubleClip?.isSearch == true &&
+            IsSpreadsheetWindow(textForDoubleClip.fromWindowProcess, textForDoubleClip.fromWindowTitle)) {
+          textForDoubleClip.isSearch = false;
+        }
         F.RunUI(() => handleF13__(lastId, textForDoubleClip));
         // 还原 剪切板
         if (!isFromBridge) F.rebackClipboard();
