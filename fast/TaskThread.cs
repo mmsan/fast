@@ -387,6 +387,7 @@ namespace fast {
         } finally {
           initialInputCatalogReady.Set();
         }
+        System.Threading.Tasks.Task.Run(ItemInventory.Start);
 
         Volatile.Write(ref startupHealthRequested, 1);
         ConfirmStartupAfterServicesReady();

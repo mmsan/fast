@@ -131,7 +131,7 @@ function Get-ConfigurationWebFiles {
     foreach ($file in $files) {
         $relative = ([string]$file.file).Replace('\', '/')
         Assert-TargetPath ('fastjs-runtime/config-web-dist/' + $relative)
-        if (!$names.Add($relative) -or $relative -cnotmatch '^(?:(?:index|api-device)\.html|assets/[A-Za-z0-9_.-]+\.(?:js|css|svg|png|jpg|jpeg|webp|ico|woff2?))$' -or
+        if (!$names.Add($relative) -or $relative -cnotmatch '^(?:(?:index|api-device|items)\.html|assets/[A-Za-z0-9_.-]+\.(?:js|css|svg|png|jpg|jpeg|webp|ico|woff2?))$' -or
             $file.bytes -is [string] -or $file.bytes -le 0 -or $file.bytes -gt 16777216 -or [math]::Truncate($file.bytes) -ne $file.bytes) {
             throw "Invalid configuration UI emission: $relative"
         }
@@ -150,7 +150,7 @@ function Get-ConfigurationWebFiles {
     if ($total -gt 33554432 -or $report.totalBytes -ne $total) {
         throw 'Incomplete or oversized configuration UI emission.'
     }
-    foreach ($page in @('index.html', 'api-device.html')) {
+    foreach ($page in @('index.html', 'api-device.html', 'items.html')) {
         if (!$names.Contains($page)) { throw "Missing configuration UI page: $page" }
         $html = Get-Content -LiteralPath (Join-Path $webRoot $page) -Raw -Encoding UTF8
         $references = [regex]::Matches($html, '(?i)\b(?:src|href)\s*=\s*["'']?([^\s"''>]+)')

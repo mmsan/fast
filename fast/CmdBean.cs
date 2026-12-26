@@ -29,6 +29,22 @@ namespace fast {
     private string[][] executionKeys;
     [NonSerialized] private string configuredAlias;
     [NonSerialized] internal NodeContentSources.Binding ContentBinding;
+    [NonSerialized] internal volatile ItemSearch.Entry InventoryEntry;
+
+    /// <summary>Present inventory labels literally without parsing them as executable command syntax.</summary>
+    internal static CmdBean ForInventory(ItemSearch.Entry entry, string[] indexes) {
+      var command = new CmdBean { InventoryEntry = entry, WhatEnum = CmdWhatEnum.Default };
+      command.sourceName = entry.Name;
+      var model = command.loadingModel;
+      model.Name = model.NameSimple = model.NameNonHide = model.NameOrigin = model.Name1 = entry.Name;
+      model.NameLower = entry.Name.ToLowerInvariant();
+      model.SearchLocale = Settings.Locale;
+      // A quantity applies only after the label matched. Never index every item under the number wildcard.
+      model.Words = new[] { model.NameLower, "/d" };
+      model.Indexes = indexes;
+      model.IcoString = "";
+      return command;
+    }
     internal bool IsContentItem;
     internal void InitializeContentSearchName(string value, string[] keywords) => SetName(value, true, keywords);
     internal void SetContentSearchName(string value, string[] keywords) => SetName(value, false, keywords);
@@ -500,6 +516,13 @@ namespace fast {
       lock (modelGate) {
         var current = Model;
         if (current.SearchLocale == locale && current.SearchRuleVersion == ruleVersion) return;
+        if (InventoryEntry != null) {
+          UpdateModel(model => {
+            model.SearchLocale = locale;
+            model.SearchRuleVersion = ruleVersion;
+          });
+          return;
+        }
         UpdateModel(model => {
           var parsed = CoreClient.ParseCommandName(new CommandModelRequest {
             Name = model.NameOrigin ?? model.Name, Kind = (int)WhatEnum, Types = F.types,
@@ -884,6 +907,7 @@ namespace fast {
     /// 选中命令
     /// </summary>
     public void Select() {
+      if (InventoryEntry != null) return;
       if (ScriptConfigurationService.SelectionBlocked(this, SelectAfterAuthorization)) return;
       SelectAfterAuthorization();
     }

@@ -849,6 +849,7 @@ namespace fast {
 
     /// <summary>在没有候选命令且显示回车提示时执行回车命令。</summary>
     public bool TryRunEnterCommand() {
+      if (AwaitItemQuantity()) return true;
       if (selectableCmdList.Count != 0 || !cmdTipLast.EndsWith(iconEnter)) return false;
       RunEnterCommand();
       return true;
@@ -856,6 +857,11 @@ namespace fast {
 
     /// <summary>执行输入框当前的回车命令。</summary>
     private void RunEnterCommand() {
+      if (AwaitItemQuantity()) return;
+      if (SelectedCmd?.InventoryEntry != null) {
+        RunSelectedCmdFromNativeInput();
+        return;
+      }
       currentCmd = CmdTextBox.Text;
       LastCmdString = currentCmd;
       if (!getDefaultCmd(currentCmd)) {
@@ -3632,6 +3638,7 @@ namespace fast {
       if (isFocused && IsVisible) {
         // 执行选中命令
         if (SelectedCmd != null) {
+          if (SelectedCmd.InventoryEntry != null) return;
           lastCmd = SelectedCmd;
 
           //参数
@@ -4827,7 +4834,8 @@ namespace fast {
 
       OnChanged_CmdTextBox_(sender, e);
       lastCmdStr = CmdTextBox.Text;
-      getDefaultCmd(lastCmdStr, true);
+      if (SelectedCmd?.InventoryEntry != null) ShowItemHint(SelectedCmd.InventoryEntry);
+      else getDefaultCmd(lastCmdStr, true);
     }
 
     /// <summary>Restore the document when leaving the in-place search.</summary>
@@ -4868,6 +4876,19 @@ namespace fast {
     public CmdBean lastCmd;
 
     public CmdBean lastClipboardCmd;
+
+    private CmdBean quantitySelection;
+    private string quantityPrefix;
+    private long requestedPickGeneration = -1;
+
+    /// <summary>Keep a quick Ctrl tap tied to the same pending search and original item, even during debounce.</summary>
+    private bool AwaitItemQuantity() {
+      if (SelectedCmd != null || quantitySelection == null || d1 == null || !IsVisible || isCtrlF ||
+          pendingOrdinaryFindGeneration != pendingFindGeneration || pendingOrdinaryFindText != CmdTextBox.Text)
+        return false;
+      requestedPickGeneration = pendingFindGeneration;
+      return true;
+    }
 
     double? d1 = null;
     double? d2 = null;
@@ -4979,6 +5000,18 @@ namespace fast {
       d2 = null;
       dd = null;
       handleNumOfCmdstr(ref cmdString, ref d1, ref dd, ref d2);
+      // Keep an explicitly chosen box selected when several items have the same label.
+      if (SelectedCmd != null && d1 == null && CmdTextBox.Text.EndsWith(" ")) {
+        quantitySelection = SelectedCmd.InventoryEntry == null ? null : SelectedCmd;
+        quantityPrefix = CmdTextBox.Text;
+      } else if (quantitySelection != null) {
+        if (d1 == null || !CmdTextBox.Text.StartsWith(quantityPrefix, StringComparison.Ordinal) ||
+            !Regex.IsMatch(CmdTextBox.Text.Substring(quantityPrefix.Length), @"^[+-]?\d+$")) {
+          quantitySelection = null;
+        } else if (SelectedCmd != null) {
+          quantitySelection = SelectedCmd.InventoryEntry == null ? null : SelectedCmd;
+        }
+      }
 
 
       if (hasArg) {
@@ -5258,6 +5291,17 @@ namespace fast {
 
     /// <summary>Only native search input handlers mint API-device preparation authority.</summary>
     internal void RunSelectedCmdFromNativeInput() {
+      if (SelectedCmd?.InventoryEntry is ItemSearch.Entry entry) {
+        if (selectedCommandPending || !IsVisible || SelectedCmd.isInvalid || !selectableCmds.ContainsKey(SelectedCmd)) return;
+        var amount = entry.Quantity(CmdTextBox.Text);
+        if (entry.Stock == 0 || amount < 1 || amount > entry.Stock) {
+          ShowItemHint(entry);
+          return;
+        }
+        Hide(restorePreviousWindow: true);
+        System.Threading.Tasks.Task.Run(() => entry.Execute(amount));
+        return;
+      }
       RunSelectedCmdCore(ConfigurationRuntimeEffects.NativeApiDeviceLaunch.Capture(SelectedCmd));
     }
 
@@ -5271,6 +5315,7 @@ namespace fast {
 
     /// <summary>Preserves generic command execution without granting remote callers native preparation authority.</summary>
     private void RunSelectedCmdCore(ConfigurationRuntimeEffects.NativeApiDeviceLaunch nativeApiLaunch) {
+      if (SelectedCmd?.InventoryEntry != null) return;
       if (selectedCommandPending) return;
       if (SelectedCmd == null || CmdsPanel.ActualHeight == 0) {
         Hide();
@@ -5488,14 +5533,21 @@ namespace fast {
 
         nameTextBlock.Text = F.sepWithDoubleSpaces(name);
 
-        if (cmd.TipSearch != null) {
-          tipTextBlock.Text = cmd.TipSearch;
+        var resultTip = cmd.InventoryEntry?.Detail ?? cmd.TipSearch;
+        if (resultTip != null) {
+          tipTextBlock.Text = resultTip;
           tipTextBlock.Tag = cmd.TipSearchInfo;
           tipTextBlock.MouseMove += SelectedTip_OnMouseMove;
           tipTextBlock.Unloaded += (s, e) => { tipTextBlock.MouseMove -= RichBox_OnMouseMove; };
         }
 
-        icoTextBlock.Text = cmd.IcoString;
+        if (cmd.InventoryEntry == null) icoTextBlock.Text = cmd.IcoString;
+        else {
+          icoTextBlock.Inlines.Clear();
+          icoTextBlock.Inlines.Add(new InlineUIContainer(new Image {
+            Source = cmd.InventoryEntry.Image, Width = 16, Height = 16, Stretch = Stretch.Uniform
+          }) { BaselineAlignment = BaselineAlignment.Center });
+        }
 
 
         // 当前窗口关联 图标颜色更深
@@ -5512,7 +5564,7 @@ namespace fast {
         }
 
         selectableCmds[cmd] = cmdBorder;
-        selectableCmdsOld[cmd] = selectableCmds[cmd];
+        if (cmd.InventoryEntry == null) selectableCmdsOld[cmd] = selectableCmds[cmd];
       }
 
       if (isAddFirst && !isInsertSecond) {
@@ -5602,6 +5654,12 @@ namespace fast {
     private CmdBean userSelectCmd;
     public CmdBean lastSelectCmd;
 
+    /// <summary>Show the available stock and explain the normal numeric argument on the selected row.</summary>
+    private void ShowItemHint(ItemSearch.Entry entry) {
+      var amount = entry.Quantity(CmdTextBox.Text);
+      setCmdTip(" " + entry.Hint(amount), entry.Stock == 0 || amount < 1 || amount > entry.Stock, isSelectionTip: true);
+    }
+
     public void SelectCmd(CmdBean cmd) {
       if (!ReferenceEquals(SelectedCmd, cmd)) {
         ConfigurationSelectionRevision++;
@@ -5652,6 +5710,11 @@ namespace fast {
       SelectedView.SetResourceReference(Border.BorderBrushProperty, "ConsoleSelectionBorderBrush");
 
       inputStatusBarCmdString = "";
+      if (cmd.InventoryEntry != null) {
+        SelectStatusBarCmd(null);
+        ShowItemHint(cmd.InventoryEntry);
+        return;
+      }
       StatusBarTool.FindCmds(); // 查找状态栏命令
     }
 
@@ -5780,6 +5843,14 @@ namespace fast {
             try {
               search.MaxResult = maxResult;
               AddSelectableCmds(commands);
+              if (d1 != null && quantitySelection != null && selectableCmds.ContainsKey(quantitySelection)) {
+                SelectCmd(quantitySelection);
+                if (requestedPickGeneration == generation && !quantitySelection.isInvalid && IsKeyboardFocusWithin) {
+                  requestedPickGeneration = -1;
+                  RunSelectedCmdFromNativeInput();
+                  return;
+                }
+              }
               HideDoubleLine();
               onApplied?.Invoke();
               TraceCommandSearchTiming("results-applied", 0, commands?.Count ?? 0,
@@ -6132,7 +6203,12 @@ namespace fast {
           CursorToEnd();
         }
       } else if (e.Key == Key.F2) { // F2 编辑 || 定位(ctrl+f2)
-        if (SelectedCmd != null) {
+        if (SelectedCmd?.InventoryEntry is ItemSearch.Entry item && !F.hasCtrl() && !F.hasShift()) {
+          e.Handled = true;
+          if (SelectedCmd.isInvalid || selectedCommandPending || !selectableCmds.ContainsKey(SelectedCmd)) return;
+          Hide(restorePreviousWindow: false);
+          ConfigurationRuntimeEffects.OpenItems(false, item.Id);
+        } else if (SelectedCmd != null) {
           if (SelectedCmd.isEditable() && !(F.hasShift() || F.hasCtrl())) {
             StatusBarTool.SelectedCmdForEdit = SelectedCmd;
             Hide(restorePreviousWindow: false);

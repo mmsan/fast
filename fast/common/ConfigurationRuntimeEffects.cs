@@ -367,9 +367,35 @@ namespace fast {
       }
     }
 
+    private static Tuple<DateTime, bool, string> itemNavigation;
+
+    /// <summary>Opens or focuses the inventory manager; a picking hint never authorizes an item operation.</summary>
+    internal static bool OpenItems(bool picking, string focusItemId = null) {
+      if (IsUiThread) {
+        Task.Run(() => OpenItems(picking, focusItemId));
+        return true;
+      }
+      var cancelled = false;
+      if (!Open(entry: "items", apiFailure: category => cancelled = category == "cancelled")) {
+        if (!cancelled) F.RunUIAsync(() => Log.Error(I18n.T("Could not open item management. Check the local runtime."), isShow: true));
+        return false;
+      }
+      System.Threading.Interlocked.Exchange(ref itemNavigation, Tuple.Create(DateTime.UtcNow.AddSeconds(30), picking, focusItemId));
+      ItemInventory.Discover();
+      return true;
+    }
+
+    /// <summary>Deliver a short-lived navigation hint to the current inventory page on its next read.</summary>
+    internal static void ApplyItemNavigation(JObject result) {
+      var hint = System.Threading.Interlocked.Exchange(ref itemNavigation, null);
+      if (hint == null || hint.Item1 <= DateTime.UtcNow) return;
+      if (hint.Item2) result["picking"] = true;
+      else if (hint.Item3 != null) result["focusItemId"] = hint.Item3;
+    }
+
     internal static bool Open(string file = null, string scriptId = null, string fieldKey = null, JToken sourceWindow = null, string entry = null,
         NativeApiDeviceLaunch nativeApiLaunch = null, Action apiPagePending = null, Action<string> apiFailure = null) {
-      if (entry != null && entry != "apiDevices") return false;
+      if (entry != null && entry != "apiDevices" && entry != "items") return false;
       if (IsUiThread) { Task.Run(() => Open(file, scriptId, fieldKey, sourceWindow, entry, nativeApiLaunch, apiPagePending, apiFailure)); return true; }
       var phase = "runtime";
       try {

@@ -117,6 +117,7 @@ if ($owners.Count -ne $paths.Count) { throw 'Some product paths have no archive 
 foreach ($required in @('runtimes/node-win-x64/node.exe', 'runtimes/node-win-x64/LICENSE.txt',
     'fastjs-runtime/fast.js', 'fastjs-runtime/package.json', 'fastjs/fast.js', 'fastjs/package.json', 'fastjs/utils/f.js',
     'fastjs-runtime/config-web-dist/index.html', 'fastjs-runtime/config-web-dist/THIRD-PARTY-NOTICES.txt',
+    'fastjs-runtime/config-web-dist/items.html', 'fastjs-runtime/utils/config-web/item-mobile.js',
     'fastjs-runtime/node_modules/@img/sharp-win32-x64/lib/sharp-win32-x64.node',
     'fastjs-runtime/node_modules/jpegtran-bin/vendor/jpegtran.exe', 'fastjs-runtime/node_modules/jpegtran-bin/vendor/libjpeg-62.dll',
     'fastjs-runtime/node_modules/jpegtran-bin/vendor/source/libjpeg-turbo-1.5.1.tar.gz',

@@ -38,6 +38,18 @@ namespace fast {
           throw new InvalidOperationException("HOST_SESSION_EXPIRED");
       }
     }
+    /// <summary>Accept only a live items lease, never a script editor or API device lease.</summary>
+    internal bool ValidateItems(ServerCallContext context, string session, string origin, string token, string csrf) {
+      using (NodeServiceSession.AcquireBrowserSessionScope(context, session, out var scope)) {
+        return sessions.Validate(scope, origin, token, csrf, "items").HasValue;
+      }
+    }
+    /// <summary>Closing the original desktop owner revokes its temporary phone access.</summary>
+    internal bool OwnsItems(ServerCallContext context, string session, string digest) {
+      using (NodeServiceSession.AcquireBrowserSessionScope(context, session, out var scope)) {
+        return sessions.OwnsItems(scope, digest);
+      }
+    }
     internal void OnNodeAdmitted(string scope) { sessions.OnNodeAdmitted(scope); }
     internal static bool IsOperation(string op) {
       return op == "browserSessionEnroll" || op == "browserSessionContinue" || op == "browserSessionValidate" || op == "browserSessionRevoke";
@@ -54,7 +66,7 @@ namespace fast {
       var fields = new[] { "protocol", "generation", "operation", "session", "browserToken", "csrfToken", "origin" };
       if (body["entry"] != null) fields = fields.Concat(new[] { "entry" }).ToArray();
       var entry = body["entry"] == null ? "" : Text(body,"entry",32);
-      if (entry != "" && entry != "apiDevices") throw new InvalidOperationException("Invalid browser entry");
+      if (entry != "" && entry != "apiDevices" && entry != "items") throw new InvalidOperationException("Invalid browser entry");
       if (operation == "browserSessionEnroll") {
         fields = fields.Concat(new[] { "expiresAt" }).ToArray();
         if (body["windowId"] != null) fields = fields.Concat(new[] { "windowId" }).ToArray();

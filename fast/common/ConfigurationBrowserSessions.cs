@@ -117,8 +117,8 @@ namespace fast {
     }
     /// <summary>Maps a fixed browser entry to its native window marker, retaining the admitted base scope.</summary>
     private static string WindowScope(string scope, string entry) {
-      if (entry != "" && entry != "apiDevices") throw new InvalidOperationException("Invalid browser entry");
-      return scope + (entry == "apiDevices" ? "\napiDevices" : "");
+      if (entry != "" && entry != "apiDevices" && entry != "items") throw new InvalidOperationException("Invalid browser entry");
+      return entry == "" ? scope : scope + "\n" + entry;
     }
     /// <summary>Returns only one live API window with a current protected enrollment; old unmanaged windows are ignored.</summary>
     internal string ActiveApiWindow(string scope, string origin) {
@@ -151,11 +151,19 @@ namespace fast {
           record.Active && record.Entry=="apiDevices" && record.WindowId!="" ? record.WindowId : null;
       });
     }
+    /// <summary>Check the exact items window enrollment without extending its short PC data lease.</summary>
+    internal bool OwnsItems(string scope, string digest) {
+      return store.Transaction<bool>(false, state =>
+        Prepare(state, scope, utc(), monotonic()) && state.Scope == scope &&
+        state.Records.TryGetValue(digest, out var record) && record.Epoch == state.Epoch &&
+        record.Entry == "items" && !string.IsNullOrEmpty(record.WindowId));
+    }
+
     // Only the existing successful one-use bootstrap path enrolls; recovery never does.
     internal void Enroll(string scope, string origin, string token, string csrf, long expiresAt) { EnrollWindow(scope, origin, token, csrf, expiresAt, ""); }
     internal void EnrollWindow(string scope, string origin, string token, string csrf, long expiresAt, string windowId, string entry = "") {
       var windowScope = WindowScope(scope, entry);
-      if (entry == "apiDevices" && windowId == "") throw new InvalidOperationException("API window proof required");
+      if (entry != "" && windowId == "") throw new InvalidOperationException("Managed window proof required");
       if (windowId != "" && Regex.IsMatch(windowId, "^[a-f0-9]{64}$")) {
         var wait = System.Diagnostics.Stopwatch.StartNew();
         while (!ownedWindow(windowScope, windowId) && wait.ElapsedMilliseconds < 2000) System.Threading.Thread.Sleep(25);

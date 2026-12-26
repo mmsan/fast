@@ -1,5 +1,14 @@
 defaultLocale: en
 text:
+  "Could not open item management. Check the local runtime.":
+    zh-CN: "无法打开物品管理，请检查本地运行时。"
+    zh-TW: "無法開啟物品管理，請檢查本機執行環境。"
+    ja: "物品管理を開けません。ローカルランタイムを確認してください。"
+    ko: "물품 관리를 열 수 없습니다. 로컬 런타임을 확인하세요."
+    de: "Artikelverwaltung konnte nicht geöffnet werden. Prüfen Sie die lokale Laufzeitumgebung."
+    fr: "Impossible d’ouvrir la gestion des articles. Vérifiez l’environnement d’exécution local."
+    es: "No se pudo abrir la gestión de artículos. Comprueba el entorno de ejecución local."
+
   "Script configuration":
     ko: "스크립트 구성"
     zh-CN: "脚本配置"

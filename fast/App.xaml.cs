@@ -71,6 +71,7 @@ namespace fast {
     /// 应用退出时释放托盘图标。
     /// </summary>
     protected override void OnExit(ExitEventArgs e) {
+      ItemInventory.Stop();
       if (firstUseDeclined) {
         InstanceHandoff.Stop();
         FastBroker.CoreClient.Shutdown();

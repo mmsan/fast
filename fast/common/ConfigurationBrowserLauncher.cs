@@ -225,10 +225,10 @@ namespace fast {
 
     internal static void Open(string address, int expectedPort, string entry = null,
         Action<Action> nativeLaunchGuard = null, string nativeScope = null, Action<string, string> verifiedApiWindow = null) {
-      if (entry != null && entry != "apiDevices") throw new InvalidDataException("Invalid page entry.");
+      if (entry != null && entry != "apiDevices" && entry != "items") throw new InvalidDataException("Invalid page entry.");
       var uri = ValidateBootstrap(address, expectedPort);
       var baseScope = nativeScope ?? CurrentScope();
-      var scope = baseScope + (entry == "apiDevices" ? "\napiDevices" : "");
+      var scope = entry == null ? baseScope : baseScope + "\n" + entry;
       using (var single = new Mutex(false, @"Local\" + ScopeProperty(scope))) {
         var held = false;
         try {

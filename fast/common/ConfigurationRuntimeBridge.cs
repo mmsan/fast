@@ -22,6 +22,15 @@ namespace fast {
   /// </summary>
   internal static partial class ConfigurationRuntimeBridge {
     internal const string Topic = "configurationRuntime";
+    private static ItemMobile itemMobile;
+    private static readonly HashSet<string> PhoneActions = new HashSet<string>(StringComparer.Ordinal) {
+      "add", "store", "save", "move", "take", "flash", "remove", "confirm", "finish", "importIcon"
+    };
+    private static readonly HashSet<string> InventoryRejections = new HashSet<string>(StringComparer.Ordinal) {
+      "STALE_REVISION", "DEVICE_OFFLINE", "DEVICE_UNAVAILABLE", "INVALID_ITEM", "INVALID_QUANTITY",
+      "INSUFFICIENT_STOCK", "DUPLICATE_CODE", "ITEM_IN_BATCH", "LIMIT_EXCEEDED", "INVALID_ICON",
+      "UNKNOWN_ACTION", "STORE_UNAVAILABLE", "DEVICE_UNCONFIRMED"
+    };
     private const int MaxRequestBytes = 8 * 1024 * 1024; // Existing TaskThread server explicitly accepts 32 MiB.
     private const int MaxResponseBytes = 8 * 1024 * 1024;
     private const int MaxRows = 20000;
@@ -112,6 +121,7 @@ namespace fast {
         using (NodeServiceSession.AcquireConfigurationSession(context, session)) lock (Gate) {
           lockWait = lockWatch.ElapsedMilliseconds;
           if (activeSession != session) {
+            itemMobile = null;
             Volatile.Write(ref publishedRouting, null);
             activeSession = session; generation = null; snapshots.Clear(); snapshotOrder.Clear();
             NodeContentSources.Reset();
@@ -126,6 +136,81 @@ namespace fast {
           RequireNoPendingCopyRepair(operation);
           if (operation != "inspect" && operation != "reconcileScriptIdentities") RequireNoPendingTrust(null);
           switch (operation) {
+            case "itemInventoryMobile":
+            case "itemMobileProbe":
+            case "itemMobileLogin":
+            case "itemMobileState":
+            case "itemMobileChange":
+            case "itemInventoryState":
+            case "itemInventoryChange": {
+              Require(Generation == requestedGeneration, "GENERATION_CHANGED");
+              RequireNoPendingIdentity();
+              RequireNoPendingRestore(null);
+              Require(!HasPendingUnifiedRecovery(), "BACKUP_RESTORE_PENDING");
+              var mobile = operation.StartsWith("itemMobile", StringComparison.Ordinal);
+              var mutable = operation == "itemInventoryChange" || operation == "itemMobileChange";
+              var request = body["request"] as JObject;
+              Require(request != null && (mutable || operation == "itemInventoryMobile" || operation == "itemMobileLogin" || request.Count == 0) &&
+                Encoding.UTF8.GetByteCount(request.ToString(Formatting.None)) <= 160 * 1024, "INVALID_FIELD");
+              CheckTree(request);
+              context.CancellationToken.ThrowIfCancellationRequested();
+              var origin = Text(body, "origin", 256);
+              var browser = ConfigurationBrowserSessionBridge.Shared;
+              if (mobile || operation == "itemInventoryMobile") {
+                if (itemMobile != null && !itemMobile.Active(generation, owner => browser.OwnsItems(context, session, owner)))
+                  itemMobile = null;
+              }
+              if (mobile) {
+                Shape(body, "protocol", "operation", "session", "generation", "origin", "peer", "token", "request");
+                var remote = Text(body, "peer", 45, true);
+                var token = Text(body, "token", 43, true);
+                if (operation == "itemMobileProbe") {
+                  result = itemMobile?.Probe(origin) ?? new JObject { ["active"] = false, ["expiresAt"] = 0 };
+                  break;
+                }
+                if (operation == "itemMobileLogin") {
+                  Shape(request, "code");
+                  Require(token == "", "INVALID_FIELD");
+                  result = itemMobile?.Login(origin, remote, Text(request, "code", 8)) ?? ItemMobile.Denied();
+                  break;
+                }
+                if (itemMobile?.Allows(origin, remote, token) != true) {
+                  result = ItemMobile.Denied();
+                  break;
+                }
+                if (mutable && !PhoneActions.Contains(Text(request, "action", 24))) {
+                  result = new JObject { ["rejected"] = "FORBIDDEN" };
+                  break;
+                }
+              } else {
+                Shape(body, "protocol", "operation", "session", "generation", "origin", "browserToken", "csrfToken", "authorizationExpiresAt", "request");
+                var browserToken = Text(body, "browserToken", 43);
+                Require(browser.ValidateItems(context, session, origin, browserToken, Text(body, "csrfToken", 43)), "HOST_SESSION_EXPIRED");
+                RequireEffectDeadline(body);
+                if (operation == "itemInventoryMobile") {
+                  Shape(request, "action", "mobileOrigin");
+                  var mode = Text(request, "action", 8);
+                  var target = Text(request, "mobileOrigin", 128, true);
+                  var digest = ItemMobile.Digest(browserToken);
+                  if (mode == "off") itemMobile = null;
+                  else if (mode != "status") {
+                    Require(ItemMobile.ValidOrigin(mode, target), "INVALID_FIELD");
+                    itemMobile = new ItemMobile(generation, digest, mode, target);
+                  }
+                  result = itemMobile?.Status(digest) ?? ItemMobile.Disabled();
+                  break;
+                }
+              }
+              commitMayHaveSucceeded = mutable;
+              try {
+                result = new JObject { ["state"] = mutable ? ItemInventory.Change(request) : ItemInventory.State() };
+                if (!mobile && !mutable) ConfigurationRuntimeEffects.ApplyItemNavigation(result);
+              } catch (InvalidOperationException error) when (InventoryRejections.Contains(error.Message)) {
+                commitMayHaveSucceeded = false;
+                result = new JObject { ["rejected"] = error.Message };
+              }
+              break;
+            }
             case "apiTlsSetup":
               // A browser/HTTP request must never create or enable an issuer, even with a session flag.
               throw new BridgeException("NATIVE_ACTION_REQUIRED");

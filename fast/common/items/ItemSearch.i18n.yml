@@ -1,0 +1,42 @@
+defaultLocale: en
+text:
+  "{0} {1} in stock · Space + quantity · F2 details":
+    zh-CN: "库存 {0} {1} · 空格后输入要取的数量 · F2 详情"
+    zh-TW: "庫存 {0} {1} · 空格後輸入取用數量 · F2 詳情"
+    es: "Stock {0} {1} · Espacio + cantidad · F2 detalles"
+    ja: "在庫 {0} {1} · スペース＋数量 · F2 詳細"
+    de: "Vorrat {0} {1} · Leertaste + Menge · F2 Details"
+    fr: "Stock {0} {1} · Espace + quantité · F2 détails"
+    ko: "재고 {0} {1} · 공백 + 수량 · F2 상세"
+  "Take {0} {1} · {2} in stock · F2 details":
+    zh-CN: "本次取 {0} {1} · 库存 {2} {1} · F2 详情"
+    zh-TW: "本次取 {0} {1} · 庫存 {2} {1} · F2 詳情"
+    es: "Retirar {0} {1} · Stock {2} · F2 detalles"
+    ja: "取り出し {0} {1} · 在庫 {2} · F2 詳細"
+    de: "{0} {1} entnehmen · Vorrat {2} · F2 Details"
+    fr: "Retirer {0} {1} · Stock {2} · F2 détails"
+    ko: "{0} {1} 꺼내기 · 재고 {2} · F2 상세"
+  "Enter 1–{0} {1} · F2 details":
+    zh-CN: "可取 1 至 {0} {1}，请输入整数 · F2 详情"
+    zh-TW: "可取 1 至 {0} {1}，請輸入整數 · F2 詳情"
+    es: "Indica 1–{0} {1} · F2 detalles"
+    ja: "1～{0} {1} を入力 · F2 詳細"
+    de: "1–{0} {1} eingeben · F2 Details"
+    fr: "Saisir 1–{0} {1} · F2 détails"
+    ko: "1–{0} {1} 입력 · F2 상세"
+  "Out of stock · F2 details":
+    zh-CN: "暂无库存 · F2 详情"
+    zh-TW: "暫無庫存 · F2 詳情"
+    es: "Sin stock · F2 detalles"
+    ja: "在庫なし · F2 詳細"
+    de: "Kein Bestand · F2 Details"
+    fr: "Rupture de stock · F2 détails"
+    ko: "재고 없음 · F2 상세"
+  "Check the item and stock in item management.":
+    zh-CN: "请在物品管理中核对物品和库存。"
+    zh-TW: "請在物品管理中核對物品和庫存。"
+    es: "Comprueba el artículo y las existencias en Gestión de artículos."
+    ja: "物品管理で物品と在庫を確認してください。"
+    de: "Überprüfen Sie Artikel und Bestand in der Artikelverwaltung."
+    fr: "Vérifiez l’article et le stock dans la gestion des articles."
+    ko: "물품 관리에서 물품과 재고를 확인하세요."

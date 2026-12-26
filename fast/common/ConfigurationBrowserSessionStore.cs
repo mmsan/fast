@@ -84,7 +84,7 @@ namespace fast {
             if (format >= 2) record.WindowId = Text(reader, 64);
             if (format >= 3) record.Entry = Text(reader, 32);
             if (format >= 4) record.Active = reader.ReadBoolean();
-            if ((record.Entry != "" && record.Entry != "apiDevices") || (record.Entry == "apiDevices" && record.WindowId == "") || !Hash(record.TokenHash) || !Hash(record.CsrfHash) || !ConfigurationBrowserSessions.ValidOrigin(record.Origin) ||
+            if ((record.Entry != "" && record.Entry != "apiDevices" && record.Entry != "items") || (record.Entry != "" && record.WindowId == "") || !Hash(record.TokenHash) || !Hash(record.CsrfHash) || !ConfigurationBrowserSessions.ValidOrigin(record.Origin) ||
                 string.IsNullOrEmpty(state.Scope) || record.Epoch != state.Epoch || record.ExpiresAt <= 0 || record.Deadline < 0 ||
                 record.ExpiresAt - state.ObservedUtc > 300000 || record.Deadline - state.ObservedUptime > 300000 ||
                 (record.WindowId != "" && !System.Text.RegularExpressions.Regex.IsMatch(record.WindowId, "^[a-f0-9]{64}$")) || state.Records.ContainsKey(record.TokenHash))

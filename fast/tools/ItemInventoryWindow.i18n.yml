@@ -1,0 +1,10 @@
+defaultLocale: en
+cmd:
+  Item:
+    zh-CN: "物品管理"
+    zh-TW: "物品管理"
+    ja: "物品管理"
+    ko: "물품 관리"
+    de: "Artikelverwaltung"
+    fr: "Gestion des articles"
+    es: "Gestión de artículos"
